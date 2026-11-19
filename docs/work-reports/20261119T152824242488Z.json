@@ -1,0 +1,77 @@
+{
+  "reportedAtUtc": "2026-11-19T15:28:24.242294+00:00",
+  "levels": {
+    "1": {
+      "total": 26,
+      "done": 6,
+      "remaining": 20,
+      "active": 17,
+      "blocked": 2,
+      "deferred": 1
+    },
+    "2": {
+      "total": 267,
+      "done": 178,
+      "remaining": 89,
+      "active": 73,
+      "blocked": 7,
+      "deferred": 9
+    },
+    "3": {
+      "total": 353,
+      "done": 149,
+      "remaining": 204,
+      "active": 186,
+      "blocked": 13,
+      "deferred": 5
+    }
+  },
+  "total": {
+    "total": 646,
+    "done": 333,
+    "remaining": 313,
+    "active": 276,
+    "blocked": 22,
+    "deferred": 15
+  },
+  "leaves": {
+    "total": 537,
+    "done": 315,
+    "remaining": 222,
+    "active": 197,
+    "blocked": 13,
+    "deferred": 12
+  },
+  "changes": {
+    "added": [],
+    "removed": [],
+    "closed": [
+      "P02.C149.06"
+    ],
+    "reopened": [],
+    "moved": [],
+    "retitled": [],
+    "addedByLevel": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+    },
+    "addedByType": {},
+    "closedByLevel": {
+      "1": 0,
+      "2": 0,
+      "3": 1
+    }
+  },
+  "definitions": {
+    "P02.C149.06": {
+      "level": 3,
+      "status": "done",
+      "title": "Matroska H.264/HEVC и допустимые пары аудио",
+      "terminal": true,
+      "additionType": "migration",
+      "changeReason": "K01 и девять пар H.264/HEVC из K02: 63 прогона обычных плееров, 42 прогона управления Qt, 42 сверки пакетов/часов/декодирования, 14 отказов. Остаток K02 сохраняется под P04.C210.04. Новых ID нет."
+    }
+  },
+  "registrySha256": "1c0f09c34e2843595b5fa5873e0406c9b3c8a0c9285a3fc7dcd9a11f5a058641"
+}

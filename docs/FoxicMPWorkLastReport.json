@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "baselineDate": "2026-11-17",
   "nextWork": {
-    "id": "P02.C149.06",
-    "title": "Matroska H.264/HEVC и допустимые пары аудио"
+    "id": "P02.C149.07",
+    "title": "Matroska: lacing/CodecPrivate/Cues и track identity за пределами WebM"
   },
   "levels": {
     "1": {
@@ -24,9 +24,9 @@
     },
     "3": {
       "total": 353,
-      "done": 148,
-      "remaining": 205,
-      "active": 187,
+      "done": 149,
+      "remaining": 204,
+      "active": 186,
       "blocked": 13,
       "deferred": 5
     }
@@ -874,11 +874,11 @@
     },
     "P02.C149.06": {
       "level": 3,
-      "status": "todo",
+      "status": "done",
       "title": "Matroska H.264/HEVC и допустимые пары аудио",
       "terminal": true,
       "additionType": "migration",
-      "changeReason": ""
+      "changeReason": "K01 и девять пар H.264/HEVC из K02: 63 прогона обычных плееров, 42 прогона управления Qt, 42 сверки пакетов/часов/декодирования, 14 отказов. Остаток K02 сохраняется под P04.C210.04. Новых ID нет."
     },
     "P02.C149.07": {
       "level": 3,
@@ -5203,22 +5203,22 @@
   },
   "total": {
     "total": 646,
-    "done": 332,
-    "remaining": 314,
-    "active": 277,
+    "done": 333,
+    "remaining": 313,
+    "active": 276,
     "blocked": 22,
     "deferred": 15
   },
   "leaves": {
     "total": 537,
-    "done": 314,
-    "remaining": 223,
-    "active": 198,
+    "done": 315,
+    "remaining": 222,
+    "active": 197,
     "blocked": 13,
     "deferred": 12
   },
   "sourceCheckboxes": 324,
   "sourceLists": 8,
   "aliases": 8,
-  "reportedAtUtc": "2026-11-19T13:46:35.759231+00:00"
+  "reportedAtUtc": "2026-11-19T15:28:24.242294+00:00"
 }

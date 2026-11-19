@@ -1,0 +1,93 @@
+{
+  "result": "PASS",
+  "date": "2026-11-19",
+  "workId": "P02.C149.06",
+  "sdk": {
+    "result": "PASS",
+    "sdkVersion": "1.111",
+    "sourceCommit": "5514c8b4555cf39b7f3573183982d5219a0da619",
+    "sourceDirty": false,
+    "filesVerified": 453,
+    "modulesVerified": 10,
+    "standaloneImportExitCode": 0,
+    "sha256": "ccec7a8b71066e3023cfa8a1c70e187377c6d9a0405ea3860588f0ca4a04c4c8"
+  },
+  "linuxDeployment": {
+    "result": "PASS",
+    "version": "0.2.0",
+    "backupDirectory": "/media/sf_Studio/Programs/MPMY-src/_bin/FoxicMPQt-linux-backup-before-matroska-20261119T152730Z",
+    "changes": [
+      {
+        "path": "foxicmp-remux-stream-worker",
+        "beforeSha256": "11533afc4b71cc1333ede26e33f5de9b7c77d2839497dfb2aecf886bf6214aa4",
+        "afterSha256": "795a541c2730b83df2691a933bc9de43aba70cc711d9619320c2596e98add9e9"
+      },
+      {
+        "path": "foxicmp-qt",
+        "beforeSha256": "e3c354c2f6b6261dbc436f1f65a0bd6178d0db2bd8dee36ea857c57538f1ec5c",
+        "afterSha256": "409efef55dbfd28b33430379125b762e7781b0188db0ff154c3886b7db64e88f"
+      },
+      {
+        "path": "integration/FoxicMPFamilyMatrix.md",
+        "beforeSha256": "f634c17ae6af0cb635a05e39d59ae4e64393e1f1ec24154c3979cbff0dfe9b3f",
+        "afterSha256": "c2fa5b06103eaf6b3a7dfb16daaab16ddd422c67e6630db352bfa65d5b742927"
+      },
+      {
+        "path": "integration/FoxicMPFamilyPlan.md",
+        "beforeSha256": "d1ffd74d5ab99d894eb2b843cde1e591e873fcc0dd05f0de6a0c072605b5330b",
+        "afterSha256": "d968beaf8fbb4e6563dc89e08d80920ee563082cedeff313f10f938ef58d0afb"
+      },
+      {
+        "path": "integration/ProgressiveIndexedMatroska.md",
+        "beforeSha256": null,
+        "afterSha256": "1708f7df8712f0ee6e7cf314f71eafffcd8883264237c691a14bbf71fe118943"
+      },
+      {
+        "path": "integration/ProgressiveIndexedMatroskaValidation-2026-11-19.json",
+        "beforeSha256": null,
+        "afterSha256": "178814674fe38d25d7445651f998815b98abade29c850a50a80c4edaf8bae45a"
+      },
+      {
+        "path": "integration/progressive_v2.py",
+        "beforeSha256": "3477f873cf93fda7d43ad39790dc778eed65cbbd35e908d3c28bbc42b8f82840",
+        "afterSha256": "d0c15a5570b4fb944a35999f4a03d68a176cc5148f65c3cd4e4e2001d310046f"
+      },
+      {
+        "path": "integration/verify_progressive_sdk.py",
+        "beforeSha256": "522f754871231921018f1cfbb5df5d3cafd6c13064e38193b37615373381dbd2",
+        "afterSha256": "dc5ba7ad34e78d457c0a9e3921d57a34bd6c794080a36ebf14d67f3e9606a08d"
+      },
+      {
+        "path": "integration/sdk-manifest.json",
+        "beforeSha256": "cbb73688420bd90701ad00cc33ddf4e1ed3bd479fc98da88f2ce362bf04f4ee7",
+        "afterSha256": "4e68b7906a7929dc21e9bace7b27b24fd71f3d6c91f68e3c964697e53c2c543f"
+      }
+    ],
+    "atomicPerFile": true,
+    "viewerInterrupted": false,
+    "iniBeforeSha256": "0053e57a9b4c01c7e6781a795dddb02cdf91023d26073fa9f90bcd1f270ca10f",
+    "iniAfterSha256": "0053e57a9b4c01c7e6781a795dddb02cdf91023d26073fa9f90bcd1f270ca10f",
+    "unchangedPreviousFiles": 710,
+    "playerSha256": "409efef55dbfd28b33430379125b762e7781b0188db0ff154c3886b7db64e88f",
+    "workerSha256": "795a541c2730b83df2691a933bc9de43aba70cc711d9619320c2596e98add9e9"
+  },
+  "packagedLinuxPlayback": {
+    "result": "PASS",
+    "exitCode": 0,
+    "modulesVerified": 9,
+    "case": "hevc-he-aac-unknown",
+    "beforeCompleteSeconds": 10.125,
+    "naturalEof": true,
+    "classicPauseSeek": false,
+    "processAtTenSeconds": {
+      "cpuSeconds": 6.5,
+      "rssBytes": 212291584,
+      "privateBytes": 75943936,
+      "handles": 43,
+      "threads": 76,
+      "memorySource": "proc-status-VmRSS-RssAnon"
+    }
+  },
+  "windowsInstallationChanged": false,
+  "harvesterChanged": false
+}
