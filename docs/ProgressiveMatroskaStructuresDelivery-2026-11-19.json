@@ -1,0 +1,93 @@
+{
+  "result": "PASS",
+  "date": "2026-11-19",
+  "workId": "P02.C149.07",
+  "sdk": {
+    "result": "PASS",
+    "sdkVersion": "1.112",
+    "sourceCommit": "4aaf2e3d2d86662ce8e1a20d6ec727a1dac19a6e",
+    "sourceDirty": false,
+    "filesVerified": 455,
+    "modulesVerified": 10,
+    "standaloneImportExitCode": 0,
+    "sha256": "70e7830467b7f60f8f0298c386c1c202eeebe5f25835f0e543015ac6eddd766b"
+  },
+  "linuxDeployment": {
+    "result": "PASS",
+    "version": "0.2.0",
+    "backupDirectory": "/media/sf_Studio/Programs/MPMY-src/_bin/FoxicMPQt-linux-backup-before-matroska-structures-20261119T160734Z",
+    "changes": [
+      {
+        "path": "foxicmp-remux-stream-worker",
+        "beforeSha256": "795a541c2730b83df2691a933bc9de43aba70cc711d9619320c2596e98add9e9",
+        "afterSha256": "3bfa3cf132eea3ced018d611fdbaadbb67e5175b9f6463d2568509327862777a"
+      },
+      {
+        "path": "foxicmp-qt",
+        "beforeSha256": "409efef55dbfd28b33430379125b762e7781b0188db0ff154c3886b7db64e88f",
+        "afterSha256": "93209ec1892699d97a6eb45d504ee727be9b9459f39ff314684aae288bef7607"
+      },
+      {
+        "path": "integration/FoxicMPFamilyMatrix.md",
+        "beforeSha256": "c2fa5b06103eaf6b3a7dfb16daaab16ddd422c67e6630db352bfa65d5b742927",
+        "afterSha256": "cee5266b45c19459c41660372be1426ae1ad059ddf95971c83a3445a268c8479"
+      },
+      {
+        "path": "integration/FoxicMPFamilyPlan.md",
+        "beforeSha256": "d968beaf8fbb4e6563dc89e08d80920ee563082cedeff313f10f938ef58d0afb",
+        "afterSha256": "2b97c7b23814f67b711565ddbeb63fddb5475b519f9b8a9a9d792f1543b371be"
+      },
+      {
+        "path": "integration/ProgressiveIndexedMatroska.md",
+        "beforeSha256": "1708f7df8712f0ee6e7cf314f71eafffcd8883264237c691a14bbf71fe118943",
+        "afterSha256": "bea9f2864ffa6daf2d7939023c7700ad1c3ce12630a75b305efa503a8b1d435f"
+      },
+      {
+        "path": "integration/ProgressiveMatroskaStructures.md",
+        "beforeSha256": null,
+        "afterSha256": "48a06975663eecc90a683b98d8ad7c77fd625910b3be7a9b26609ae58ea78c14"
+      },
+      {
+        "path": "integration/ProgressiveMatroskaStructuresValidation-2026-11-19.json",
+        "beforeSha256": null,
+        "afterSha256": "71198d753e3feba4332e6a0e69801bad5cd851c5418f6482b320b14064d8970f"
+      },
+      {
+        "path": "integration/verify_progressive_sdk.py",
+        "beforeSha256": "dc5ba7ad34e78d457c0a9e3921d57a34bd6c794080a36ebf14d67f3e9606a08d",
+        "afterSha256": "24b5450dc07eadfa73df9193379e48de6b96bb30cdeae8a110dfa8eddc3b75ac"
+      },
+      {
+        "path": "integration/sdk-manifest.json",
+        "beforeSha256": "4e68b7906a7929dc21e9bace7b27b24fd71f3d6c91f68e3c964697e53c2c543f",
+        "afterSha256": "f2ed1106647260a71f3693b2d831e13ff52fa81ae1aef3b694a466091e053a4c"
+      }
+    ],
+    "atomicPerFile": true,
+    "viewerInterrupted": false,
+    "iniBeforeSha256": "0053e57a9b4c01c7e6781a795dddb02cdf91023d26073fa9f90bcd1f270ca10f",
+    "iniAfterSha256": "0053e57a9b4c01c7e6781a795dddb02cdf91023d26073fa9f90bcd1f270ca10f",
+    "unchangedPreviousFiles": 712,
+    "playerSha256": "93209ec1892699d97a6eb45d504ee727be9b9459f39ff314684aae288bef7607",
+    "workerSha256": "3bfa3cf132eea3ced018d611fdbaadbb67e5175b9f6463d2568509327862777a"
+  },
+  "packagedLinuxPlayback": {
+    "result": "PASS",
+    "exitCode": 0,
+    "modulesVerified": 9,
+    "case": "h264-aac-lc-ebml-pps",
+    "beforeCompleteSeconds": 10.12,
+    "naturalEof": true,
+    "classicPauseSeek": false,
+    "processAtTenSeconds": {
+      "cpuSeconds": 5.56,
+      "rssBytes": 210198528,
+      "privateBytes": 73773056,
+      "handles": 43,
+      "threads": 76,
+      "memorySource": "proc-status-VmRSS-RssAnon"
+    }
+  },
+  "windowsInstallationChanged": false,
+  "harvesterChanged": false
+}

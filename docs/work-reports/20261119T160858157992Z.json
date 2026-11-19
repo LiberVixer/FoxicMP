@@ -1,0 +1,77 @@
+{
+  "reportedAtUtc": "2026-11-19T16:08:58.157735+00:00",
+  "levels": {
+    "1": {
+      "total": 26,
+      "done": 6,
+      "remaining": 20,
+      "active": 17,
+      "blocked": 2,
+      "deferred": 1
+    },
+    "2": {
+      "total": 267,
+      "done": 178,
+      "remaining": 89,
+      "active": 73,
+      "blocked": 7,
+      "deferred": 9
+    },
+    "3": {
+      "total": 353,
+      "done": 150,
+      "remaining": 203,
+      "active": 185,
+      "blocked": 13,
+      "deferred": 5
+    }
+  },
+  "total": {
+    "total": 646,
+    "done": 334,
+    "remaining": 312,
+    "active": 275,
+    "blocked": 22,
+    "deferred": 15
+  },
+  "leaves": {
+    "total": 537,
+    "done": 316,
+    "remaining": 221,
+    "active": 196,
+    "blocked": 13,
+    "deferred": 12
+  },
+  "changes": {
+    "added": [],
+    "removed": [],
+    "closed": [
+      "P02.C149.07"
+    ],
+    "reopened": [],
+    "moved": [],
+    "retitled": [],
+    "addedByLevel": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+    },
+    "addedByType": {},
+    "closedByLevel": {
+      "1": 0,
+      "2": 0,
+      "3": 1
+    }
+  },
+  "definitions": {
+    "P02.C149.07": {
+      "level": 3,
+      "status": "done",
+      "title": "Matroska: lacing/CodecPrivate/Cues и track identity за пределами WebM",
+      "terminal": true,
+      "additionType": "migration",
+      "changeReason": "K03: три вида lacing, DefaultDuration, BlockDuration, CodecState с обновлением PPS, Cues, вложения и идентичность дорожек. 21 прогон обычных плееров, 14 прогонов управления Qt, 14 сверок декодирования и 24 проверки отказа. Новых ID нет."
+    }
+  },
+  "registrySha256": "0995c8581e699372d5d07d750880d05ddeb1925275ead2394fb13324feeaa593"
+}

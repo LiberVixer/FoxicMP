@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "baselineDate": "2026-11-17",
   "nextWork": {
-    "id": "P02.C149.07",
-    "title": "Matroska: lacing/CodecPrivate/Cues и track identity за пределами WebM"
+    "id": "P02.C149.08",
+    "title": "MPEG-TS: continuous remux HEVC и предусмотренных MPEG-вариантов"
   },
   "levels": {
     "1": {
@@ -24,9 +24,9 @@
     },
     "3": {
       "total": 353,
-      "done": 149,
-      "remaining": 204,
-      "active": 186,
+      "done": 150,
+      "remaining": 203,
+      "active": 185,
       "blocked": 13,
       "deferred": 5
     }
@@ -882,11 +882,11 @@
     },
     "P02.C149.07": {
       "level": 3,
-      "status": "todo",
+      "status": "done",
       "title": "Matroska: lacing/CodecPrivate/Cues и track identity за пределами WebM",
       "terminal": true,
       "additionType": "migration",
-      "changeReason": ""
+      "changeReason": "K03: три вида lacing, DefaultDuration, BlockDuration, CodecState с обновлением PPS, Cues, вложения и идентичность дорожек. 21 прогон обычных плееров, 14 прогонов управления Qt, 14 сверок декодирования и 24 проверки отказа. Новых ID нет."
     },
     "P02.C149.08": {
       "level": 3,
@@ -5203,22 +5203,22 @@
   },
   "total": {
     "total": 646,
-    "done": 333,
-    "remaining": 313,
-    "active": 276,
+    "done": 334,
+    "remaining": 312,
+    "active": 275,
     "blocked": 22,
     "deferred": 15
   },
   "leaves": {
     "total": 537,
-    "done": 315,
-    "remaining": 222,
-    "active": 197,
+    "done": 316,
+    "remaining": 221,
+    "active": 196,
     "blocked": 13,
     "deferred": 12
   },
   "sourceCheckboxes": 324,
   "sourceLists": 8,
   "aliases": 8,
-  "reportedAtUtc": "2026-11-19T15:28:24.242294+00:00"
+  "reportedAtUtc": "2026-11-19T16:08:58.157735+00:00"
 }

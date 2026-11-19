@@ -386,6 +386,7 @@ def main():
     if args.prepare:
         prepare(args.corpus,args.prepare)
         return
+    args.report.parent.mkdir(parents=True,exist_ok=True)
     rejected = []
     if args.player:
         rows = ordinary(args,corpus,'Matroska structures')
@@ -395,7 +396,6 @@ def main():
         rows = native(args,corpus)
         if not args.case:
             rejected = reject(args)
-    args.report.parent.mkdir(parents=True,exist_ok=True)
     args.report.write_text(json.dumps(dict(result='PASS',rows=rows,rejected=rejected),indent=2)+'\n')
 
 
