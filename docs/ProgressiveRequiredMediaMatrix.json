@@ -3337,6 +3337,141 @@
         "docs/ProgressiveMatroskaStructures.md",
         "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json"
       ]
+    },
+    {
+      "id": "growing-mpegts-h264-ac3",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit growingTsCodecCapabilities response; single-program growing MPEG-TS to virtual fMP4",
+      "evidence": [
+        "docs/ProgressiveGrowingTsExtended.md",
+        "docs/ProgressiveGrowingTsExtendedValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-mpegts-h264-eac3",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit growingTsCodecCapabilities response; single-program growing MPEG-TS to virtual fMP4",
+      "evidence": [
+        "docs/ProgressiveGrowingTsExtended.md",
+        "docs/ProgressiveGrowingTsExtendedValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-mpegts-h264-he-aac",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit growingTsCodecCapabilities response; single-program growing MPEG-TS to virtual fMP4",
+      "evidence": [
+        "docs/ProgressiveGrowingTsExtended.md",
+        "docs/ProgressiveGrowingTsExtendedValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-mpegts-hevc-aac-lc",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit growingTsCodecCapabilities response; single-program growing MPEG-TS to virtual fMP4",
+      "evidence": [
+        "docs/ProgressiveGrowingTsExtended.md",
+        "docs/ProgressiveGrowingTsExtendedValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-mpegts-hevc-ac3",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit growingTsCodecCapabilities response; single-program growing MPEG-TS to virtual fMP4",
+      "evidence": [
+        "docs/ProgressiveGrowingTsExtended.md",
+        "docs/ProgressiveGrowingTsExtendedValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-mpegts-hevc-eac3",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit growingTsCodecCapabilities response; single-program growing MPEG-TS to virtual fMP4",
+      "evidence": [
+        "docs/ProgressiveGrowingTsExtended.md",
+        "docs/ProgressiveGrowingTsExtendedValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-mpegts-hevc-video",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit growingTsCodecCapabilities response; single-program growing MPEG-TS to virtual fMP4",
+      "evidence": [
+        "docs/ProgressiveGrowingTsExtended.md",
+        "docs/ProgressiveGrowingTsExtendedValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-mpegts-mpeg2-aac-lc",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit growingTsCodecCapabilities response; single-program growing MPEG-TS to virtual fMP4",
+      "evidence": [
+        "docs/ProgressiveGrowingTsExtended.md",
+        "docs/ProgressiveGrowingTsExtendedValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-mpegts-mpeg2-video",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit growingTsCodecCapabilities response; single-program growing MPEG-TS to virtual fMP4",
+      "evidence": [
+        "docs/ProgressiveGrowingTsExtended.md",
+        "docs/ProgressiveGrowingTsExtendedValidation-2026-11-19.json"
+      ]
     }
   ],
   "remainingFamilies": [
@@ -3886,7 +4021,7 @@
         "P02.C149.08",
         "P06.C256.01"
       ],
-      "status": "not-accepted",
+      "status": "accepted-bounded",
       "requirement": "mandatory",
       "inputs": {
         "containers": [
@@ -3940,13 +4075,14 @@
         "lifecycle",
         "negative-cases",
         "resource-bounds"
-      ]
+      ],
+      "acceptanceEvidence": "docs/ProgressiveGrowingTsExtendedValidation-2026-11-19.json",
+      "boundedScope": "Growing single-program TS, HEVC Main/Main10 alone or AAC-LC/AC-3/E-AC-3, H.264 with HE-AAC/AC-3/E-AC-3, confirmed byte prefix, closed GOP, PES crossing TS packets, immutable codec and PMT stream mapping, partial packets wait"
     },
     {
       "id": "T02",
       "title": "MPEG-2/Part2: предусмотренные локальные входы",
       "owners": [
-        "P02.C149.08",
         "P04.C238.01",
         "P04.C238.02",
         "P04.C238.03"
@@ -4002,7 +4138,9 @@
         "lifecycle",
         "negative-cases",
         "resource-bounds"
-      ]
+      ],
+      "partialAcceptanceEvidence": "docs/ProgressiveGrowingTsExtendedValidation-2026-11-19.json",
+      "partialAcceptance": "P02.C149.08 accepts progressive MPEG-2 Video with AAC-LC and video-only from growing MPEG-TS. Matroska and MP4 cases remain with their existing owners."
     },
     {
       "id": "T03",
@@ -5065,7 +5203,8 @@
     "indexedMov": "808a383a47f8afea48cafc88b5f4d69b969f90adfa59afc6d0b6c44a1b0b88a7",
     "continuous": "4420c24c1dc40fc495ab9b2d901a71f04be532e663ae9b6d7cc6a0e9db82c79b",
     "continuousWebm": "a27e95bd89ab1e19a1d795c5a5ca8bc1126bc0173d9b28d66970d3633d8003e6",
-    "indexedMatroska": "d42efe8c962a378643d03632508bd184de4992d4504b3ac81f4f95f2787da555"
+    "indexedMatroska": "d42efe8c962a378643d03632508bd184de4992d4504b3ac81f4f95f2787da555",
+    "growingTs": "e54900a39d0d28c7c3657777368eccc96ff0dbf2ad3935f8691e76f40f50eef7"
   },
   "capabilityProfileSets": {
     "commonNative": [
@@ -5387,6 +5526,18 @@
       "growing-matroska-hevc-opus",
       "growing-matroska-hevc-video",
       "growing-matroska-hevc-vorbis"
+    ],
+    "growingTs": [
+      "growing-mpegts-h264-ac3",
+      "growing-mpegts-h264-eac3",
+      "growing-mpegts-h264-he-aac",
+      "growing-mpegts-hevc-aac-lc",
+      "growing-mpegts-hevc-ac3",
+      "growing-mpegts-hevc-eac3",
+      "growing-mpegts-hevc-video",
+      "growing-mpegts-mpeg2-aac-lc",
+      "growing-mpegts-mpeg2-video",
+      "growing-muxed-mpegts-h264-aac-lc"
     ]
   },
   "commonGates": {
@@ -5822,5 +5973,5 @@
     }
   ],
   "lastUpdated": "2026-11-19",
-  "executionNote": "M01, M03, W01, W02, K01 и K03 приняты в указанном объёме. Остаток K02 (отдельное аудио Matroska и VP9/AV1 с Opus) остаётся под P04.C210.04. Следующий пункт P02.C149.08 (MPEG-TS HEVC)."
+  "executionNote": "M01, M03, W01, W02, K01, K03 и T01 приняты в указанном объёме. MPEG-2 Video из растущего MPEG-TS проверено в T02; случаи T02 для Matroska и MP4 остаются открытыми. Далее P02.C149.09 (несколько входов для remux)."
 }

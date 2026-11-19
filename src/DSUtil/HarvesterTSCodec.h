@@ -3,6 +3,8 @@
 #pragma once
 #include "HarvesterTS.h"
 #include "HarvesterState.h"
+#include "HarvesterEAC3.h"
+#include "HarvesterHevc.h"
 #include <memory>
 #include <iterator>
 #include <type_traits>
@@ -32,10 +34,10 @@ struct Bits {
     }
     void end() {CodecCheck(read(1)==1 && data.size*8-at<8,"Invalid AVC RBSP trailing bits");while(at<data.size*8)CodecCheck(read(1)==0,"Invalid AVC RBSP padding");}
 };
-inline std::vector<uint8_t> Rbsp(Data nal) {
-    CodecCheck(nal.size>=2 && nal.size<=MaxPesBytes && !(nal.bytes[0]&128),"Invalid AVC NAL header");
-    std::vector<uint8_t> out;out.reserve(nal.size-1);unsigned zeros=0;
-    for(size_t at=1;at<nal.size;++at) {
+inline std::vector<uint8_t> Rbsp(Data nal,unsigned header=1) {
+    CodecCheck(nal.size>header && nal.size<=MaxPesBytes && !(nal.bytes[0]&128),"Invalid AVC NAL header");
+    std::vector<uint8_t> out;out.reserve(nal.size-header);unsigned zeros=0;
+    for(size_t at=header;at<nal.size;++at) {
         const auto byte=nal.bytes[at];
         if(zeros>=2) {
             if(byte==3){CodecCheck(at+1<nal.size && nal.bytes[at+1]<=3,"Invalid AVC emulation prevention");zeros=0;continue;}
@@ -139,11 +141,179 @@ inline void Sei(Data nal) {
 struct CodecConfig {
     Avc avc;std::vector<uint8_t> sps,pps;unsigned rate=0,channels=0,samplingIndex=0;
     bool video=false;
+    unsigned type=0, samplesPerAudio=1024, frameRate=0, frameRateBase=0;
+    bool heAac=false;
+    std::vector<uint8_t> decoderConfig;
+    HevcParameterSets hevc;
 };
+inline void ConstConfig(std::vector<uint8_t>& stored,Data bytes) {
+    if(stored.empty())stored.assign(bytes.bytes,bytes.bytes+bytes.size);
+    else CodecCheck(stored.size()==bytes.size && std::equal(stored.begin(),stored.end(),bytes.bytes),
+                    "TS decoder configuration changed","ts-frame-config");
+}
+inline void VideoRate(CodecConfig& config,uint64_t ticks) {
+    if(config.frameRate)return;
+    const std::pair<unsigned,unsigned> rates[]={{24,1},{25,1},{30,1},{50,1},{60,1},{48,1},{100,1},{120,1},
+        {24000,1001},{30000,1001},{60000,1001},{120000,1001}};
+    for(const auto& rate:rates){
+        const auto clock=uint64_t(90000)*rate.second;
+        if(ticks==clock/rate.first || ticks==(clock+rate.first-1)/rate.first){
+            config.frameRate=rate.first;config.frameRateBase=rate.second;return;
+        }
+    }
+    CodecCheck(false,"TS video DTS does not match a supported constant frame rate","ts-frame-timestamp");
+}
+inline void HevcConfig(CodecConfig& config) {
+    const auto rbsp=Rbsp({config.hevc[1].data(),config.hevc[1].size()},2);
+    Bits b{{rbsp.data(),rbsp.size()}};
+    b.read(4);const auto layers=b.read(3)+1,nesting=b.read(1);
+    CodecCheck(layers<=7,"Unsupported HEVC temporal layers");
+    std::vector<uint8_t> hvcc{1};
+    for(unsigned i=0;i<12;++i)hvcc.push_back(uint8_t(b.read(8)));
+    std::array<bool,7> subProfile{},subLevel{};
+    for(unsigned i=0;i+1<layers;++i){subProfile[i]=b.read(1)!=0;subLevel[i]=b.read(1)!=0;}
+    if(layers>1)for(unsigned i=layers-1;i<8;++i)CodecCheck(!b.read(2),"Invalid HEVC sublayer reserved bits");
+    for(unsigned i=0;i+1<layers;++i){
+        if(subProfile[i]){b.read(32);b.read(32);b.read(24);}
+        if(subLevel[i])b.read(8);
+    }
+    b.ue(15);CodecCheck(b.ue(3)==1,"TS HEVC requires 4:2:0");
+    auto width=b.ue(16384),height=b.ue(16384);
+    if(b.read(1)){
+        const auto left=b.ue(8192),right=b.ue(8192),top=b.ue(8192),bottom=b.ue(8192);
+        const auto croppedWidth=2*(left+right),croppedHeight=2*(top+bottom);
+        CodecCheck(width>croppedWidth && height>croppedHeight,"Invalid HEVC conformance window");
+        width-=croppedWidth;height-=croppedHeight;
+    }
+    const auto depth=b.ue(2);
+    CodecCheck(width && height && (depth==0 || depth==2) && b.ue(2)==depth,"Unsupported TS HEVC sample depth");
+    config.avc.width=width;config.avc.height=height;
+    hvcc.insert(hvcc.end(),{0xf0,0,0xfc,0xfd,uint8_t(0xf8|depth),uint8_t(0xf8|depth),
+        0,0,uint8_t((layers<<3)|(nesting<<2)|3),3});
+    for(unsigned i=0;i<3;++i){
+        const auto& nal=config.hevc[i];
+        CodecCheck(nal.size()<=65535,"TS HEVC decoder parameter set exceeds 64 KiB");
+        hvcc.insert(hvcc.end(),{uint8_t(0xa0+i),0,1,uint8_t(nal.size()>>8),uint8_t(nal.size())});
+        hvcc.insert(hvcc.end(),nal.begin(),nal.end());
+    }
+    HEVCConfiguration(hvcc.data(),hvcc.size(),true,[](bool ok,const char* why){CodecCheck(ok,why);});
+    config.decoderConfig=std::move(hvcc);
+}
+inline bool HevcUnit(Data bytes,CodecConfig& config,bool first) {
+    if(config.hevc.empty())config.hevc.resize(3);
+    std::array<bool,3> seen{};bool picture=false,key=false,aud=false;
+    for(const auto& nal:AnnexB(bytes)){
+        const auto* p=nal.bytes.bytes;
+        CodecCheck(nal.bytes.size>=3 && !(p[0]&0x81) && !(p[1]&0xf8) && (p[1]&7),
+                   "Invalid or multilayer HEVC NAL header");
+        const unsigned type=(p[0]>>1)&63;
+        if(type>=32 && type<=34){
+            CodecCheck(!picture && !seen[type-32] && nal.bytes.size<=65535,"Invalid HEVC parameter placement/size");
+            seen[type-32]=true;ConstConfig(config.hevc[type-32],nal.bytes);
+        }else if(type<=9 || type==19 || type==20){
+            const bool startsPicture=(p[2]&128)!=0;
+            CodecCheck(startsPicture!=picture,"TS HEVC PES must contain one full picture");
+            const bool idr=type==19 || type==20;
+            CodecCheck(!picture || key==idr,"Inconsistent HEVC slice types");
+            picture=true;key=idr;
+        }else if(type==35){
+            CodecCheck(!picture && !aud,"Misplaced HEVC AUD");aud=true;
+        }else CodecCheck(type==38 || type==39 || type==40,"Unsupported HEVC TS NAL type");
+    }
+    CodecCheck(picture && (!first || key),"HEVC GOP must start at a closed IDR");
+    if(first)CodecCheck(seen[0] && seen[1] && seen[2],"HEVC IDR requires inline VPS/SPS/PPS");
+    if(config.decoderConfig.empty())HevcConfig(config);
+    return key;
+}
+inline bool Mpeg2Unit(Data bytes,CodecConfig& config,bool first) {
+    size_t sequence=0,sequenceEnd=0;
+    bool sequenceSeen=false,sequenceExtension=false,gop=false,closed=false,picture=false,slices=false,pictureExtension=false,key=false;
+    for(size_t at=0;at+3<bytes.size;){
+        if(bytes.bytes[at] || bytes.bytes[at+1] || bytes.bytes[at+2]!=1){++at;continue;}
+        const auto start=at;const auto code=bytes.bytes[at+3];at+=4;
+        auto end=at;while(end+3<bytes.size && (bytes.bytes[end] || bytes.bytes[end+1] || bytes.bytes[end+2]!=1))++end;
+        if(end+3>=bytes.size)end=bytes.size;
+        Bits b{{bytes.bytes+at,end-at}};
+        if(code==0xb3){
+            CodecCheck(!picture && !sequenceSeen,"Misplaced MPEG-2 sequence header");
+            sequenceSeen=true;sequence=start;
+            const auto width=b.read(12),height=b.read(12),aspect=b.read(4),rate=b.read(4);
+            CodecCheck(width && height && aspect && aspect<=4 && rate>=1 && rate<=8,"Invalid MPEG-2 sequence geometry");
+            config.avc.width=width;config.avc.height=height;
+            const unsigned rates[]={0,24000,24,25,30000,30,50,60000,60};
+            config.frameRate=rates[rate];config.frameRateBase=(rate==1 || rate==4 || rate==7)?1001:1;
+            b.read(18);CodecCheck(b.read(1)==1,"Invalid MPEG-2 sequence marker");b.read(10);b.read(1);
+            if(b.read(1))for(unsigned i=0;i<64;++i)b.read(8);
+            if(b.read(1))for(unsigned i=0;i<64;++i)b.read(8);
+        }else if(code==0xb5){
+            const auto type=b.read(4);
+            if(type==1){
+                CodecCheck(sequenceSeen && !sequenceExtension && !picture,"Misplaced MPEG-2 sequence extension");
+                const auto profile=b.read(8);
+                CodecCheck((profile>>4)==4 && b.read(1)==1 && b.read(2)==1,"Expected MPEG-2 Main progressive 4:2:0");
+                config.avc.width|=b.read(2)<<12;config.avc.height|=b.read(2)<<12;
+                b.read(12);CodecCheck(b.read(1)==1,"Invalid MPEG-2 sequence extension marker");b.read(8);b.read(1);
+                config.frameRate*=b.read(2)+1;config.frameRateBase*=b.read(5)+1;
+                sequenceExtension=true;sequenceEnd=end;
+            }else if(type==8){
+                CodecCheck(picture && !slices && !pictureExtension,"Misplaced MPEG-2 picture coding extension");
+                b.read(16);b.read(2);CodecCheck(b.read(2)==3,"MPEG-2 requires full pictures");
+                b.read(6);CodecCheck(b.read(1)==0,"MPEG-2 repeated fields are unsupported");
+                b.read(1);CodecCheck(b.read(1)==1,"MPEG-2 requires progressive frames");
+                pictureExtension=true;
+            }else CodecCheck(type==2 && sequenceExtension && !picture,"Unsupported MPEG-2 extension");
+        }else if(code==0xb8){
+            CodecCheck(!picture && !gop,"Multiple MPEG-2 GOPs in PES");b.read(25);closed=b.read(1)!=0;
+            CodecCheck(!b.read(1),"MPEG-2 broken GOP");gop=true;
+        }else if(code==0){
+            CodecCheck(!picture,"Multiple MPEG-2 pictures in PES");b.read(10);const auto type=b.read(3);
+            CodecCheck(type>=1 && type<=3,"Invalid MPEG-2 picture type");key=type==1;picture=true;
+        }else if(code>=1 && code<=0xaf){
+            CodecCheck(picture && pictureExtension && end>at,"Invalid MPEG-2 slice placement");slices=true;
+        }else CodecCheck(code==0xb2 || code==0xb7,"Unsupported MPEG-2 elementary start code");
+        at=end;
+    }
+    CodecCheck(picture && slices && (!first || (key && gop && closed && sequenceExtension)) &&
+               (!gop || (closed && key)) && sequenceSeen==sequenceExtension,"Expected a closed progressive MPEG-2 GOP");
+    if(sequenceExtension)ConstConfig(config.decoderConfig,{bytes.bytes+sequence,sequenceEnd-sequence});
+    return key;
+}
+inline bool VideoBoundary(unsigned type,Data bytes) {
+    if(type==0x02){
+        for(size_t i=0;i+3<bytes.size;++i)
+            if(!bytes.bytes[i] && !bytes.bytes[i+1] && bytes.bytes[i+2]==1 && bytes.bytes[i+3]==0xb8)return true;
+        return false;
+    }
+    for(const auto& nal:AnnexB(bytes))
+        if(type==0x1b?nal.type==5:((nal.bytes.bytes[0]>>1)&63)==19 || ((nal.bytes.bytes[0]>>1)&63)==20)return true;
+    return false;
+}
+inline size_t DolbyFrame(CodecConfig& config,Data data) {
+    CodecCheck(data.size>=7,"Truncated TS Dolby header","ts-codec-truncated");
+    unsigned channels=0,length=0;std::array<uint8_t,5> box{};size_t boxSize=0;
+    if(config.type==0x81){
+        ac3::Info info;info.parse(data.bytes);channels=info.channels;length=info.length;
+        CodecCheck(length<=data.size,"Truncated AC-3 syncframe","ts-codec-truncated");
+        const auto words=length/2,split=2*((words>>1)+(words>>3));
+        CodecCheck(!ac3::Crc(data.bytes+2,split-2) && !ac3::Crc(data.bytes+split,length-split),"Invalid TS AC-3 CRC","ts-crc");
+        const auto bits=(8u<<17)|(info.bsmod<<14)|(info.acmod<<11)|(info.bitrateCode<<5);
+        box={uint8_t(bits>>16),uint8_t(bits>>8),uint8_t(bits),0,0};boxSize=3;
+    }else{
+        eac3::Info info;info.header(data.bytes);channels=info.channels;length=info.length;
+        CodecCheck(length<=data.size,"Truncated E-AC-3 syncframe","ts-codec-truncated");
+        CodecCheck(!ac3::Crc(data.bytes+2,length-2),"Invalid TS E-AC-3 CRC","ts-crc");
+        info.bsi(ac3::Bytes(data.bytes,data.bytes+length));
+        const auto dataRate=info.bitrate<<3,substream=(16u<<17)|(info.bsmod<<12)|(info.acmod<<9);
+        box={uint8_t(dataRate>>8),uint8_t(dataRate),uint8_t(substream>>16),uint8_t(substream>>8),uint8_t(substream)};boxSize=5;
+    }
+    ConstConfig(config.decoderConfig,{box.data(),boxSize});
+    config.rate=48000;config.channels=channels;config.samplesPerAudio=1536;
+    return length;
+}
 inline int64_t Cadence(const CodecConfig& config,uint64_t count) {
     CodecCheck(count<=MaxIndexUnits,"TS cadence exceeds index bound","ts-limit");
-    const uint64_t numerator=config.video?uint64_t(config.avc.units)*20000000:uint64_t(1024)*10000000;
-    const uint64_t denominator=config.video?config.avc.scale:config.rate;
+    const uint64_t numerator=config.video?(config.frameRate?uint64_t(config.frameRateBase)*10000000:uint64_t(config.avc.units)*20000000):uint64_t(config.samplesPerAudio)*10000000;
+    const uint64_t denominator=config.video?(config.frameRate?config.frameRate:config.avc.scale):config.rate;
     CodecCheck(denominator>0,"Missing codec clock");
     // Split the rational before multiplying: malicious but proportionate VUI
     // values can use all 32 bits even at an ordinary frame rate.
@@ -162,8 +332,9 @@ inline std::vector<Range> Subranges(const Pes& pes,size_t offset,size_t size) {
 }
 inline int64_t Clock(uint64_t raw,uint64_t origin) {CodecCheck(raw<(uint64_t(1)<<33) && origin<(uint64_t(1)<<33),"TS timestamp exceeds 33-bit clock");return AddTime(Time100ns(int64_t(raw),90000),-Time100ns(int64_t(origin),90000));}
 inline bool Close(int64_t a,int64_t b){return a>=b?uint64_t(a)-uint64_t(b)<=uint64_t(ClockTolerance):uint64_t(b)-uint64_t(a)<=uint64_t(ClockTolerance);}
-template<class Load> inline AccessSegment AccessPes(const Program& program,const Segment& transport,Load&& load,uint64_t origin=0,const CodecConfig* previous=nullptr) {
-    AccessSegment out;out.config.video=program.streamType==0x1b;
+template<class Load> inline AccessSegment AccessPes(const Program& program,const Segment& transport,Load&& load,uint64_t origin=0,const CodecConfig* previous=nullptr,bool heAac=false) {
+    AccessSegment out;out.config.video=VideoType(program.streamType);out.config.type=program.streamType;out.config.heAac=heAac;
+    if(previous && program.streamType!=0x1b)out.config=*previous;
     if(previous)CodecCheck(previous->video==out.config.video,"Codec kind changed","ts-frame-config");
     bool seenSps=false,seenPps=false;int64_t previousDecodeEnd=0;bool first=true;
     for(const auto& pes:transport.packets) {
@@ -180,7 +351,19 @@ template<class Load> inline AccessSegment AccessPes(const Program& program,const
             out.start=(std::min)(out.start,unit.sample.start);out.end=(std::max)(out.end,unit.sample.end);previousDecodeEnd=decodeEnd;out.decodeEnd=decodeEnd;
             out.units.push_back(std::move(unit));
         };
-        if(out.config.video) {
+        if(out.config.video && program.streamType!=0x1b){
+            if(program.streamType==0x24 && !out.config.frameRate){
+                CodecCheck(transport.packets.size()>=2 && transport.packets[1].dts>pes.dts,"HEVC initial GOP requires a DTS cadence");
+                VideoRate(out.config,transport.packets[1].dts-pes.dts);
+            }
+            const Data data{bytes.data(),bytes.size()};
+            const bool key=program.streamType==0x24?HevcUnit(data,out.config,first):Mpeg2Unit(data,out.config,first);
+            AccessUnit unit;unit.encoded=unit.payload=pes.payload;
+            unit.sample.start=Clock(pes.pts,origin);unit.sample.decode=Clock(pes.dts,origin);
+            const auto count=out.units.size();
+            unit.sample.end=AddTime(unit.sample.start,Cadence(out.config,count+1)-Cadence(out.config,count));
+            unit.sample.sync=key;append(std::move(unit));
+        }else if(out.config.video) {
             bool aud=false,vcl=false,anyNal=false;unsigned audType=0;Slice initial;uint32_t lastMb=0;
             for(const auto& nal:AnnexB({bytes.data(),bytes.size()})) {
                 CodecCheck(nal.bytes.size>=2 && !(nal.bytes.bytes[0]&128),"Invalid AVC NAL framing");
@@ -216,20 +399,33 @@ template<class Load> inline AccessSegment AccessPes(const Program& program,const
             const auto& avc=out.config.avc;AccessUnit unit;unit.encoded=unit.payload=pes.payload;
             unit.sample.start=Clock(pes.pts,origin);unit.sample.decode=Clock(pes.dts,origin);unit.sample.end=AddTime(unit.sample.start,int64_t(uint64_t(avc.units)*20000000/avc.scale));unit.sample.sync=initial.key;append(std::move(unit));
         }else {
-            CodecCheck(pes.pts==pes.dts,"Distinct AAC PTS/DTS is outside this profile");size_t at=0;uint64_t samples=0;
+            CodecCheck(pes.pts==pes.dts,"Distinct audio PTS/DTS is outside this profile");
+            size_t at=0;uint64_t samples=0;
             while(at<bytes.size()) {
-                CodecCheck(bytes.size()-at>=7,"Truncated ADTS header","ts-codec-truncated");const auto* b=bytes.data()+at;
-                CodecCheck(b[0]==255 && b[1]==0xf1 && (b[2]>>6)==1 && (b[6]&3)==0,"Only MPEG-4 AAC-LC ADTS without CRC/multiple raw blocks is enabled");
-                const unsigned sampling=(b[2]>>2)&15,channels=unsigned((b[2]&1)<<2|(b[3]>>6));
-                const unsigned rates[]={96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000,7350};
-                CodecCheck(sampling>=3 && sampling<=5 && (channels==1 || channels==2),"Only AAC 32/44.1/48 kHz mono/stereo is enabled");
-                if(!out.config.rate){out.config.rate=rates[sampling];out.config.channels=channels;out.config.samplingIndex=sampling;}
-                CodecCheck(out.config.rate==rates[sampling] && out.config.channels==channels,"AAC configuration changed","ts-frame-config");
-                if(previous)CodecCheck(previous->rate==out.config.rate && previous->channels==channels,"AAC configuration changed across segments","ts-frame-config");
-                const auto length=size_t((b[3]&3)<<11|b[4]<<3|b[5]>>5);CodecCheck(length>7 && length<=bytes.size()-at,"Truncated/empty ADTS frame","ts-codec-truncated");
-                AccessUnit unit;unit.encoded=Subranges(pes,at,length);unit.payload=Subranges(pes,at+7,length-7);
+                size_t header=0,length=0;
+                if(program.streamType==0x0f){
+                    header=7;
+                    CodecCheck(bytes.size()-at>=header,"Truncated ADTS header","ts-codec-truncated");
+                    const auto* b=bytes.data()+at;
+                    CodecCheck(b[0]==255 && b[1]==0xf1 && (b[2]>>6)==1 && (b[6]&3)==0,
+                               "Only MPEG-4 ADTS without CRC/multiple raw blocks is enabled");
+                    const unsigned sampling=(b[2]>>2)&15,channels=unsigned((b[2]&1)<<2|(b[3]>>6));
+                    const unsigned rates[]={96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000,7350};
+                    CodecCheck((heAac?(sampling==6 || sampling==7):(sampling>=3 && sampling<=5)) &&
+                               (channels==1 || channels==2),"ADTS core frequency/channels do not match the declared TS profile");
+                    const auto rate=rates[sampling]*(heAac?2u:1u);
+                    CodecCheck(!out.config.rate || (out.config.rate==rate && out.config.channels==channels),
+                               "ADTS configuration changed","ts-frame-config");
+                    out.config.rate=rate;out.config.channels=channels;out.config.samplingIndex=sampling;
+                    out.config.samplesPerAudio=heAac?2048:1024;
+                    length=size_t((b[3]&3)<<11|b[4]<<3|b[5]>>5);
+                }else length=DolbyFrame(out.config,{bytes.data()+at,bytes.size()-at});
+                CodecCheck(length>header && length<=bytes.size()-at,"Truncated/empty TS audio frame","ts-codec-truncated");
+                AccessUnit unit;unit.encoded=Subranges(pes,at,length);unit.payload=Subranges(pes,at+header,length-header);
                 unit.sample.start=AddTime(Clock(pes.pts,origin),int64_t(samples*10000000/out.config.rate));unit.sample.decode=unit.sample.start;
-                samples+=1024;unit.sample.end=AddTime(Clock(pes.pts,origin),int64_t(samples*10000000/out.config.rate));unit.sample.sync=true;append(std::move(unit));at+=length;
+                samples+=out.config.samplesPerAudio;
+                unit.sample.end=AddTime(Clock(pes.pts,origin),int64_t(samples*10000000/out.config.rate));unit.sample.sync=true;
+                append(std::move(unit));at+=length;
             }
         }
     }
@@ -300,7 +496,7 @@ public:
     }
     size_t seekSample(int64_t position) const {
         size_t found=0;
-        if(program.streamType==0x1b){for(size_t i=0;i<units.size();++i)if(units[i].sample.sync && units[i].sample.start<=position)found=i;}
+        if(VideoType(program.streamType)){for(size_t i=0;i<units.size();++i)if(units[i].sample.sync && units[i].sample.start<=position)found=i;}
         else {while(found<units.size() && units[found].sample.end<=position)++found;}
         return found;
     }

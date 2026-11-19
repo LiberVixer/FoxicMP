@@ -2036,3 +2036,11 @@ Classic получает каждый пакет из общего индекс�
 HEVC/Opus проверены Xiph, fixed-size и EBML lacing, Cues с обеих сторон
 медиа и вложения. При обновлении PPS проверена перемотка через границу состояния.
 [Результаты по редакциям](ProgressiveMatroskaStructuresValidation-2026-11-19.json)
+
+## 19 ноября 2026. Дополнительные профили растущего MPEG-TS
+
+Windows Classic использует DirectShow и MP4Splitter, обе Qt-редакции
+используют libmpv. Общий индекс подтверждённых TS-пакетов обеспечивает
+проекцию HEVC, H.264 и MPEG-2 Video, AAC-LC, HE-AAC, AC-3 и E-AC-3 в
+допустимых сочетаниях. [Профили SDK 1.113](ProgressiveGrowingTsExtended.md) ·
+[Протокол по редакциям](ProgressiveGrowingTsExtendedValidation-2026-11-19.json)

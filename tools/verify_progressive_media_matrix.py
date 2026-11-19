@@ -28,6 +28,7 @@ def source_contracts():
     return dict(commonNative=package.schema2_playback(), qtNative=package.qt_schema2_playback(),
                 classicNative=package.classic_schema2_playback(), indexedMov=package.indexed_mov_capabilities(),
                 indexedMatroska=package.indexed_matroska_capabilities(),
+                growingTs=package.growing_ts_codec_capabilities(),
                 continuousWebm=package.continuous_webm_capabilities(),
                 continuous=json.loads(''.join(re.findall(r'R"\((.*?)\)"', source, re.S))))
 
@@ -50,7 +51,7 @@ def verify(matrix, contracts=None):
     expected_sets = {k: sorted(v['profiles']) for k, v in contracts.items()}
     require(matrix['capabilityProfileSets'] == expected_sets, 'Capability profile inventory drift')
     require(matrix['contractDigests'] == {k: digest(v) for k, v in contracts.items()}, 'Capability admission drift')
-    indexed = set(contracts['indexedMov']['profiles']) | set(contracts['indexedMatroska']['profiles'])
+    indexed = set().union(*(contracts[k]['profiles'] for k in ('indexedMov','indexedMatroska','growingTs')))
     expected_native = set(contracts['qtNative']['profiles']) | set(contracts['classicNative']['profiles']) | indexed
     expected_continuous = {**contracts['continuous']['profiles'], **contracts['continuousWebm']['profiles']}
     native, continuous = set(), set()

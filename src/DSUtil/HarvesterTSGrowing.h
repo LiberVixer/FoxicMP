@@ -6,7 +6,7 @@
 
 namespace harvester { namespace ts {
 class GrowingTransport {
-    Tables tables{true};Sections pat,pmt,sdt{0xf0};Continuity continuity;
+    Tables tables{true,true};Sections pat,pmt,sdt{0xf0};Continuity continuity;
     std::array<Program,2> programs;
     std::array<std::optional<PesBuilder>,2> builders;
     std::array<size_t,2> pesCount{};
@@ -16,13 +16,14 @@ class GrowingTransport {
     uint64_t initializationEnd=0;
     void setProgram() {
         programs[0]=tables.program;
-        if(programs[0].streamType!=0x1b){std::swap(programs[0].streamType,programs[0].otherType);std::swap(programs[0].streamPid,programs[0].otherPid);}
+        if(!VideoType(programs[0].streamType)){std::swap(programs[0].streamType,programs[0].otherType);std::swap(programs[0].streamPid,programs[0].otherPid);}
         programs[1]=programs[0];std::swap(programs[1].streamType,programs[1].otherType);std::swap(programs[1].streamPid,programs[1].otherPid);
-        for(size_t i=0;i<2;++i)builders[i].emplace(programs[i]);
-        tables=Tables(programs[0]);initialized=true;initializationEnd=consumed;
+        for(size_t i=0;i<2;++i)if(programs[i].streamPid)builders[i].emplace(programs[i]);
+        tables=Tables(programs[0],true);initialized=true;initializationEnd=consumed;
     }
     using Emit=std::function<void(unsigned,Pes)>;
     void flush(unsigned kind,const Emit& onPes) {
+        if(!builders[kind])return;
         Segment out;builders[kind]->finish(out);
         for(auto& unit:out.packets){Check(++pesCount[kind]<=MaxIndexUnits,"Growing PES count exceeds bound","ts-limit");onPes(kind,std::move(unit));}
     }

@@ -1306,9 +1306,16 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 149
+        },
+        {
+          "path": "docs/ProgressiveGrowingTsExtended.md"
+        },
+        {
+          "path": "docs/ProgressiveGrowingTsExtendedValidation-2026-11-19.json"
         }
       ],
-      "status": "todo"
+      "status": "done",
+      "changeReason": "T01 и часть MPEG-TS из T02: 30 прогонов обычных плееров, 20 проверок управления Qt, 20 сверок пакетов/часов/декодирования и 12 проверок отказа. Матрица T02 сохраняет владельцев Matroska и MP4. Новых ID нет."
     },
     {
       "id": "P02.C149.09",

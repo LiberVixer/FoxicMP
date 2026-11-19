@@ -462,6 +462,7 @@ public:
     bool isStandaloneAudio() const {return isStandalone() && legacy.tracks[0].audio;}
     bool isWebm(int track=0) const {return oggVorbis || oggOpus || muxedWebm || webmMode.at(track);}
     bool isMatroska() const {return bool(matroska);}
+    bool isTs() const {return bool(tsBridge);}
     bool isSegmented() const {return segmented;}
     bool isGrowing() const {return matroska || indexedMov || m4a || rf16 || rf24 || wavExt24 || wav24 || eac3 || ac3 || oggVorbis || oggOpus || wav || mp3Gapless || mp3Indexed || mp3 || adts || rawFlac || muxedWebm || tailMp4 || indexedMp4 || muxedMp4 || (tsBridge && tsBridge->isGrowing());}
     bool isMuxed() const {return ((matroska || indexedMov) && !isStandalone()) || muxedWebm || tailMp4 || indexedMp4 || muxedMp4 || (tsBridge && tsBridge->isMuxed());}
@@ -523,7 +524,7 @@ public:
         if(M4ABridge::Declared(json)){m4a=std::make_unique<M4ABridge>(root,receipts,json);legacy=m4a->snapshot();audioCodecName=m4a->codec();trackCodecs[0]=audioCodecName;return;}
         if(AdtsBridge::Declared(json)){adts=std::make_unique<AdtsBridge>(root,receipts,json);legacy=adts->snapshot();audioCodecName="aac-lc";trackCodecs[0]="aac-lc";return;}
         if(RawFlacBridge::Declared(json)){rawFlac=std::make_unique<RawFlacBridge>(root,receipts,json);legacy=rawFlac->snapshot();audioCodecName="flac";trackCodecs[0]="flac";return;}
-        if(TsPlaybackInput::Declared(json)){tsBridge=std::make_unique<TsMp4Bridge>(root,receipts,json);segmented=!tsBridge->isGrowing();videoCodecName="h264";audioCodecName="aac-lc";trackCodecs[0]="h264";trackCodecs[1]="aac-lc";return;}
+        if(TsPlaybackInput::Declared(json)){tsBridge=std::make_unique<TsMp4Bridge>(root,receipts,json);segmented=!tsBridge->isGrowing();videoCodecName=tsBridge->videoCodec();audioCodecName=tsBridge->audioCodec();trackCodecs[0]=videoCodecName;trackCodecs[1]=audioCodecName;return;}
         if(MuxedWebmBridge::Declared(json)){
             muxedWebm=std::make_unique<MuxedWebmBridge>(root,receipts,json,[](unsigned,const harvester::WebMInfo&){});
             videoCodecName=muxedWebm->videoCodec();audioCodecName=muxedWebm->audioCodec();trackCodecs[0]=videoCodecName;trackCodecs[1]=audioCodecName;return;

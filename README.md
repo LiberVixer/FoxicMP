@@ -445,3 +445,7 @@ SDK 1.112 добавляет [lacing и структуры Matroska](docs/Progre
 во всех трёх редакциях. Поддерживаются Xiph, fixed-size и EBML lacing,
 Cues до и после медиа, ограниченные вложения и совместимые обновления CodecState.
 [Результаты проверки](docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json)
+
+SDK 1.113 добавляет [HEVC и MPEG-2 Video из растущего MPEG-TS](docs/ProgressiveGrowingTsExtended.md)
+в Classic и обе редакции Qt, а также профили TS с HE-AAC, AC-3 и E-AC-3.
+[Проверки трёх редакций](docs/ProgressiveGrowingTsExtendedValidation-2026-11-19.json)

@@ -2055,3 +2055,11 @@ P02.C149.07 расширяет Matroska в трёх редакциях. SDK 1.11
 совместимого CodecState. Следующий пункт P02.C149.08 посвящён HEVC в MPEG-TS.
 [Контракт](ProgressiveMatroskaStructures.md) ·
 [Проверка](ProgressiveMatroskaStructuresValidation-2026-11-19.json)
+
+## 19 ноября 2026. HEVC и MPEG-2 Video из растущего MPEG-TS
+
+P02.C149.08 расширяет общую проекцию MPEG-TS в fMP4 для трёх редакций.
+SDK 1.113 объявляет поддерживаемые пары с HEVC, AVC и MPEG-2 Video.
+MPEG-2 из TS проверен для видео без аудио и с AAC-LC. Далее — P02.C149.09
+для нескольких входов remux. [Контракт](ProgressiveGrowingTsExtended.md) ·
+[Результаты](ProgressiveGrowingTsExtendedValidation-2026-11-19.json)

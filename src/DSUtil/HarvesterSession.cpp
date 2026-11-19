@@ -177,8 +177,8 @@ void RequireOwned(HANDLE file) {
 bool CHarvesterSession::AllowsAv1Fragments() const {return (m_v2Bridge && m_v2Bridge->videoCodec()=="av1") || (m_continuousSource && (m_continuousSource->av1Video() || m_continuousSource->webmVideoCodec()=="av1"));}
 bool CHarvesterSession::AllowsVp9Fragments() const {return (m_v2Bridge && m_v2Bridge->videoCodec()=="vp9") || (m_continuousSource && m_continuousSource->vp9Video());}
 bool CHarvesterSession::AllowsOpusFragments(int track) const {return (m_continuousSource && m_continuousSource->opusAudio() && track==1) || (m_v2Bridge && m_v2Bridge->audioCodec(track)=="opus");}
-bool CHarvesterSession::AllowsEac3Fragments(int track) const {return m_v2Bridge && m_v2Bridge->isStandaloneAudio() && m_v2Bridge->audioCodec(track)=="eac3";}
-bool CHarvesterSession::AllowsAc3Fragments(int track) const {return m_v2Bridge && m_v2Bridge->isStandaloneAudio() && m_v2Bridge->audioCodec(track)=="ac3";}
+bool CHarvesterSession::AllowsEac3Fragments(int track) const {return m_v2Bridge && (m_v2Bridge->isStandaloneAudio() || m_v2Bridge->isTs()) && m_v2Bridge->audioCodec(track)=="eac3";}
+bool CHarvesterSession::AllowsAc3Fragments(int track) const {return m_v2Bridge && (m_v2Bridge->isStandaloneAudio() || m_v2Bridge->isTs()) && m_v2Bridge->audioCodec(track)=="ac3";}
 bool CHarvesterSession::AllowsPcm24Fragments(int track) const {return m_v2Bridge && m_v2Bridge->isStandaloneAudio() && m_v2Bridge->audioCodec(track)=="pcm-s24le";}
 bool CHarvesterSession::AllowsPcmFragments(int track) const {return m_v2Bridge && m_v2Bridge->isStandaloneAudio() && m_v2Bridge->audioCodec(track)=="pcm-s16le";}
 bool CHarvesterSession::AllowsFlacFragments(int track) const {return m_v2Bridge && m_v2Bridge->isStandaloneAudio() && m_v2Bridge->audioCodec(track)=="flac";}
@@ -188,8 +188,9 @@ bool CHarvesterSession::IsMatroska() const {return m_v2Bridge && m_v2Bridge->isM
 bool CHarvesterSession::IsWebM(int track) const {return (m_continuousSource && !m_continuousSource->webmVideoCodec().empty()) || (m_v2Bridge && (m_v2Bridge->isWebm(track) || m_v2Bridge->isMatroska()));}
 bool CHarvesterSession::AllowsHevcFragments() const {return (m_v2Bridge && m_v2Bridge->videoCodec()=="hevc") || (m_continuousSource && m_continuousSource->hevcVideo());}
 bool CHarvesterSession::AllowsMpeg4VisualFragments() const {
-    return m_v2Bridge && m_v2Bridge->videoCodec()=="mpeg4-part2";
+    return m_v2Bridge && (m_v2Bridge->videoCodec()=="mpeg4-part2" || m_v2Bridge->videoCodec()=="mpeg2");
 }
+bool CHarvesterSession::AllowsMpeg2TsFragments() const {return m_v2Bridge && m_v2Bridge->isTs() && m_v2Bridge->videoCodec()=="mpeg2";}
 std::string CHarvesterSession::RegisteredReaderId() const {return m_continuousReader?m_continuousReader->id():m_readerLease?m_readerLease->id():std::string();}
 std::string CHarvesterSession::PlaybackDetails() const {
     if(m_continuousSource){const auto s=m_continuousSource->status();rapidjson::Document d;d.SetObject();auto& a=d.GetAllocator();d.AddMember("schemaVersion",2,a);d.AddMember("mediaMode",rapidjson::Value(m_continuousSource->mode().c_str(),a),a);d.AddMember("internalAdapter",true,a);d.AddMember("complete",s.complete,a);d.AddMember("visible",s.visible,a);d.AddMember("failure",rapidjson::Value(s.failure.c_str(),a),a);return foxicmp::progressive::lease_detail::Encode(d);}

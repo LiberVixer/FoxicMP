@@ -3,14 +3,14 @@
 17 ноября 2026. Задача **P02.C149.01**, база SDK1.106.
 Машиночитаемый источник: [ProgressiveRequiredMediaMatrix.json](ProgressiveRequiredMediaMatrix.json).
 
-Зафиксировано 133 существующих ограниченных профилей: 104 native и 29 continuous-remux.
-Остаются 24 из 30 именованных входных семейств; к ним применяются 8 сквозных групп и 12 классов отрицательных исходов.
+Зафиксировано 142 существующих ограниченных профилей: 113 native и 29 continuous-remux.
+Остаются 23 из 30 именованных входных семейств; к ним применяются 8 сквозных групп и 12 классов отрицательных исходов.
 Это строки корпуса приёмки, **не новые задачи реестра**. Каждая привязана к существующим ID.
 Сама проверка матрицы не запускает плееры. Подтверждённые семейства имеют отдельные runtime отчёты; общие P02.C148.01–03 остаются открытыми.
 
 ## Порядок и критерий закрытия
 
-M01, M03, W01, W02, K01 и K03 приняты в указанном объёме. Остаток K02 (отдельное аудио Matroska и VP9/AV1 с Opus) остаётся под P04.C210.04. Следующий пункт P02.C149.08 (MPEG-TS HEVC).
+M01, M03, W01, W02, K01, K03 и T01 приняты в указанном объёме. MPEG-2 Video из растущего MPEG-TS проверено в T02; случаи T02 для Matroska и MP4 остаются открытыми. Далее P02.C149.09 (несколько входов для remux).
 Новый codec/profile не закрывает семейство целиком без отдельной приёмки.
 Готовность реализации требует всех применимых положительных и отрицательных
 строк её владельца на Linux Qt, Windows Qt и Classic отдельно.
@@ -45,8 +45,8 @@ M01, M03, W01, W02, K01 и K03 приняты в указанном объёме
 | K01 | Matroska: H.264/HEVC и AAC | P02.C149.06 | обязательно; принято в указанном объёме |
 | K02 | Matroska: оставшиеся перечисленные кодеки | P04.C210.04 | обязательно; открыто |
 | K03 | Matroska: lacing и структуры | P02.C149.07 | обязательно; принято в указанном объёме |
-| T01 | MPEG-TS: HEVC и дополнительные аудио | P02.C149.08, P06.C256.01 | обязательно; открыто |
-| T02 | MPEG-2/Part2: предусмотренные локальные входы | P02.C149.08, P04.C238.01, P04.C238.02, P04.C238.03 | предусмотренный локальный/сервисный корпус; открыто |
+| T01 | MPEG-TS: HEVC и дополнительные аудио | P02.C149.08, P06.C256.01 | обязательно; принято в указанном объёме |
+| T02 | MPEG-2/Part2: предусмотренные локальные входы | P04.C238.01, P04.C238.02, P04.C238.03 | предусмотренный локальный/сервисный корпус; открыто |
 | T03 | Транспортные часы TS | P06.C256.02, P06.C256.03 | обязательно; открыто |
 | A01 | HE-AAC вне обычного M4A | P04.C210.01, P04.C211.01 | обязательно; открыто |
 | A02 | Opus: дополнения геометрии и каналов | P04.C210.02, P04.C211.06 | обязательно; открыто |
@@ -145,6 +145,9 @@ M01, M03, W01, W02, K01 и K03 приняты в указанном объёме
 
 Входы: `{"containers":["mpegts"],"pairs":[["hevc","aac-lc"],["hevc","ac3"],["hevc","eac3"],["h264","he-aac"],["h264","ac3"],["h264","eac3"]]}`.
 Варианты: video-only, muxed-av, pes-cross-packet, partial-ts-packet, pmts.
+
+Подтверждённый объём: Growing single-program TS, HEVC Main/Main10 alone or AAC-LC/AC-3/E-AC-3, H.264 with HE-AAC/AC-3/E-AC-3, confirmed byte prefix, closed GOP, PES crossing TS packets, immutable codec and PMT stream mapping, partial packets wait.
+Отчёт: [ProgressiveGrowingTsExtendedValidation-2026-11-19.json](ProgressiveGrowingTsExtendedValidation-2026-11-19.json).
 
 **T02. MPEG-2/Part2: предусмотренные локальные входы**
 
@@ -428,6 +431,15 @@ M01, M03, W01, W02, K01 и K03 приняты в указанном объёме
 | `growing-matroska-hevc-opus` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json), [ProgressiveMatroskaStructures.md](ProgressiveMatroskaStructures.md), [ProgressiveMatroskaStructuresValidation-2026-11-19.json](ProgressiveMatroskaStructuresValidation-2026-11-19.json) |
 | `growing-matroska-hevc-video` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json), [ProgressiveMatroskaStructures.md](ProgressiveMatroskaStructures.md), [ProgressiveMatroskaStructuresValidation-2026-11-19.json](ProgressiveMatroskaStructuresValidation-2026-11-19.json) |
 | `growing-matroska-hevc-vorbis` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json), [ProgressiveMatroskaStructures.md](ProgressiveMatroskaStructures.md), [ProgressiveMatroskaStructuresValidation-2026-11-19.json](ProgressiveMatroskaStructuresValidation-2026-11-19.json) |
+| `growing-mpegts-h264-ac3` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveGrowingTsExtended.md](ProgressiveGrowingTsExtended.md), [ProgressiveGrowingTsExtendedValidation-2026-11-19.json](ProgressiveGrowingTsExtendedValidation-2026-11-19.json) |
+| `growing-mpegts-h264-eac3` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveGrowingTsExtended.md](ProgressiveGrowingTsExtended.md), [ProgressiveGrowingTsExtendedValidation-2026-11-19.json](ProgressiveGrowingTsExtendedValidation-2026-11-19.json) |
+| `growing-mpegts-h264-he-aac` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveGrowingTsExtended.md](ProgressiveGrowingTsExtended.md), [ProgressiveGrowingTsExtendedValidation-2026-11-19.json](ProgressiveGrowingTsExtendedValidation-2026-11-19.json) |
+| `growing-mpegts-hevc-aac-lc` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveGrowingTsExtended.md](ProgressiveGrowingTsExtended.md), [ProgressiveGrowingTsExtendedValidation-2026-11-19.json](ProgressiveGrowingTsExtendedValidation-2026-11-19.json) |
+| `growing-mpegts-hevc-ac3` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveGrowingTsExtended.md](ProgressiveGrowingTsExtended.md), [ProgressiveGrowingTsExtendedValidation-2026-11-19.json](ProgressiveGrowingTsExtendedValidation-2026-11-19.json) |
+| `growing-mpegts-hevc-eac3` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveGrowingTsExtended.md](ProgressiveGrowingTsExtended.md), [ProgressiveGrowingTsExtendedValidation-2026-11-19.json](ProgressiveGrowingTsExtendedValidation-2026-11-19.json) |
+| `growing-mpegts-hevc-video` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveGrowingTsExtended.md](ProgressiveGrowingTsExtended.md), [ProgressiveGrowingTsExtendedValidation-2026-11-19.json](ProgressiveGrowingTsExtendedValidation-2026-11-19.json) |
+| `growing-mpegts-mpeg2-aac-lc` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveGrowingTsExtended.md](ProgressiveGrowingTsExtended.md), [ProgressiveGrowingTsExtendedValidation-2026-11-19.json](ProgressiveGrowingTsExtendedValidation-2026-11-19.json) |
+| `growing-mpegts-mpeg2-video` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveGrowingTsExtended.md](ProgressiveGrowingTsExtended.md), [ProgressiveGrowingTsExtendedValidation-2026-11-19.json](ProgressiveGrowingTsExtendedValidation-2026-11-19.json) |
 
 ## Изменение матрицы
 

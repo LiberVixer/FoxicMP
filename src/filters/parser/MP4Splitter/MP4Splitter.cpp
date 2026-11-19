@@ -595,8 +595,12 @@ HRESULT CMP4SplitterFilter::CreateOutputs(IAsyncReader* pAsyncReader)
 						case AP4_MPEG2_VISUAL_HIGH_OTI:
 						case AP4_MPEG2_VISUAL_422_OTI:
 							mt.subtype = MEDIASUBTYPE_MPEG2_VIDEO;
-							{
-								m_pFile->Seek(sample.GetOffset());
+                            if (fragmentReader && fragmentReader->GetSession()->AllowsMpeg2TsFragments() && di->GetDataSize()) {
+                                auto bitmap = vih2->bmiHeader;
+                                CreateMPEG2VISimple(&mt, &bitmap, AvgTimePerFrame, PictAR, const_cast<BYTE*>(di->GetData()), di->GetDataSize());
+                                mt.subtype = MEDIASUBTYPE_MPEG2_VIDEO;
+                            } else {
+                                m_pFile->Seek(sample.GetOffset());
 								CBaseSplitterFileEx::seqhdr h;
 								CMediaType mt2;
 								if (m_pFile->Read(h, sample.GetSize(), &mt2)) {

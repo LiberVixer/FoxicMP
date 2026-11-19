@@ -47,6 +47,21 @@ inline void Descriptors(Data d) {
         Check(length<=d.size-at && tag!=9,"Truncated or conditional-access TS descriptor");at+=length;
     }
 }
+inline bool VideoType(unsigned type){return type==0x1b || type==0x24 || type==0x02;}
+inline unsigned DolbyType(Data descriptors) {
+    unsigned type=0;
+    for(size_t at=0;at<descriptors.size;){
+        const auto tag=descriptors.bytes[at],length=descriptors.bytes[at+1];
+        const auto* data=descriptors.bytes+at+2;
+        const bool ac3=tag==0x6a || (tag==5 && length>=4 && !std::memcmp(data,"AC-3",4));
+        const bool eac3=tag==0x7a || (tag==5 && length>=4 && !std::memcmp(data,"EAC3",4));
+        const unsigned next=ac3?0x81:eac3?0x87:0;
+        Check(!next || !type || next==type,"Conflicting Dolby PMT descriptors");
+        if(next)type=next;
+        at+=2+length;
+    }
+    return type;
+}
 // One section may cross packets; a packet may finish a section then start others.
 class Sections {
     std::vector<uint8_t> pending;
@@ -88,16 +103,46 @@ public:
     void finish() const {Check(pending.empty(),"Incomplete final PSI section","ts-truncated");}
 };
 class Tables {
-    bool media=false,muxed=false;
+    bool media=false,muxed=false,extended=false;
     size_t pats=0,pmts=0;
     void common(Data d,uint8_t id) const {
         Check(d.size>=12 && d.bytes[0]==id && (d.bytes[5]&0xc1)==0xc1 && d.bytes[6]==0 && d.bytes[7]==0,
             "Only current single-section PAT/PMT is supported");
     }
+    // PMT payload details may be filled in after the muxer sees its first
+    // Dolby frame. Keep program/PID topology and every other descriptor
+    // immutable. The actual Dolby configuration is checked on the frames.
+    static std::vector<uint8_t> StableGrowingPmt(Data d) {
+        Check(d.size>=21,"Truncated growing PMT");
+        const auto programBytes=size_t(U16(d.bytes+10)&4095);
+        Check(programBytes<=d.size-16,"Truncated PMT program descriptors");
+        size_t at=12+programBytes;
+        std::vector<uint8_t> out(d.bytes+3,d.bytes+at);
+        while(at<d.size-4){
+            Check(d.size-4-at>=5,"Truncated growing PMT stream");
+            const auto type=d.bytes[at];
+            const auto length=unsigned(U16(d.bytes+at+3)&4095);
+            out.insert(out.end(),d.bytes+at,d.bytes+at+3);at+=5;
+            Check(length<=d.size-4-at,"Truncated growing PMT stream descriptors");
+            const Data descriptors{d.bytes+at,length};Descriptors(descriptors);
+            const bool dolby=(type==6 && DolbyType(descriptors)) || type==0x81 || type==0x87;
+            const auto end=at+length;
+            const auto sizeAt=out.size();out.resize(sizeAt+2);
+            while(at<end){
+                const auto tag=d.bytes[at],count=d.bytes[at+1];
+                if(dolby && (tag==0x6a || tag==0x7a)){out.push_back(tag);out.push_back(0);}
+                else out.insert(out.end(),d.bytes+at,d.bytes+at+2+count);
+                at+=2+count;
+            }
+            const auto stableSize=out.size()-sizeAt-2;
+            out[sizeAt]=uint8_t(stableSize>>8);out[sizeAt+1]=uint8_t(stableSize);
+        }
+        return out;
+    }
 public:
     Program program;
-    explicit Tables(bool allowMuxed=false):muxed(allowMuxed){}
-    explicit Tables(const Program& p):media(true),program(p){}
+    explicit Tables(bool allowMuxed=false,bool growingCodecs=false):muxed(allowMuxed),extended(growingCodecs){}
+    explicit Tables(const Program& p,bool growingCodecs=false):media(true),extended(growingCodecs),program(p){}
     void pat(Data d) {
         common(d,0);++pats;
         if(media){Check(std::vector<uint8_t>(d.bytes,d.bytes+d.size)==program.pat,"PAT changed within the session","ts-config-change");return;}
@@ -114,7 +159,12 @@ public:
     }
     void pmt(Data d) {
         common(d,2);++pmts;
-        if(media){Check(std::vector<uint8_t>(d.bytes,d.bytes+d.size)==program.pmt,"PMT changed within the session","ts-config-change");return;}
+        if(media){
+            const bool identical=d.size==program.pmt.size() && std::equal(program.pmt.begin(),program.pmt.end(),d.bytes);
+            Check(identical || (extended && StableGrowingPmt(d)==StableGrowingPmt({program.pmt.data(),program.pmt.size()})),
+                  "PMT changed within the session","ts-config-change");
+            return;
+        }
         Check(!program.pat.empty() && pmts==1 && U16(d.bytes+3)==program.number && d.size>=21,"Invalid/misplaced PMT");
         Check((d.bytes[8]&0xe0)==0xe0 && (d.bytes[10]&0xf0)==0xf0,"Invalid PMT reserved bits");
         program.pcrPid=U16(d.bytes+8)&8191;
@@ -124,15 +174,26 @@ public:
         while(at<d.size-4) {
             Check(d.size-4-at>=5 && ++streams<=(muxed?2u:1u),"Unexpected elementary stream count");
             Check((d.bytes[at+1]&0xe0)==0xe0 && (d.bytes[at+3]&0xf0)==0xf0,"Invalid elementary stream reserved bits");
-            const auto type=d.bytes[at];const auto pid=uint16_t(U16(d.bytes+at+1)&8191);
-            Check(type==0x1b || type==0x0f,"Only AVC or ADTS AAC stream types are staged");
+            unsigned type=d.bytes[at];const auto pid=uint16_t(U16(d.bytes+at+1)&8191);
+            const auto length=size_t(U16(d.bytes+at+3)&4095);at+=5;
+            Check(length<=d.size-4-at,"Truncated stream descriptors");
+            const Data descriptors{d.bytes+at,length};Descriptors(descriptors);at+=length;
+            if(extended && (type==6 || type==0x81 || type==0x87)){
+                const auto signalled=DolbyType(descriptors);
+                Check(!signalled || type==6 || type==signalled,"Dolby stream type disagrees with PMT descriptor");
+                if(type==6)type=signalled;
+            }
+            Check(type==0x1b || type==0x0f ||
+                  (extended && (VideoType(type) || type==0x81 || type==0x87)),"Unsupported TS stream type");
             Check(pid>=32 && pid<8191 && pid!=program.pmtPid,"Invalid elementary PID");
             if(streams==1){program.streamType=type;program.streamPid=pid;}
-            else {Check(type!=program.streamType && pid!=program.streamPid,"Muxed TS requires distinct AVC and AAC PIDs");program.otherType=type;program.otherPid=pid;}
-            const auto length=size_t(U16(d.bytes+at+3)&4095);at+=5;
-            Check(length<=d.size-4-at,"Truncated stream descriptors");Descriptors({d.bytes+at,length});at+=length;
+            else {Check(VideoType(type)!=VideoType(program.streamType) && pid!=program.streamPid,
+                        "Muxed TS requires distinct video and audio PIDs");program.otherType=type;program.otherPid=pid;}
         }
-        Check(muxed?(streams==2 && program.pcrPid==(program.streamType==0x1b?program.streamPid:program.otherPid)):(streams==1 && program.pcrPid==program.streamPid),"PCR must use the selected single stream or muxed AVC PID");
+        const auto videoPid=VideoType(program.streamType)?program.streamPid:program.otherPid;
+        Check(extended?(videoPid && program.pcrPid==videoPid):
+            muxed?(streams==2 && program.pcrPid==videoPid):(streams==1 && program.pcrPid==program.streamPid),
+            "PCR must use the selected stream or muxed video PID");
         program.pmt.assign(d.bytes,d.bytes+d.size);
     }
     void finish() const {Check(!program.pat.empty() && !program.pmt.empty() && (media || (pats==1 && pmts==1)),"Missing initialization PAT/PMT","ts-truncated");}
@@ -199,9 +260,11 @@ public:
         bytes.insert(bytes.end(),packet.data.bytes,packet.data.bytes+packet.data.size);end=at+188;
         if(bytes.size()>=6) {
             Check(bytes[0]==0 && bytes[1]==0 && bytes[2]==1,"Invalid PES start code");
-            const auto id=bytes[3];Check(program.streamType==0x1b?(id>=0xe0 && id<=0xef):(id>=0xc0 && id<=0xdf),"PES stream ID does not match PMT");
+            const auto id=bytes[3];const bool video=VideoType(program.streamType);
+            const bool dolby=program.streamType==0x81 || program.streamType==0x87;
+            Check(video?(id>=0xe0 && id<=0xef):dolby?id==0xbd:(id>=0xc0 && id<=0xdf),"PES stream ID does not match PMT");
             Check(streamId<0 || id==streamId,"PES stream ID changed","ts-config-change");streamId=id;
-            const auto length=U16(bytes.data()+4);Check(length || program.streamType==0x1b,"Unbounded audio PES is unsupported");expected=length?6+size_t(length):0;
+            const auto length=U16(bytes.data()+4);Check(length || video,"Unbounded audio PES is unsupported");expected=length?6+size_t(length):0;
             Check(!expected || bytes.size()<=expected,"PES contains bytes beyond its declared length");
         }
     }

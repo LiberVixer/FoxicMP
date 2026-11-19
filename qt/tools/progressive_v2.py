@@ -27,6 +27,7 @@ class V2PreviewSession:
         self.webm_segment_profiles=set(webm.get('profiles',[]))
         self.webm_catalog_supported=webm.get('catalog',{}).get('mode')=='paged-webm-v1'
         ts=caps.get('schema2Playback',{}).get('segmentedPlayback',{}).get('mpegts',{})
+        self.growing_ts_codecs=None
         self.ts_segments_supported=ts.get('mode')=='segmented-mpegts-h264-aac-lc'
         self.ts_catalog_supported=ts.get('catalog',{}).get('mode')=='paged-mpegts-v1'
         mux=ts.get('muxed',{})
@@ -162,7 +163,7 @@ class V2PreviewSession:
                     or resources[0].get('length') is None
                     or resources[0].get('integrity',{}).get('algorithm')!='sha256'):
                     raise RuntimeError('M4A requires one required scalar AAC track, known length and SHA-256')
-            elif standalone:
+            elif standalone and not growing_ts:
                 track=current['tracks'][0];sparse_rf=track.get('containerHint') in ('rf64-sparse-pcm16','rf64-sparse-pcm24');kind=track.get('kind');codec=track.get('codecHint');webm=track.get('containerHint')=='webm';raw_flac=track.get('containerHint')=='flac';adts=track.get('containerHint')=='adts';mp3=track.get('containerHint')=='mp3';indexed_mp3=track.get('containerHint')=='mp3-indexed';gapless_mp3=track.get('containerHint')=='mp3-gapless';rf16=track.get('containerHint') in ('rf64-pcm16','rf64-sparse-pcm16');rf24=track.get('containerHint') in ('rf64-pcm24','rf64-sparse-pcm24');wav_ext24=track.get('containerHint')=='wav-extensible-pcm24';wav24=track.get('containerHint')=='wav-pcm24';wav=track.get('containerHint')=='wav';ogg_opus=track.get('containerHint')=='ogg-opus';ogg_vorbis=track.get('containerHint')=='ogg-vorbis';ac3=track.get('containerHint')=='ac3';eac3=track.get('containerHint')=='eac3'
                 cap=self.standalone_rf16 if rf16 else self.standalone_rf24 if rf24 else self.standalone_wav_ext24 if wav_ext24 else self.standalone_wav24 if wav24 else self.standalone_eac3 if eac3 else self.standalone_ac3 if ac3 else self.standalone_ogg_vorbis if ogg_vorbis else self.standalone_ogg_opus if ogg_opus else self.standalone_wav if wav else self.standalone_mp3_gapless if gapless_mp3 else self.standalone_mp3_indexed if indexed_mp3 else self.standalone_mp3 if mp3 else self.standalone_adts if adts else self.standalone_raw_flac if raw_flac else (self.standalone_webm_video if kind=='video' else self.standalone_webm) if webm else self.standalone
                 container='rf64-pcm16' if rf16 else 'rf64-pcm24' if rf24 else 'wav-extensible-pcm24' if wav_ext24 else 'wav-pcm24' if wav24 else 'eac3' if eac3 else 'ac3' if ac3 else 'ogg-vorbis' if ogg_vorbis else 'ogg-opus' if ogg_opus else 'wav' if wav else 'mp3-gapless' if gapless_mp3 else 'mp3-indexed' if indexed_mp3 else 'mp3' if mp3 else 'adts' if adts else 'flac' if raw_flac else 'webm' if webm else 'fmp4';mode='standalone-rf64-pcm16-v1' if rf16 else 'standalone-rf64-pcm24-v1' if rf24 else 'standalone-wav-extensible-pcm24-v1' if wav_ext24 else 'standalone-wav-pcm24-v1' if wav24 else 'standalone-eac3-v1' if eac3 else 'standalone-ac3-v1' if ac3 else 'standalone-ogg-vorbis-v1' if ogg_vorbis else 'standalone-ogg-opus-v1' if ogg_opus else 'standalone-wav-pcm16-v1' if wav else 'standalone-mp3-gapless-v1' if gapless_mp3 else 'standalone-mp3-indexed-v1' if indexed_mp3 else 'standalone-mp3-v1' if mp3 else 'standalone-adts-aac-lc-v1' if adts else 'standalone-raw-flac-v1' if raw_flac else ('standalone-webm-video-v1' if kind=='video' else 'standalone-webm-audio-v1') if webm else 'standalone-fmp4-v1'
@@ -261,12 +262,32 @@ class V2PreviewSession:
                     raise RuntimeError(label+' playback requires SHA-256')
             elif growing_ts:
                 tracks=current.get('tracks',[]);resources=current.get('resources',[])
-                if not self.growing_ts_supported:
-                    raise RuntimeError('Player lacks growing MPEG-TS AVC/AAC playback; update the player')
-                if len(tracks)!=2 or {t.get('kind') for t in tracks}!={'video','audio'} or len(resources)!=1 or 'segmentCatalog' in current:
-                    raise RuntimeError('Growing MPEG-TS requires two logical views and one scalar resource')
-                if any(t.get('containerHint')!='mpegts-growing' or not t.get('required') or 'initializationResourceId' in t or t.get('source')!={'resourceId':resources[0].get('id')} or t.get('codecHint') not in (None,'','h264' if t.get('kind')=='video' else 'aac-lc') for t in tracks):
-                    raise RuntimeError('Growing MPEG-TS requires shared scalar AVC/AAC views without external initialization')
+                video=next((t.get('codecHint') or 'h264' for t in tracks if t.get('kind')=='video'),None)
+                paired=any(t.get('kind')=='audio' for t in tracks)
+                audio=next((t.get('codecHint') or 'aac-lc' for t in tracks if t.get('kind')=='audio'),'video')
+                old_profile=(video,audio)==('h264','aac-lc')
+                if old_profile:
+                    if not self.growing_ts_supported:
+                        raise RuntimeError('Player lacks growing MPEG-TS AVC/AAC playback; update the player')
+                else:
+                    if self.growing_ts_codecs is None:
+                        try:
+                            self.growing_ts_codecs=self.client.request(dict(version=1,action='growingTsCodecCapabilities'))
+                        except ApiError as error:
+                            if error.code not in ('invalid_request','unknown_session'):
+                                raise
+                            raise RuntimeError('Player lacks extended growing MPEG-TS playback; update the player') from error
+                    cap=self.growing_ts_codecs
+                    if (not isinstance(cap,dict) or cap.get('version')!=1 or cap.get('containerHint')!='mpegts-growing'
+                            or f'growing-mpegts-{video}-{audio}' not in cap.get('profiles',[])):
+                        raise RuntimeError('Player lacks this growing MPEG-TS profile')
+                if (len(tracks)!=(2 if paired else 1) or len(resources)!=1 or 'segmentCatalog' in current
+                        or {t.get('kind') for t in tracks}!=({'video','audio'} if paired else {'video'})):
+                    raise RuntimeError('Growing MPEG-TS requires a video and at most one audio view of a scalar resource')
+                if any(t.get('containerHint')!='mpegts-growing' or not t.get('required') or 'initializationResourceId' in t
+                       or t.get('source')!={'resourceId':resources[0].get('id')} or not old_profile and not t.get('codecHint')
+                       for t in tracks):
+                    raise RuntimeError('Growing MPEG-TS requires shared scalar views without external initialization')
                 if resources[0].get('integrity',{}).get('algorithm')!='sha256':
                     raise RuntimeError('Growing MPEG-TS playback requires SHA-256')
             elif mux_ts_segments:
