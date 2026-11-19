@@ -1,0 +1,77 @@
+{
+  "reportedAtUtc": "2026-11-19T18:38:16.084987+00:00",
+  "levels": {
+    "1": {
+      "total": 26,
+      "done": 6,
+      "remaining": 20,
+      "active": 17,
+      "blocked": 2,
+      "deferred": 1
+    },
+    "2": {
+      "total": 267,
+      "done": 178,
+      "remaining": 89,
+      "active": 73,
+      "blocked": 7,
+      "deferred": 9
+    },
+    "3": {
+      "total": 353,
+      "done": 151,
+      "remaining": 202,
+      "active": 184,
+      "blocked": 13,
+      "deferred": 5
+    }
+  },
+  "total": {
+    "total": 646,
+    "done": 335,
+    "remaining": 311,
+    "active": 274,
+    "blocked": 22,
+    "deferred": 15
+  },
+  "leaves": {
+    "total": 537,
+    "done": 317,
+    "remaining": 220,
+    "active": 195,
+    "blocked": 13,
+    "deferred": 12
+  },
+  "changes": {
+    "added": [],
+    "removed": [],
+    "closed": [
+      "P02.C149.08"
+    ],
+    "reopened": [],
+    "moved": [],
+    "retitled": [],
+    "addedByLevel": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+    },
+    "addedByType": {},
+    "closedByLevel": {
+      "1": 0,
+      "2": 0,
+      "3": 1
+    }
+  },
+  "definitions": {
+    "P02.C149.08": {
+      "level": 3,
+      "status": "done",
+      "title": "MPEG-TS: continuous remux HEVC и предусмотренных MPEG-вариантов",
+      "terminal": true,
+      "additionType": "migration",
+      "changeReason": "T01 и часть MPEG-TS из T02: 30 прогонов обычных плееров, 20 проверок управления Qt, 20 сверок пакетов/часов/декодирования и 12 проверок отказа. Матрица T02 сохраняет владельцев Matroska и MP4. Новых ID нет."
+    }
+  },
+  "registrySha256": "e6411f38945e89849320f33ba3ac989261f4a13b2092683b66594723d589de50"
+}

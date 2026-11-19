@@ -1,0 +1,106 @@
+{
+  "result": "PASS",
+  "date": "2026-11-19",
+  "workId": "P02.C149.08",
+  "sdk": {
+    "result": "PASS",
+    "sdkVersion": "1.113",
+    "sourceCommit": "7a67f4f831616dc0bab4abd6ae7c1a62915f8590",
+    "sourceDirty": false,
+    "filesVerified": 457,
+    "modulesVerified": 10,
+    "standaloneImportExitCode": 0,
+    "sha256": "9bab4c360f2ba3ef4f57b164a2eddbe0e766c7d88af7fdebbcc121b58397331f"
+  },
+  "linuxDeployment": {
+    "result": "PASS",
+    "version": "0.2.0",
+    "backupDirectory": "/media/sf_Studio/Programs/MPMY-src/_bin/FoxicMPQt-linux-backup-before-ts-extended-20261119T183707Z",
+    "changes": [
+      {
+        "path": "foxicmp-qt",
+        "beforeSha256": "93209ec1892699d97a6eb45d504ee727be9b9459f39ff314684aae288bef7607",
+        "afterSha256": "252cf7642b3203274f6ebda1b83b8f351e4bd25d9a6a39bb54379e33e50cacb4"
+      },
+      {
+        "path": "integration/FoxicMPFamilyMatrix.md",
+        "beforeSha256": "cee5266b45c19459c41660372be1426ae1ad059ddf95971c83a3445a268c8479",
+        "afterSha256": "988648af47b89b4c159c164f03811d3615aa2244cf3e13bb0975953140b92d95"
+      },
+      {
+        "path": "integration/FoxicMPFamilyPlan.md",
+        "beforeSha256": "2b97c7b23814f67b711565ddbeb63fddb5475b519f9b8a9a9d792f1543b371be",
+        "afterSha256": "f1706bfca2c24ba6f374e962395b843e583d55ed6d9682cc02de07f36960dd85"
+      },
+      {
+        "path": "integration/ProgressiveGrowingTsExtended.md",
+        "beforeSha256": null,
+        "afterSha256": "12a7728dd6a038b65a2d3e80df1f710c6274f7014b7b9a7b84176c5754dc1499"
+      },
+      {
+        "path": "integration/ProgressiveGrowingTsExtendedValidation-2026-11-19.json",
+        "beforeSha256": null,
+        "afterSha256": "221c9973db353a0b3657e211d099ffe85eccb9d9ba656cb38f1bfdb3ea257c5c"
+      },
+      {
+        "path": "integration/progressive_v2.py",
+        "beforeSha256": "d0c15a5570b4fb944a35999f4a03d68a176cc5148f65c3cd4e4e2001d310046f",
+        "afterSha256": "0af2a9b91146b6b9806de93d9fcad59423265e9048a36e0b8c6f78d31d277c11"
+      },
+      {
+        "path": "integration/verify_progressive_sdk.py",
+        "beforeSha256": "24b5450dc07eadfa73df9193379e48de6b96bb30cdeae8a110dfa8eddc3b75ac",
+        "afterSha256": "bb918d5d2f374ccfc3e2d7fc309e57efc4cd253d9182d12f098157f53fca4222"
+      },
+      {
+        "path": "integration/sdk-manifest.json",
+        "beforeSha256": "f2ed1106647260a71f3693b2d831e13ff52fa81ae1aef3b694a466091e053a4c",
+        "afterSha256": "995686de00274161413995cf2b6c050dec98c8a8e55d63fe46122c03684e3ee3"
+      }
+    ],
+    "atomicPerFile": true,
+    "viewerInterrupted": false,
+    "iniBeforeSha256": "0053e57a9b4c01c7e6781a795dddb02cdf91023d26073fa9f90bcd1f270ca10f",
+    "iniAfterSha256": "0053e57a9b4c01c7e6781a795dddb02cdf91023d26073fa9f90bcd1f270ca10f",
+    "unchangedPreviousFiles": 715,
+    "playerSha256": "252cf7642b3203274f6ebda1b83b8f351e4bd25d9a6a39bb54379e33e50cacb4",
+    "workerSha256": "3bfa3cf132eea3ced018d611fdbaadbb67e5175b9f6463d2568509327862777a"
+  },
+  "packagedLinuxPlayback": {
+    "result": "PASS",
+    "exitCode": 0,
+    "modulesVerified": 9,
+    "rows": [
+      {
+        "case": "hevc-video",
+        "beforeCompleteSeconds": 10.12,
+        "naturalEof": true,
+        "classicPauseSeek": false,
+        "processAtTenSeconds": {
+          "cpuSeconds": 5.37,
+          "rssBytes": 211853312,
+          "privateBytes": 74321920,
+          "handles": 38,
+          "threads": 73,
+          "memorySource": "proc-status-VmRSS-RssAnon"
+        }
+      },
+      {
+        "case": "mpeg2-aac-lc",
+        "beforeCompleteSeconds": 10.1013334,
+        "naturalEof": true,
+        "classicPauseSeek": false,
+        "processAtTenSeconds": {
+          "cpuSeconds": 13.99,
+          "rssBytes": 201113600,
+          "privateBytes": 61124608,
+          "handles": 43,
+          "threads": 75,
+          "memorySource": "proc-status-VmRSS-RssAnon"
+        }
+      }
+    ]
+  },
+  "windowsInstallationChanged": false,
+  "harvesterChanged": false
+}

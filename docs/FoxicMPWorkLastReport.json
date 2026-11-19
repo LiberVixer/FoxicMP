@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "baselineDate": "2026-11-17",
   "nextWork": {
-    "id": "P02.C149.08",
-    "title": "MPEG-TS: continuous remux HEVC и предусмотренных MPEG-вариантов"
+    "id": "P02.C149.09",
+    "title": "Separate/multi-input remux и обязательные ещё не покрытые muxed сочетания"
   },
   "levels": {
     "1": {
@@ -24,9 +24,9 @@
     },
     "3": {
       "total": 353,
-      "done": 150,
-      "remaining": 203,
-      "active": 185,
+      "done": 151,
+      "remaining": 202,
+      "active": 184,
       "blocked": 13,
       "deferred": 5
     }
@@ -890,11 +890,11 @@
     },
     "P02.C149.08": {
       "level": 3,
-      "status": "todo",
+      "status": "done",
       "title": "MPEG-TS: continuous remux HEVC и предусмотренных MPEG-вариантов",
       "terminal": true,
       "additionType": "migration",
-      "changeReason": ""
+      "changeReason": "T01 и часть MPEG-TS из T02: 30 прогонов обычных плееров, 20 проверок управления Qt, 20 сверок пакетов/часов/декодирования и 12 проверок отказа. Матрица T02 сохраняет владельцев Matroska и MP4. Новых ID нет."
     },
     "P02.C149.09": {
       "level": 3,
@@ -5203,22 +5203,22 @@
   },
   "total": {
     "total": 646,
-    "done": 334,
-    "remaining": 312,
-    "active": 275,
+    "done": 335,
+    "remaining": 311,
+    "active": 274,
     "blocked": 22,
     "deferred": 15
   },
   "leaves": {
     "total": 537,
-    "done": 316,
-    "remaining": 221,
-    "active": 196,
+    "done": 317,
+    "remaining": 220,
+    "active": 195,
     "blocked": 13,
     "deferred": 12
   },
   "sourceCheckboxes": 324,
   "sourceLists": 8,
   "aliases": 8,
-  "reportedAtUtc": "2026-11-19T16:08:58.157735+00:00"
+  "reportedAtUtc": "2026-11-19T18:38:16.084987+00:00"
 }
