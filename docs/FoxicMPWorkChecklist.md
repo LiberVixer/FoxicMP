@@ -10,9 +10,9 @@ progressive-ТЗ и семейного плана. Он считает резу�
 |---|---:|---:|---:|---:|---:|---:|
 | Задачи | 26 | 6 | 20 | 17 | 2 | 1 |
 | Подзадачи | 267 | 178 | 89 | 73 | 7 | 9 |
-| Подподзадачи | 353 | 149 | 204 | 186 | 13 | 5 |
-| **Все узлы трёх уровней** | **646** | **333** | **313** | 276 | 22 | 15 |
-| **Только конечные рабочие пункты** | **537** | **315** | **222** | 197 | 13 | 12 |
+| Подподзадачи | 353 | 150 | 203 | 185 | 13 | 5 |
+| **Все узлы трёх уровней** | **646** | **334** | **312** | 275 | 22 | 15 |
+| **Только конечные рабочие пункты** | **537** | **316** | **221** | 196 | 13 | 12 |
 
 Родитель и его дети — разные уровни, поэтому их сумма не является оценкой
 трудозатрат или процентом готовности продукта. Для движения работы полезнее
@@ -45,7 +45,7 @@ progressive-ТЗ и семейного плана. Он считает резу�
 |---|---|---|---:|---:|---:|---:|
 | P00 | Основа протокола и совместимость | готово | 13 / 13 | 0 | 0 | 0 |
 | P01 | Общий растущий fMP4 | готово | 5 / 5 | 0 | 0 | 0 |
-| P02 | Demux и непрерывный remux контейнеров | частично | 62 / 80 | 18 | 0 | 0 |
+| P02 | Demux и непрерывный remux контейнеров | частично | 63 / 80 | 17 | 0 | 0 |
 | P03 | Обычный MP4 и индексы | готово | 4 / 4 | 0 | 0 | 0 |
 | P04 | Аудиокодеки и самостоятельные потоки | частично | 21 / 36 | 15 | 0 | 0 |
 | P05 | Непоследовательная запись и большие ресурсы | частично | 6 / 16 | 10 | 0 | 0 |
@@ -70,7 +70,7 @@ progressive-ТЗ и семейного плана. Он считает резу�
 | F6 | Мультимедиа и платформенные ограничения | частично | 18 / 27 | 5 | 0 | 4 |
 | F7 | Общий цикл сборки и версии семейства | частично | 2 / 4 | 2 | 0 | 0 |
 
-**Следующий конкретный пункт очереди:** P02.C149.07 — Matroska: lacing/CodecPrivate/Cues и track identity за пределами WebM.
+**Следующий конкретный пункт очереди:** P02.C149.08 — MPEG-TS: continuous remux HEVC и предусмотренных MPEG-вариантов.
 
 ## Полный список с подзадачами
 
@@ -158,7 +158,7 @@ progressive-ТЗ и семейного плана. Он считает резу�
     - **P02.C149.04** — **готово**: WebM VP8/AV1: continuous пути за пределами native профилей. Источник: [ProgressiveCompletionChecklist.md:149](ProgressiveCompletionChecklist.md), [ProgressiveContinuousWebmVp8Av1.md](ProgressiveContinuousWebmVp8Av1.md), [ProgressiveContinuousWebmVp8Av1Validation-2026-11-19.json](ProgressiveContinuousWebmVp8Av1Validation-2026-11-19.json).
     - **P02.C149.05** — **готово**: WebM/Vorbis: continuous путь за пределами native профиля. Источник: [ProgressiveCompletionChecklist.md:149](ProgressiveCompletionChecklist.md), [ProgressiveContinuousWebmVorbis.md](ProgressiveContinuousWebmVorbis.md), [ProgressiveContinuousWebmVorbisValidation-2026-11-19.json](ProgressiveContinuousWebmVorbisValidation-2026-11-19.json).
     - **P02.C149.06** — **готово**: Matroska H.264/HEVC и допустимые пары аудио. Источник: [ProgressiveCompletionChecklist.md:149](ProgressiveCompletionChecklist.md), [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json).
-    - **P02.C149.07** — **осталось**: Matroska: lacing/CodecPrivate/Cues и track identity за пределами WebM. Источник: [ProgressiveCompletionChecklist.md:149](ProgressiveCompletionChecklist.md).
+    - **P02.C149.07** — **готово**: Matroska: lacing/CodecPrivate/Cues и track identity за пределами WebM. Источник: [ProgressiveCompletionChecklist.md:149](ProgressiveCompletionChecklist.md), [ProgressiveMatroskaStructures.md](ProgressiveMatroskaStructures.md), [ProgressiveMatroskaStructuresValidation-2026-11-19.json](ProgressiveMatroskaStructuresValidation-2026-11-19.json).
     - **P02.C149.08** — **осталось**: MPEG-TS: continuous remux HEVC и предусмотренных MPEG-вариантов. Источник: [ProgressiveCompletionChecklist.md:149](ProgressiveCompletionChecklist.md).
     - **P02.C149.09** — **осталось**: Separate/multi-input remux и обязательные ещё не покрытые muxed сочетания. Источник: [ProgressiveCompletionChecklist.md:149](ProgressiveCompletionChecklist.md).
     - **P02.C149.10** — **осталось**: Иные допустимые MP4/WebM layouts за пределами опубликованных строгих профилей; перечень заморозить до реализации. Источник: [ProgressiveCompletionChecklist.md:149](ProgressiveCompletionChecklist.md).

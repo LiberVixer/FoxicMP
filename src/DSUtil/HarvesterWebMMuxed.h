@@ -5,6 +5,7 @@
 #include <array>
 #include <memory>
 #include <cmath>
+#include <map>
 
 namespace harvester { namespace muxwebm {
 constexpr uint64_t MaxAppend=16777216,MaxInit=1048576,MaxCluster=16777216;
@@ -34,15 +35,76 @@ private:
     bool singleVideo=false;
     bool matroskaProfile=false;
     Bytes ebml,info;std::array<Bytes,2> entries;
-    uint64_t position=0,scanned=0,segmentEnd=UINT64_MAX;
+    uint64_t position=0,scanned=0,segmentData=0,segmentEnd=UINT64_MAX;
+    uint64_t matroskaLength=0;
     uint64_t unknownScan=0;
     unsigned unknownChildren=0;
     size_t clusters=0,elements=0;bool started=false,hasInfo=false,hasTracks=false,initialized=false;
+    struct Cue {uint64_t track,cluster,relative,state;};
+    std::vector<Cue> cues;
+    bool hasCues=false,hasAttachments=false;
+    std::map<uint64_t,uint64_t> clusterSizes;
+    std::map<uint64_t,uint32_t> codecStates;
+    WebMInfo videoConfig;
+    Bytes videoParameters;
+    uint64_t stateInsertionBytes=0;
     static void Memory(View& view,Bytes bytes) {
         Check(bytes.size()<=uint64_t(INT64_MAX)-view.bytes,"Virtual WebM overflow");const auto n=bytes.size();view.spans.push_back({view.bytes,n,0,std::make_shared<const Bytes>(std::move(bytes))});view.bytes+=n;
     }
-    static void Physical(View& view,uint64_t at,uint64_t n) {
-        Check(n<=uint64_t(INT64_MAX)-view.bytes,"Virtual WebM overflow");view.spans.push_back({view.bytes,n,at,{}});view.bytes+=n;
+    void Cues(webm::Data data) {
+        Check(!hasCues,"Repeated Matroska Cues");hasCues=true;
+        for(const auto& point:data.Children(8192)){
+            if(point.id==0xbf || point.id==0xec)continue;
+            Check(point.id==0xbb && point.body.One(0xb3).Number()<=uint64_t(INT64_MAX)/1000000,
+                  "Invalid Matroska CuePoint");
+            std::set<uint64_t> tracksSeen;
+            for(const auto& field:point.body.Children()){
+                if(field.id==0xb3 || field.id==0xbf || field.id==0xec)continue;
+                Check(field.id==0xb7 && tracksSeen.size()<2,"Invalid Matroska CueTrackPositions");
+                const auto track=field.body.One(0xf7).Number(),cluster=field.body.One(0xf1).Number();
+                const auto relative=webm::OptionalNumber(field.body,0xf0,0);
+                const auto state=webm::OptionalNumber(field.body,0xea,0);
+                const auto end=(std::min)(segmentEnd,matroskaLength)-segmentData;
+                Check(track && track<=UINT32_MAX && tracksSeen.insert(track).second &&
+                      cluster<end && relative<end-cluster && state<end,"Invalid Matroska cue identity or offset");
+                cues.push_back({track,cluster,relative,state});
+            }
+            Check(!tracksSeen.empty(),"Matroska CuePoint lacks a track position");
+        }
+        Check(!cues.empty(),"Empty Matroska Cues");
+        CheckCueTracks();
+    }
+    void CheckCueTracks() const {
+        if(!hasTracks)return;
+        for(const auto& cue:cues)
+            Check(cue.track==tracks[0].id || (!singleVideo && cue.track==tracks[1].id),
+                  "Matroska cue references an undeclared track");
+    }
+    void FinishCues() const {
+        for(const auto& cue:cues){
+            const auto cluster=clusterSizes.find(cue.cluster);
+            Check(cluster!=clusterSizes.end() && cue.relative<cluster->second,
+                  "Matroska cue does not reference a Cluster");
+            if(cue.state){
+                const auto state=codecStates.find(cue.state);
+                Check(state!=codecStates.end() && state->second==cue.track,
+                      "Matroska cue references an invalid CodecState");
+            }
+        }
+    }
+    void Attachments(webm::Data data) {
+        Check(!hasAttachments,"Repeated Matroska Attachments");hasAttachments=true;
+        std::set<uint64_t> files;
+        for(const auto& file:data.Children(32)){
+            if(file.id==0xbf || file.id==0xec)continue;
+            Check(file.id==0x61a7 && files.size()<16,"Too many or invalid Matroska attached files");
+            const auto uid=file.body.One(0x46ae).Number();
+            const auto name=file.body.One(0x466e),type=file.body.One(0x4660),payload=file.body.One(0x465c);
+            Check(uid && files.insert(uid).second && name.size>0 && name.size<=1024 &&
+                  type.size>0 && type.size<=127 && payload.size>0,"Invalid Matroska attachment metadata");
+        }
+        Check(!files.empty(),"Empty Matroska Attachments");
+        // Attachments are inert metadata. Never project or extract their data.
     }
     void Info(webm::Data data) {
         Check(!hasInfo && !hasTracks,"Repeated/misplaced WebM Info");
@@ -75,13 +137,16 @@ private:
         Check(count==(singleVideo?1u:2u) && !entries[0].empty() &&
               (singleVideo || (!entries[1].empty() && tracks[0].id!=tracks[1].id && uid[0]!=uid[1])),
               "Unexpected WebM track count or duplicate track identity");hasTracks=true;
+        if(matroskaProfile)CheckCueTracks();
     }
     void Initialize(const Validate& validate) {
         Check(hasInfo && hasTracks && !initialized,"Incomplete/repeated WebM initialization");
         for(unsigned k=0;k<(singleVideo?1u:2u);++k) {
             Bytes bytes=ebml;Join(bytes,Bytes{0x18,0x53,0x80,0x67,0x01,0xff,0xff,0xff,0xff,0xff,0xff,0xff});Join(bytes,info);Join(bytes,Element(0x1654ae6b,{entries[k].data(),entries[k].size()}));
             const auto config=WebMInitialization([&](uint64_t at,void* out,size_t n){if(!RangeReady(at,n,bytes.size()))return false;if(n)std::memcpy(out,bytes.data()+size_t(at),n);return true;},bytes.size(),int(k),true,explicitVideoDuration,matroskaProfile);
-            validate(k,config);Memory(tracks[k],std::move(bytes));
+            validate(k,config);
+            if(matroskaProfile && k==0)videoConfig=config;
+            Memory(tracks[k],std::move(bytes));
         }
         initialized=true;
     }
@@ -90,36 +155,102 @@ private:
         uint64_t id=block.bytes[0]&((0x80u>>(w-1))-1);for(unsigned i=1;i<w;++i)id=(id<<8)|block.bytes[i];
         Check(id==tracks[0].id || (!singleVideo && id==tracks[1].id),"WebM block references an undeclared track");return id==tracks[0].id?0:1;
     }
-    void Cluster(const Read& read,const webm::Element& e,uint64_t prefix,const AudioValidate& audioValidate) {
-        Check(++clusters<=8192,"Too many shared WebM clusters");const auto raw=webm::Body(read,e,prefix,MaxCluster);const webm::Data data{raw.data(),raw.size(),e.data};
-        uint64_t stamp=0;Bytes clock;std::array<std::vector<std::pair<uint64_t,uint64_t>>,2> selected;std::array<uint64_t,2> sizes{};size_t blocks=0;
-        for(const auto& child:data.Children(65536)) {
-            if(child.id==0xe7){Check(clock.empty(),"Repeated Cluster timestamp");stamp=child.body.Number();clock=Element(child.id,child.body);}
-            else if(child.id==0xa3 || child.id==0xa0) {
-                Check(!clock.empty(),"Block before Cluster timestamp");const auto block=child.id==0xa3?child.body:child.body.One(0xa1);const auto kind=Kind(block);
-                if(kind==1 && audioValidate){
-                    int64_t padding=0;if(child.id==0xa0){for(const auto& f:child.body.Children()){Check(f.id==0xa1 || f.id==0x75a2 || f.id==0x9b || f.id==0xbf,"Unsupported audio BlockGroup");if(f.id==0x75a2)padding=child.body.One(0x75a2).Signed();}}
-                    const auto w=webm::Width(block.bytes[0],8);Check(!(block.bytes[w+2]&0x7f) && stamp<=3600000,"Invalid audio block clock/flags");
-                    audioValidate({block.bytes+w+3,block.size-w-3,block.base+w+3},AddTime(int64_t(stamp),int16_t(uint16_t(block.bytes[w])<<8|block.bytes[w+1])),padding);
-                }
-                // Keep the original complete SimpleBlock/BlockGroup, including
-                // variable-width track IDs, references and discard padding.
-                ++blocks;
-            }else Check(child.id==0xa7 || child.id==0xab || child.id==0xec || child.id==0xbf,"Unsupported/encrypted Cluster field");
-        }
-        Check(!clock.empty() && blocks,"Cluster lacks timestamp/media blocks");
-        for(size_t at=0;at<raw.size();) {
-            webm::Element block;Check(webm::Header(raw.data()+at,raw.size()-at,block) && !block.unknown && block.end<=raw.size()-at,"Invalid Cluster child envelope");
-            if(block.id==0xa3 || block.id==0xa0) {
-                const webm::Data body{raw.data()+at+size_t(block.data),size_t(block.size),e.data+at+block.data};const auto k=Kind(block.id==0xa3?body:body.One(0xa1));
-                selected[k].emplace_back(e.data+at,block.end);sizes[k]+=block.end;
+    std::vector<Span> WithParameters(webm::Element element,webm::Data body,webm::Data block) {
+        const auto width=webm::Width(block.bytes[0],8);
+        const auto head=width+3;
+        Check(!(block.bytes[width+2]&6),"Matroska video CodecState requires unlaced random-access blocks");
+        Check(videoParameters.size()<=MaxCluster-stateInsertionBytes,"Matroska decoder state projection exceeds 16 MiB");
+        stateInsertionBytes+=videoParameters.size();
+        std::vector<Span> out;
+        const auto memory=[&](Bytes bytes){
+            const auto length=bytes.size();
+            out.push_back({0,length,0,std::make_shared<const Bytes>(std::move(bytes))});
+        };
+        const auto physical=[&](uint64_t at,uint64_t length){out.push_back({0,length,at,{}});};
+        Bytes start;
+        if(element.id==0xa0){
+            // Keep CodecState, references and duration. A BlockGroup CRC
+            // authenticates the original layout and cannot be copied here.
+            Bytes fields;
+            for(const auto& field:body.Children()){
+                if(field.id!=0xa1 && field.id!=0xbf)Join(fields,Element(field.id,field.body));
             }
-            at+=size_t(block.end);
+            auto inner=Header(0xa1,block.size+videoParameters.size());
+            start=Header(0xa0,fields.size()+inner.size()+block.size+videoParameters.size());
+            Join(start,fields);Join(start,inner);
+        }else start=Header(0xa3,block.size+videoParameters.size());
+        start.insert(start.end(),block.bytes,block.bytes+head);
+        Join(start,videoParameters);memory(std::move(start));
+        physical(block.base+head,block.size-head);
+        return out;
+    }
+    void Cluster(const Read& read,const webm::Element& e,uint64_t prefix,const AudioValidate& audioValidate) {
+        using namespace webm;
+        Check(++clusters<=8192,"Too many shared WebM clusters");
+        if(matroskaProfile)clusterSizes.emplace(e.start-segmentData,e.size);
+        const auto raw=Body(read,e,prefix,MaxCluster);
+        uint64_t stamp=0;
+        Bytes clock;
+        std::array<std::vector<Span>,2> selected;
+        std::array<uint64_t,2> sizes{};
+        unsigned children=0;
+        for(size_t at=0;at<raw.size();){
+            webm::Element child;
+            Check(Header(raw.data()+at,raw.size()-at,child) && !child.unknown && child.end<=raw.size()-at &&
+                  ++children<=65536,"Invalid Cluster child envelope");
+            const Data body{raw.data()+at+size_t(child.data),size_t(child.size),e.data+at+child.data};
+            if(child.id==0xe7){
+                Check(clock.empty(),"Repeated Cluster timestamp");stamp=body.Number();clock=muxwebm::Element(child.id,body);
+            }else if(child.id==0xa3 || child.id==0xa0){
+                Check(!clock.empty(),"Block before Cluster timestamp");
+                const auto group=child.id==0xa0?ReadBlockGroup(body,matroskaProfile):webm::BlockGroup{body};
+                const auto k=Kind(group.block);
+                const auto w=Width(group.block.bytes[0],8);
+                const bool sync=child.id==0xa0?group.sync:(group.block.bytes[w+2]&128)!=0;
+                if(k==1 && audioValidate){
+                    if(child.id==0xa0)
+                        for(const auto& f:body.Children())
+                            Check(f.id==0xa1 || f.id==0x75a2 || f.id==0x9b || f.id==0xbf,"Unsupported audio BlockGroup");
+                    Check(!(group.block.bytes[w+2]&0x7f) && stamp<=3600000,"Invalid audio block clock/flags");
+                    audioValidate({group.block.bytes+w+3,group.block.size-w-3,group.block.base+w+3},
+                        AddTime(int64_t(stamp),int16_t(uint16_t(group.block.bytes[w])<<8|group.block.bytes[w+1])),group.padding);
+                }
+                if(group.codecState.bytes){
+                    Check(codecStates.size()<8192,"Too many Matroska codec states");
+                    for(size_t pos=0;pos<body.size;){
+                        webm::Element field;
+                        Check(Header(body.bytes+pos,body.size-pos,field),"Invalid Matroska CodecState framing");
+                        if(field.id==0xa4)codecStates.emplace(body.base+pos-segmentData,tracks[k].id);
+                        pos+=size_t(field.end);
+                    }
+                    if(!k && MatroskaCodecState(videoConfig,group.codecState,true,sync))
+                        videoParameters=videoConfig.matroskaVideo.LengthPrefixedParameters();
+                }
+                if(!k && sync && !videoParameters.empty()){
+                    auto pieces=WithParameters(child,body,group.block);
+                    for(auto& span:pieces){
+                        sizes[k]+=span.length;
+                        selected[k].push_back(std::move(span));
+                    }
+                }else{
+                    selected[k].push_back({0,child.end,e.data+at,{}});
+                    sizes[k]+=child.end;
+                }
+            }else Check(child.id==0xa7 || child.id==0xab || child.id==0xec || child.id==0xbf,"Unsupported/encrypted Cluster field");
+            at+=size_t(child.end);
         }
-        for(unsigned k=0;k<2;++k) {
-            if(selected[k].empty())continue;auto& view=tracks[k];auto header=Header(0x1f43b675,clock.size()+sizes[k]);Join(header,clock);Memory(view,std::move(header));
-            for(const auto& part:selected[k])Physical(view,part.first,part.second);
-            view.index.Update([&](uint64_t at,void* out,size_t n){return ReadAt(read,k,at,out,n);},view.bytes,int(k),false,0,explicitVideoDuration,matroskaProfile);
+        Check(!clock.empty() && (!selected[0].empty() || !selected[1].empty()),"Cluster lacks timestamp/media blocks");
+        for(unsigned k=0;k<2;++k){
+            if(selected[k].empty())continue;
+            Check(clock.size()+sizes[k]<=MaxCluster,"Projected Cluster exceeds 16 MiB");
+            auto& view=tracks[k];
+            auto header=Header(0x1f43b675,clock.size()+sizes[k]);Join(header,clock);Memory(view,std::move(header));
+            for(auto& span:selected[k]){
+                Check(span.length<=uint64_t(INT64_MAX)-view.bytes,"Virtual EBML overflow");
+                span.offset=view.bytes;view.bytes+=span.length;view.spans.push_back(std::move(span));
+            }
+            view.index.Update([&](uint64_t at,void* out,size_t n){return ReadAt(read,k,at,out,n);},
+                view.bytes,int(k),false,0,explicitVideoDuration,matroskaProfile);
         }
     }
     bool SealCluster(const Read& read,webm::Element& cluster,uint64_t prefix,bool complete){
@@ -128,7 +259,7 @@ private:
         while(unknownScan<limit){
             webm::Element child;
             if(!webm::Header(read,unknownScan,limit,child))break;
-            if(child.id==0x1f43b675 || child.id==0x1c53bb6b || child.id==0x1254c367 || child.id==0x114d9b74)break;
+            if(child.id==0x1f43b675 || child.id==0x1c53bb6b || child.id==0x1254c367 || child.id==0x114d9b74 || child.id==0x1941a469)break;
             Check(!child.unknown && child.end<=segmentEnd && child.end-cluster.data<=MaxCluster,"Invalid child of unknown-sized Matroska Cluster");
             if(child.end>limit)return false;
             Check(++unknownChildren<=65536,"Too many Matroska Cluster children");
@@ -143,9 +274,9 @@ private:
         unknownScan=0;unknownChildren=0;return true;
     }
 public:
-    void ConfigureMatroska(bool videoOnly){
+    void ConfigureMatroska(bool videoOnly,uint64_t length){
         Check(!started || (matroskaProfile && singleVideo==videoOnly),"Matroska track layout changed");
-        matroskaProfile=true;singleVideo=videoOnly;
+        matroskaProfile=true;singleVideo=videoOnly;matroskaLength=length;
     }
     bool Initialized() const{return initialized;}
     uint64_t Position() const{return position;}
@@ -160,7 +291,8 @@ public:
         if(!started) {
             webm::Element h;if(!webm::Header(read,0,prefix,h)){Check(!complete,"Truncated final EBML header");return;}Check(h.id==0x1a45dfa3 && !h.unknown && h.size<=4096,"Expected bounded EBML header");if(h.end>prefix){Check(!complete,"Truncated final EBML body");return;}
             const auto body=webm::Body(read,h,prefix,4096);auto head=Element(h.id,{body.data(),body.size(),h.data});webm::Element s;if(!webm::Header(read,h.end,prefix,s)){Check(!complete,"Truncated final Segment header");return;}Check(s.id==0x18538067,"Expected a single WebM Segment");
-            ebml=std::move(head);segmentEnd=s.end;position=s.data;started=true;
+            ebml=std::move(head);segmentEnd=s.end;segmentData=position=s.data;started=true;
+            if(matroskaProfile)Check(segmentData<matroskaLength && (s.unknown || s.end==matroskaLength),"Matroska Segment disagrees with source length");
         }
         while(position<prefix) {
             webm::Element e;if(!webm::Header(read,position,prefix,e))break;
@@ -170,10 +302,17 @@ public:
             if(e.id==0x1f43b675){Check(initialized,"Cluster before Info/Tracks");Cluster(read,e,prefix,audioValidate);}
             else if(e.id==0x1549a966 || e.id==0x1654ae6b) {
                 Check(!initialized && e.end<=MaxInit,"Repeated/oversized WebM initialization");const auto bytes=webm::Body(read,e,prefix,MaxInit);const webm::Data data{bytes.data(),bytes.size(),e.data};if(e.id==0x1549a966)Info(data);else Tracks(data);if(hasInfo && hasTracks)Initialize(validate);
+            }else if(matroskaProfile && e.id==0x1c53bb6b){
+                const auto bytes=webm::Body(read,e,prefix,MaxInit);Cues({bytes.data(),bytes.size(),e.data});
+            }else if(matroskaProfile && e.id==0x1941a469){
+                const auto bytes=webm::Body(read,e,prefix,MaxInit);Attachments({bytes.data(),bytes.size(),e.data});
             }else Check(e.id==0x114d9b74 || e.id==0x1c53bb6b || e.id==0x1254c367 || e.id==0xec || e.id==0xbf,"Unsupported shared WebM top-level element");
             position=e.end;
         }
-        if(complete)Check(initialized && clusters && position==prefix && (segmentEnd==UINT64_MAX || segmentEnd==prefix),"Truncated/incomplete final shared WebM");
+        if(complete){
+            Check(initialized && clusters && position==prefix && (segmentEnd==UINT64_MAX || segmentEnd==prefix),"Truncated/incomplete final shared EBML");
+            if(matroskaProfile)FinishCues();
+        }
     }
 };
 }} // namespace harvester::muxwebm

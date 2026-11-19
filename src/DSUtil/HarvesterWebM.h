@@ -5,6 +5,7 @@
 #include "HarvesterAV1.h"
 #include "HarvesterVorbis.h"
 #include "HarvesterMatroskaCodecs.h"
+#include <array>
 #include <functional>
 #include <cstring>
 #include <set>
@@ -69,16 +70,111 @@ inline std::vector<uint8_t> Body(const WebMRead& read,const Element& e,uint64_t 
     Check(bytes.empty() || read(e.data,bytes.data(),bytes.size()),"WebM body I/O failed");return bytes;
 }
 inline uint64_t OptionalNumber(Data parent,uint32_t id,uint64_t fallback) {const auto d=parent.One(id,true);return d.bytes?d.Number():fallback;}
+
+// Return payload spans in coded order. The lace header never becomes a sample.
+inline std::vector<Data> MatroskaLace(Data block,size_t at,unsigned mode) {
+    Check(at<block.size,"Missing Matroska lace count");
+    const unsigned count=1u+block.bytes[at++];
+    Check(count>=2,"Lacing requires two or more frames");
+    std::vector<size_t> lengths(count);
+    if(mode==2){
+        const auto bytes=block.size-at;
+        Check(bytes>=count && bytes%count==0,"Invalid fixed Matroska lace");
+        std::fill(lengths.begin(),lengths.end(),bytes/count);
+    }else{
+        size_t total=0;
+        int64_t previous=0;
+        for(unsigned i=0;i+1<count;++i){
+            int64_t length=0;
+            if(mode==1){
+                uint8_t part;
+                do{
+                    Check(at<block.size,"Truncated Xiph lace size");
+                    part=block.bytes[at++];length+=part;
+                }while(part==255);
+            }else{
+                Check(at<block.size,"Truncated EBML lace size");
+                const auto width=Width(block.bytes[at],8);
+                Check(width<=block.size-at,"Truncated EBML lace VINT");
+                uint64_t value=block.bytes[at++]&((0x80u>>(width-1))-1);
+                for(unsigned j=1;j<width;++j)value=(value<<8)|block.bytes[at++];
+                length=int64_t(value);
+                if(i)length=previous+length-int64_t((uint64_t(1)<<(width*7-1))-1);
+            }
+            Check(total<block.size-at && length>0 && uint64_t(length)<block.size-at-total,
+                  "Matroska lace exceeds block payload");
+            lengths[i]=size_t(length);total+=lengths[i];previous=length;
+        }
+        lengths.back()=block.size-at-total;
+    }
+    std::vector<Data> packets;
+    packets.reserve(count);
+    for(const auto length:lengths){
+        packets.push_back({block.bytes+at,length,block.base+at});
+        at+=length;
+    }
+    return packets;
+}
+
+struct BlockGroup {
+    Data block,codecState;
+    uint64_t duration=0;
+    int64_t padding=0;
+    bool sync=true;
+};
+inline BlockGroup ReadBlockGroup(Data data,bool matroska) {
+    BlockGroup result;
+    result.block=data.One(0xa1);
+    unsigned references=0;
+    std::set<uint32_t> fields;
+    for(const auto& field:data.Children()){
+        if(field.id==0xfb){
+            Check(++references<=2,"Too many block references");
+            field.body.Signed();result.sync=false;
+        }else if(field.id!=0xa1 && field.id!=0xec && field.id!=0xbf){
+            Check(fields.insert(field.id).second,"Duplicate BlockGroup field");
+            if(field.id==0x9b){
+                result.duration=field.body.Number();Check(result.duration>0,"Zero BlockDuration");
+            }else if(field.id==0x75a2)result.padding=field.body.Signed();
+            else if(matroska && field.id==0xa4)result.codecState=field.body;
+            else Check(false,"Unsupported EBML BlockGroup field");
+        }
+    }
+    return result;
+}
 } // namespace webm
 struct WebMInfo {
     uint64_t headerEnd=0,segmentEnd=UINT64_MAX,track=0,scale=1000000,frameDuration=0,delay=0;
-    bool explicitVideoDuration=false;
+    bool explicitVideoDuration=false,lacing=true;
     unsigned channels=0,width=0,height=0;VorbisInfo vorbis;int vp9Profile=-1,vp9Depth=-1;
     std::string codec;
     std::vector<uint8_t> av1Sequence;
+    std::vector<uint8_t> codecPrivate;
     matroska::VideoConfig matroskaVideo;
     matroska::AudioConfig matroskaAudio;
 };
+inline bool MatroskaCodecState(WebMInfo& info,webm::Data next,bool video,bool sync) {
+    using namespace webm;
+    Check(next.size>0 && next.size<=65536 && !info.codecPrivate.empty(),"Invalid Matroska CodecState size or missing CodecPrivate");
+    if(next.size==info.codecPrivate.size() && std::equal(info.codecPrivate.begin(),info.codecPrivate.end(),next.bytes))
+        return false;
+    Check(video && sync,"Changed Matroska CodecState requires a video random-access block");
+    matroska::VideoConfig config;
+    const bool hevc=info.codec=="hevc";
+    if(hevc)HEVCConfiguration(next.bytes,next.size,false,Check,&config.parameters);
+    else config.ParseAvc(next.bytes,next.size);
+    // The existing DirectShow media type and libmpv decoder stay valid across
+    // PPS changes. Sequence or layer changes need a decoder reconfiguration.
+    const auto sequence=[hevc](const auto& sets){
+        HevcParameterSets result;
+        for(const auto& nal:sets)if(hevc?((nal[0]>>1)&63)!=34:(nal[0]&31)!=8)result.push_back(nal);
+        return result;
+    };
+    Check(sequence(config.parameters)==sequence(info.matroskaVideo.parameters),"Matroska CodecState changes the video sequence");
+    info.matroskaVideo=std::move(config);
+    info.codecPrivate.assign(next.bytes,next.bytes+next.size);
+    return true;
+}
 inline void MatroskaAudioInitialization(WebMInfo& info,webm::Data entry,const std::string& id){
     using namespace webm;
     const auto audio=entry.One(0xe1),extra=entry.One(0x63a2,true);
@@ -148,6 +244,12 @@ inline WebMInfo WebMInitialization(const WebMRead& read,uint64_t prefix,int kind
             Check(entry.One(0x83).Number()==uint64_t(kind?2:1),"Wrong WebM track kind");
             Check(!entry.One(0x6d80,true).bytes,"Compressed/encrypted WebM tracks are unsupported");
             auto factor=entry.One(0x23314f,true);Check(!factor.bytes || factor.Float()==1.0,"Unsupported WebM track timestamp scale");
+            if(matroskaProfile){
+                const auto lacing=OptionalNumber(entry,0x9c,1);
+                Check(lacing<=1,"Invalid Matroska FlagLacing");result.lacing=lacing!=0;
+                const auto config=entry.One(0x63a2,true);
+                if(config.bytes)result.codecPrivate.assign(config.bytes,config.bytes+config.size);
+            }
             const auto id=entry.One(0x86).Text();
             result.delay=OptionalNumber(entry,0x56aa,0);result.frameDuration=OptionalNumber(entry,0x23e383,0);
             if(!kind) {
@@ -246,13 +348,14 @@ class WebMIndex {
         if(!count){Check(packet.size>=2,"Truncated Opus frame count");count=packet.bytes[1]&63;}
         Check(count>0 && count<=48 && frame*count<=120000000,"Invalid Opus packet duration");return frame*count;
     }
-    void Block(webm::Data data,uint64_t cluster,bool sync,uint64_t duration,int64_t padding,std::vector<Sample>& append) {
-        using namespace webm;Check(data.size>=4,"Truncated WebM block");const auto width=Width(data.bytes[0],8);
-        Check(data.size>width+3,"Empty/truncated WebM packet");uint64_t track=data.bytes[0]&((0x80u>>(width-1))-1);
-        for(unsigned i=1;i<width;++i)track=(track<<8)|data.bytes[i];Check(track==info.track,"WebM block references another track");
-        const auto relative=int16_t(uint16_t(data.bytes[width])<<8|data.bytes[width+1]);const auto flags=data.bytes[width+2];
-        Check(!(flags&0x76),"WebM lacing/reserved block flags are unsupported");
-        const auto skip=width+3;Data packet{data.bytes+skip,data.size-skip,data.base+skip};
+    int64_t PacketDuration(webm::Data packet) {
+        if(!kind)return int64_t(info.frameDuration);
+        if(info.codec=="vorbis")return info.vorbis.Duration(packet.bytes,packet.size);
+        if(info.codec=="opus")return OpusDuration(packet);
+        return int64_t(info.matroskaAudio.Frames(info.codec,packet.bytes,packet.size))*1000000000/info.matroskaAudio.rate;
+    }
+    void AddPacket(webm::Data packet,int64_t start,int64_t length,bool sync,std::vector<Sample>& append) {
+        using namespace webm;
         if(!kind && matroskaProfile)info.matroskaVideo.Packet(info.codec,packet.bytes,packet.size,sync,samples.empty() && append.empty());
         else if(!kind && samples.empty() && append.empty() && info.codec=="av1")InitialAv1(packet,sync);
         else if(!kind && samples.empty() && append.empty() && info.codec=="vp8"){
@@ -271,29 +374,8 @@ class WebMIndex {
             const int depth=profile==2?10:8;
             Check((info.vp9Profile<0 || info.vp9Profile==profile) && (info.vp9Depth<0 || info.vp9Depth==depth),"VP9 header/CodecPrivate mismatch");
         }
-        Check(cluster<=uint64_t(INT64_MAX),"WebM clock overflow");const auto ticks=AddTime(int64_t(cluster),relative);
-        Check(ticks>=0 && uint64_t(ticks)<=uint64_t(INT64_MAX)/info.scale,"WebM timestamp overflow");
-        const auto raw=uint64_t(ticks)*info.scale;const auto start=AddTime(AddTime(int64_t(raw/100),-int64_t(info.delay/100)),-origin);
-        if(!kind && info.explicitVideoDuration)Check(duration>0,"VFR requires explicit video BlockDuration");
-        int64_t length=int64_t(info.frameDuration);
-        if(kind){
-            if(info.codec=="vorbis")length=info.vorbis.Duration(packet.bytes,packet.size);
-            else if(info.codec=="opus")length=OpusDuration(packet);
-            else length=int64_t(info.matroskaAudio.Frames(info.codec,packet.bytes,packet.size))*1000000000/info.matroskaAudio.rate;
-        }
-        if(kind)Check(padding>=0 && padding<=length,"Unsupported WebM discard padding");
-        if(duration){
-            Check(duration<=uint64_t(INT64_MAX)/info.scale,"WebM duration overflow");const auto ns=duration*info.scale;Check(ns>0 && ns<=1000000000,"Unsupported WebM block duration");
-            if(kind) {
-                // Muxers publish either packet/mode duration or audible duration
-                // rounded to Track Ticks. Packet/mode length is authoritative; subtract
-                // DiscardPadding exactly once, independently of that hint.
-                auto rounded=[&](int64_t target){const auto lower=uint64_t(target)/info.scale*info.scale;return ns==uint64_t(target) || (info.codec=="vorbis" && info.scale>1000000 && std::abs(int64_t(ns)-target)<=int64_t(info.scale)) || (info.scale<=1000000 && (ns==lower || (uint64_t(target)%info.scale && ns==lower+info.scale)));};
-                Check(rounded(length) || (padding && rounded(length-padding)),"Audio BlockDuration mismatch");
-            }else {if(kind)Check(std::abs(int64_t(ns)-length)<=int64_t(info.scale),"Audio BlockDuration mismatch");length=int64_t(ns);Check(padding<=length,"Discard padding exceeds BlockDuration");}
-        }
-        Check(padding>=0 && padding<=length,"Unsupported WebM discard padding");
-        Sample sample;sample.offset=packet.base;sample.size=packet.size;sample.start=sample.decode=start;sample.end=AddTime(start,(length-padding)/100);sample.sync=kind || sync;
+        Sample sample;sample.offset=packet.base;sample.size=packet.size;sample.start=sample.decode=start;
+        sample.end=AddTime(start,length/100);sample.sync=kind || sync;
         const auto previous=!append.empty()?append.back().decode:!samples.empty()?samples.back().decode:INT64_MIN;
         if(matroskaProfile && !kind){
             Check(start>=0 && start>=maximumVideoPts-2000000 && (!sync || start>=maximumVideoPts),"Matroska video timestamps exceed bounded reorder");
@@ -304,18 +386,77 @@ class WebMIndex {
         }else Check(start>=previous,"WebM timestamps regressed");
         Check(samples.size()+append.size()<(matroskaProfile?250000u:2000000u),"Too many EBML packets");append.push_back(sample);
     }
+    void Block(webm::Data data,uint64_t cluster,bool sync,uint64_t duration,int64_t padding,std::vector<Sample>& append) {
+        using namespace webm;
+        Check(data.size>=4,"Truncated WebM block");
+        const auto width=Width(data.bytes[0],8);
+        Check(data.size>width+3,"Empty/truncated WebM packet");
+        uint64_t track=data.bytes[0]&((0x80u>>(width-1))-1);
+        for(unsigned i=1;i<width;++i)track=(track<<8)|data.bytes[i];
+        Check(track==info.track,"WebM block references another track");
+        const auto relative=int16_t(uint16_t(data.bytes[width])<<8|data.bytes[width+1]);
+        const auto flags=data.bytes[width+2];
+        const auto mode=(flags>>1)&3u;
+        Check(!(flags&0x70) && (!mode || (matroskaProfile && info.lacing && !(flags&8))),
+              "Lacing/reserved EBML block flags are unsupported");
+        const auto skip=width+3;
+        const Data packet{data.bytes+skip,data.size-skip,data.base+skip};
+        const auto laces=mode?MatroskaLace(data,skip,mode):std::vector<Data>();
+        const auto* frames=mode?laces.data():&packet;
+        const auto count=mode?laces.size():size_t(1);
+        Check(cluster<=uint64_t(INT64_MAX),"WebM clock overflow");
+        const auto ticks=AddTime(int64_t(cluster),relative);
+        Check(ticks>=0 && uint64_t(ticks)<=uint64_t(INT64_MAX)/info.scale,"WebM timestamp overflow");
+        const auto start=AddTime(AddTime(int64_t(uint64_t(ticks)*info.scale/100),-int64_t(info.delay/100)),-origin);
+        if(!kind && info.explicitVideoDuration)Check(duration>0,"VFR requires explicit video BlockDuration");
+        std::array<int64_t,256> lengths;
+        int64_t total=0;
+        for(size_t i=0;i<count;++i){
+            const auto length=PacketDuration(frames[i]);
+            if(mode && kind && info.frameDuration)
+                Check(info.frameDuration<=1000000000 && std::abs(int64_t(info.frameDuration)-length)<=1,
+                      "Laced DefaultDuration disagrees with audio samples");
+            lengths[i]=length;total+=length;
+        }
+        if(duration){
+            Check(duration<=uint64_t(INT64_MAX)/info.scale,"WebM duration overflow");
+            const auto ns=duration*info.scale;
+            Check(ns>0 && ns<=1000000000ULL*count,"Unsupported WebM block duration");
+            if(kind){
+                const auto rounded=[&](int64_t target){
+                    const auto lower=uint64_t(target)/info.scale*info.scale;
+                    return ns==uint64_t(target) ||
+                           (info.codec=="vorbis" && info.scale>1000000 && std::abs(int64_t(ns)-target)<=int64_t(info.scale)) ||
+                           (info.scale<=1000000 && (ns==lower || (uint64_t(target)%info.scale && ns==lower+info.scale)));
+                };
+                Check(padding>=0 && padding<=lengths[count-1] && (rounded(total) || (padding && rounded(total-padding))),
+                      "Audio BlockDuration mismatch");
+            }else if(mode){
+                Check(std::abs(int64_t(ns)-total)<=int64_t(info.scale),"Laced video BlockDuration disagrees with DefaultDuration");
+            }else lengths[0]=int64_t(ns);
+        }
+        Check(padding>=0 && padding<=lengths[count-1],"Unsupported EBML discard padding");
+        lengths[count-1]-=padding;
+        int64_t elapsed=0;
+        for(size_t i=0;i<count;++i){
+            const auto position=AddTime(start,elapsed/100);
+            // Carry sub-tick remainder across the lace instead of rounding
+            // each frame's duration before advancing the next timestamp.
+            const auto length=lengths[i]+elapsed%100;
+            AddPacket(frames[i],position,length,sync,append);
+            elapsed+=lengths[i];
+        }
+    }
     void Cluster(webm::Data data) {
         using namespace webm;const auto children=data.Children(65536);bool clock=false;uint64_t timestamp=0;std::vector<Sample> append;
         for(const auto& child:children) {
             if(child.id==0xe7){Check(!clock,"Repeated Cluster timestamp");clock=true;timestamp=child.body.Number();}
             else if(child.id==0xa3){Check(clock,"Block before Cluster timestamp");Check(child.body.size>0,"Empty SimpleBlock");const auto w=Width(child.body.bytes[0],8);Check(child.body.size>w+2,"Truncated SimpleBlock");Block(child.body,timestamp,(child.body.bytes[w+2]&128)!=0,0,0,append);}
             else if(child.id==0xa0) {
-                Check(clock,"BlockGroup before Cluster timestamp");auto block=child.body.One(0xa1);uint64_t duration=0;int64_t padding=0;bool reference=false,hasDuration=false,hasPadding=false;unsigned references=0;
-                for(const auto& field:child.body.Children()) {
-                    if(field.id==0x9b){Check(!hasDuration,"Repeated BlockDuration");hasDuration=true;duration=field.body.Number();Check(duration>0,"Zero BlockDuration");}else if(field.id==0x75a2){Check(!hasPadding,"Repeated DiscardPadding");hasPadding=true;padding=field.body.Signed();}else if(field.id==0xfb){Check(++references<=2,"Too many block references");field.body.Signed();reference=true;}
-                    else Check(field.id==0xa1 || field.id==0xec || field.id==0xbf,"Unsupported WebM BlockGroup field");
-                }
-                Block(block,timestamp,!reference,duration,padding,append);
+                Check(clock,"BlockGroup before Cluster timestamp");
+                const auto group=ReadBlockGroup(child.body,matroskaProfile);
+                if(group.codecState.bytes)MatroskaCodecState(info,group.codecState,!kind,group.sync);
+                Block(group.block,timestamp,group.sync,group.duration,group.padding,append);
             }else Check(child.id==0xa7 || child.id==0xab || child.id==0xec || child.id==0xbf,"Unsupported/encrypted WebM Cluster field");
         }
         Check(clock && !append.empty(),"WebM Cluster lacks timestamp/packets");samples.insert(samples.end(),append.begin(),append.end());

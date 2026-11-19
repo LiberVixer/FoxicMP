@@ -2028,3 +2028,11 @@ Vorbis mono/stereo, сохранение пакетов и временных м
 паузу, поиск по времени в подтверждённой части, естественный конец и
 освобождение ресурса. [Профили SDK 1.111](ProgressiveIndexedMatroska.md)
 и [результаты по редакциям](ProgressiveIndexedMatroskaValidation-2026-11-19.json).
+
+## 19 ноября 2026. Lacing, Cues и CodecState Matroska
+
+Classic получает каждый пакет из общего индекса пакетов. Обе Qt-редакции
+передают подтверждённые кластеры декодеру libmpv. Для H.264/AAC-LC и
+HEVC/Opus проверены Xiph, fixed-size и EBML lacing, Cues с обеих сторон
+медиа и вложения. При обновлении PPS проверена перемотка через границу состояния.
+[Результаты по редакциям](ProgressiveMatroskaStructuresValidation-2026-11-19.json)

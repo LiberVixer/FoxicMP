@@ -43,8 +43,8 @@ Classic открывает дорожки через MatroskaSplitter/DirectShow
   44,1 или 48 кГц. PCM — 16 бит LE, mono/stereo. FLAC — mono/stereo,
   16 или 24 бита, 44,1 или 48 кГц. Для Dolby — AC-3/E-AC-3 48 кГц,
   mono/stereo, полные синхрокадры по 1536 сэмплов.
-- Lacing, CodecState, вложения, дополнительные дорожки и смена конфигурации
-  отслеживаются отдельно. Пары VP9/AV1 с Opus и отдельное аудио Matroska
+- Lacing, CodecState, Cues и вложения расширены в [SDK 1.112](ProgressiveMatroskaStructures.md).
+  Дополнительные дорожки, пары VP9/AV1 с Opus и отдельное аудио Matroska
   остаются в общей медиа-матрице.
 
 ## Проверка

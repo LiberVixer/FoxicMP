@@ -3147,7 +3147,7 @@ HRESULT CMatroskaSplitterOutputPin::QueuePacket(std::unique_ptr<CPacket> p)
 	return __super::QueuePacket(std::move(p));
 }
 
-// Only validated schema-2 single-track WebM uses the confirmed packet index.
+// Validated schema-2 WebM/Matroska uses the confirmed packet index.
 bool CMatroskaSplitterFilter::ProgressiveWebmLoop(IHarvesterReader* reader) {
     if(m_pTrackEntryMap.size()!=1)return false;
     const auto id=m_pTrackEntryMap.begin()->first;CComQIPtr<IAsyncReader> bytes=reader;
@@ -3157,11 +3157,33 @@ bool CMatroskaSplitterFilter::ProgressiveWebmLoop(IHarvesterReader* reader) {
         if(target>=samples && (!reader->GetSession()->ContinuousDerivedOpus() || reader->GetSession()->ContinuousOpusEnded()))m_progressiveSample=reader->GetSession()->ContinuousPacketOpus()?reader->GetSession()->ContinuousOpusPacketCount():size_t((samples+1271)/960);
         else {auto pin=GetOutputPin(id);if(!pin)return false;static_cast<CMatroskaSplitterOutputPin*>(pin)->SetOpusWindow(reader,reader->GetSession()->ContinuousOpusPreSkip()+target,reader->GetSession()->ContinuousOpusPreSkip()+(std::max)(samples,target+1),reader->GetSession()->ContinuousOpusPacketStart(m_progressiveSample),reader->GetSession()->ContinuousDerivedOpus());}
     }
+    // A decoder may retain the most recent PPS across a flush. Restore the
+    // original state on the first random-access block of each Classic seek.
+    // If the block has a newer validated state, its projected parameters
+    // follow this prefix and take precedence.
+    std::vector<uint8_t> initialParameters;
+    const auto session=reader->GetSession();
+    if(session->IsMatroska() && !session->IsAudio(reader->GetTrack())){
+        const auto& extra=m_pTrackEntryMap.begin()->second->CodecPrivate;
+        harvester::matroska::VideoConfig config;
+        try{
+            if(session->WebMCodec(reader->GetTrack())=="hevc")
+                harvester::HEVCConfiguration(extra.data(),extra.size(),false,harvester::matroska::Check,&config.parameters);
+            else config.ParseAvc(extra.data(),extra.size());
+            initialParameters=config.LengthPrefixedParameters();
+        }catch(const std::exception&){
+            session->Fail("Could not restore Matroska video initialization");return false;
+        }
+    }
     while(!CheckRequest(nullptr)) {
         harvester::Sample sample;const auto hr=reader->WaitForSample(m_progressiveSample,&sample);
         if(hr!=S_OK)break;
         auto data=std::make_unique<CBinary>();data->resize(size_t(sample.size));
         if(bytes->SyncRead(sample.offset,LONG(sample.size),data->data())!=S_OK){if(!m_fFlushing && !CheckRequest(nullptr) && !reader->GetSession()->OptionalAudioFailed(reader->GetTrack()))reader->GetSession()->Fail("WebM packet read failed");break;}
+        if(sample.sync && !initialParameters.empty()){
+            data->insert(data->begin(),initialParameters.begin(),initialParameters.end());
+            initialParameters.clear();
+        }
         auto packet=std::make_unique<CMatroskaPacket>();packet->TrackNumber=id;
         packet->rtStart=sample.start;packet->rtStop=sample.end;packet->bSyncPoint=sample.sync;
         packet->bg=std::make_unique<BlockGroup>();packet->bg->Block.BlockData.emplace_back(std::move(data));

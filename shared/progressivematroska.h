@@ -38,7 +38,7 @@ struct MatroskaProfile : MuxedWebmProfile {
         Require(resource.known && resource.length && resource.length<=256*1024*1024,Tag(),
             "Matroska requires a known source length up to 256 MiB","unsupported_media");
     }
-    static void Configure(Layout& layout,const Resource&,const std::string&,bool solo){layout.ConfigureMatroska(solo);}
+    static void Configure(Layout& layout,const Resource& resource,const std::string&,bool solo){layout.ConfigureMatroska(solo,resource.length);}
     static Layout::Validate Validation(Layout::Validate validate,const std::string& video,const std::string& audio){
         Mode(video,audio);
         return MuxedWebmProfile::Validation(std::move(validate),video,audio);
@@ -46,6 +46,6 @@ struct MatroskaProfile : MuxedWebmProfile {
 };
 using MatroskaBridge=SharedMuxedBridge<MatroskaProfile,true>;
 inline const char* IndexedMatroskaCapabilities(){
-    return R"({"ok":true,"version":1,"containerHint":"matroska","profiles":["growing-matroska-h264-video","growing-matroska-hevc-video","growing-matroska-h264-aac-lc","growing-matroska-hevc-aac-lc","growing-matroska-h264-he-aac","growing-matroska-hevc-he-aac","growing-matroska-h264-opus","growing-matroska-hevc-opus","growing-matroska-h264-vorbis","growing-matroska-hevc-vorbis","growing-matroska-h264-mp3","growing-matroska-hevc-flac","growing-matroska-h264-pcm-s16le","growing-matroska-h264-ac3","growing-matroska-hevc-eac3"],"knownLengthRequired":true,"integrityRequired":true,"contiguousPrefix":true,"finiteClusters":true,"unknownSizeClusters":true,"lacing":false,"maxInputBytes":268435456,"maxAppendBytes":16777216,"maxClusterBytes":16777216,"maxSamplesPerTrack":250000})";
+    return R"({"ok":true,"version":1,"containerHint":"matroska","profiles":["growing-matroska-h264-video","growing-matroska-hevc-video","growing-matroska-h264-aac-lc","growing-matroska-hevc-aac-lc","growing-matroska-h264-he-aac","growing-matroska-hevc-he-aac","growing-matroska-h264-opus","growing-matroska-hevc-opus","growing-matroska-h264-vorbis","growing-matroska-hevc-vorbis","growing-matroska-h264-mp3","growing-matroska-hevc-flac","growing-matroska-h264-pcm-s16le","growing-matroska-h264-ac3","growing-matroska-hevc-eac3"],"knownLengthRequired":true,"integrityRequired":true,"contiguousPrefix":true,"finiteClusters":true,"unknownSizeClusters":true,"lacing":true,"lacingModes":["xiph","fixed","ebml"],"maxLaceFrames":256,"codecState":"same-initialization-or-video-pps-at-random-access","maxCodecStateBytes":65536,"cuePlacement":["before-media","after-media"],"maxAttachments":16,"maxAttachmentsBytes":1048576,"maxInputBytes":268435456,"maxAppendBytes":16777216,"maxClusterBytes":16777216,"maxSamplesPerTrack":250000})";
 }
 }}

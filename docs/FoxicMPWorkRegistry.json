@@ -1287,9 +1287,16 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 149
+        },
+        {
+          "path": "docs/ProgressiveMatroskaStructures.md"
+        },
+        {
+          "path": "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json"
         }
       ],
-      "status": "todo"
+      "status": "done",
+      "changeReason": "K03: три вида lacing, DefaultDuration, BlockDuration, CodecState с обновлением PPS, Cues, вложения и идентичность дорожек. 21 прогон обычных плееров, 14 прогонов управления Qt, 14 сверок декодирования и 24 проверки отказа. Новых ID нет."
     },
     {
       "id": "P02.C149.08",

@@ -34,6 +34,15 @@ inline uint16_t Crc(const uint8_t* bytes,size_t length){
 }
 struct VideoConfig {
     HevcParameterSets parameters;
+    std::vector<uint8_t> LengthPrefixedParameters() const {
+        std::vector<uint8_t> bytes;
+        for(const auto& nal:parameters){
+            const auto length=uint32_t(nal.size());
+            for(unsigned shift:{24,16,8,0})bytes.push_back(uint8_t(length>>shift));
+            bytes.insert(bytes.end(),nal.begin(),nal.end());
+        }
+        return bytes;
+    }
     void ParseAvc(const uint8_t* bytes,size_t size) {
         Check(bytes && size>=7 && bytes[0]==1 && bytes[4]==0xff && (bytes[5]&0xe0)==0xe0,
               "Invalid Matroska AVC configuration or NAL length");

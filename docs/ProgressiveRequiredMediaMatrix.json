@@ -3095,7 +3095,9 @@
       "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
       "evidence": [
         "docs/ProgressiveIndexedMatroska.md",
-        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json",
+        "docs/ProgressiveMatroskaStructures.md",
+        "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json"
       ]
     },
     {
@@ -3110,7 +3112,9 @@
       "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
       "evidence": [
         "docs/ProgressiveIndexedMatroska.md",
-        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json",
+        "docs/ProgressiveMatroskaStructures.md",
+        "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json"
       ]
     },
     {
@@ -3125,7 +3129,9 @@
       "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
       "evidence": [
         "docs/ProgressiveIndexedMatroska.md",
-        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json",
+        "docs/ProgressiveMatroskaStructures.md",
+        "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json"
       ]
     },
     {
@@ -3140,7 +3146,9 @@
       "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
       "evidence": [
         "docs/ProgressiveIndexedMatroska.md",
-        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json",
+        "docs/ProgressiveMatroskaStructures.md",
+        "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json"
       ]
     },
     {
@@ -3155,7 +3163,9 @@
       "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
       "evidence": [
         "docs/ProgressiveIndexedMatroska.md",
-        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json",
+        "docs/ProgressiveMatroskaStructures.md",
+        "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json"
       ]
     },
     {
@@ -3170,7 +3180,9 @@
       "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
       "evidence": [
         "docs/ProgressiveIndexedMatroska.md",
-        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json",
+        "docs/ProgressiveMatroskaStructures.md",
+        "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json"
       ]
     },
     {
@@ -3185,7 +3197,9 @@
       "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
       "evidence": [
         "docs/ProgressiveIndexedMatroska.md",
-        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json",
+        "docs/ProgressiveMatroskaStructures.md",
+        "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json"
       ]
     },
     {
@@ -3200,7 +3214,9 @@
       "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
       "evidence": [
         "docs/ProgressiveIndexedMatroska.md",
-        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json",
+        "docs/ProgressiveMatroskaStructures.md",
+        "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json"
       ]
     },
     {
@@ -3215,7 +3231,9 @@
       "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
       "evidence": [
         "docs/ProgressiveIndexedMatroska.md",
-        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json",
+        "docs/ProgressiveMatroskaStructures.md",
+        "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json"
       ]
     },
     {
@@ -3230,7 +3248,9 @@
       "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
       "evidence": [
         "docs/ProgressiveIndexedMatroska.md",
-        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json",
+        "docs/ProgressiveMatroskaStructures.md",
+        "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json"
       ]
     },
     {
@@ -3245,7 +3265,9 @@
       "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
       "evidence": [
         "docs/ProgressiveIndexedMatroska.md",
-        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json",
+        "docs/ProgressiveMatroskaStructures.md",
+        "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json"
       ]
     },
     {
@@ -3260,7 +3282,9 @@
       "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
       "evidence": [
         "docs/ProgressiveIndexedMatroska.md",
-        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json",
+        "docs/ProgressiveMatroskaStructures.md",
+        "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json"
       ]
     },
     {
@@ -3275,7 +3299,9 @@
       "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
       "evidence": [
         "docs/ProgressiveIndexedMatroska.md",
-        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json",
+        "docs/ProgressiveMatroskaStructures.md",
+        "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json"
       ]
     },
     {
@@ -3290,7 +3316,9 @@
       "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
       "evidence": [
         "docs/ProgressiveIndexedMatroska.md",
-        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json",
+        "docs/ProgressiveMatroskaStructures.md",
+        "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json"
       ]
     },
     {
@@ -3305,7 +3333,9 @@
       "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
       "evidence": [
         "docs/ProgressiveIndexedMatroska.md",
-        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json",
+        "docs/ProgressiveMatroskaStructures.md",
+        "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json"
       ]
     }
   ],
@@ -3804,7 +3834,7 @@
       "owners": [
         "P02.C149.07"
       ],
-      "status": "not-accepted",
+      "status": "accepted-bounded",
       "requirement": "mandatory",
       "inputs": {
         "containers": [
@@ -3845,7 +3875,9 @@
         "lifecycle",
         "negative-cases",
         "resource-bounds"
-      ]
+      ],
+      "acceptanceEvidence": "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json",
+      "boundedScope": "H.264/AAC-LC and HEVC/Opus with Xiph, fixed and EBML lacing, DefaultDuration, BlockDuration, distinct TrackNumber/TrackUID, early/late Cues, inert bounded attachments, reasserted CodecPrivate and compatible AVC/HEVC PPS updates at random access with constant SPS/VPS"
     },
     {
       "id": "T01",
@@ -5033,7 +5065,7 @@
     "indexedMov": "808a383a47f8afea48cafc88b5f4d69b969f90adfa59afc6d0b6c44a1b0b88a7",
     "continuous": "4420c24c1dc40fc495ab9b2d901a71f04be532e663ae9b6d7cc6a0e9db82c79b",
     "continuousWebm": "a27e95bd89ab1e19a1d795c5a5ca8bc1126bc0173d9b28d66970d3633d8003e6",
-    "indexedMatroska": "3b8f92d912e0528ce440faf49e5e06ca50d7dd228b9bf0aa860bd27fbc5437c0"
+    "indexedMatroska": "d42efe8c962a378643d03632508bd184de4992d4504b3ac81f4f95f2787da555"
   },
   "capabilityProfileSets": {
     "commonNative": [
@@ -5790,5 +5822,5 @@
     }
   ],
   "lastUpdated": "2026-11-19",
-  "executionNote": "M01, M03, W01, W02 и K01 приняты в указанном объёме. Девять пар H.264/HEVC из K02 проверены в P02.C149.06. Отдельное аудио Matroska и пары VP9/AV1 с Opus в K02 остаются открытыми под P04.C210.04. Далее P02.C149.07 (структуры Matroska)."
+  "executionNote": "M01, M03, W01, W02, K01 и K03 приняты в указанном объёме. Остаток K02 (отдельное аудио Matroska и VP9/AV1 с Opus) остаётся под P04.C210.04. Следующий пункт P02.C149.08 (MPEG-TS HEVC)."
 }

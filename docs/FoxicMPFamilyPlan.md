@@ -2047,3 +2047,11 @@ Classic, Windows Qt и Linux Qt. Контракт SDK 1.111 и результа�
 доступны в [описании профиля](ProgressiveIndexedMatroska.md) и
 [протоколе проверок](ProgressiveIndexedMatroskaValidation-2026-11-19.json).
 Далее P02.C149.07 проверяет lacing и структуры Matroska.
+
+## 19 ноября 2026. Lacing и структуры Matroska
+
+P02.C149.07 расширяет Matroska в трёх редакциях. SDK 1.112 объявляет
+три вида lacing, Cues до и после медиа, ограниченные вложения и поддержку
+совместимого CodecState. Следующий пункт P02.C149.08 посвящён HEVC в MPEG-TS.
+[Контракт](ProgressiveMatroskaStructures.md) ·
+[Проверка](ProgressiveMatroskaStructuresValidation-2026-11-19.json)

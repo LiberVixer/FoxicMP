@@ -440,3 +440,8 @@ SDK 1.111 добавляет [воспроизведение растущего 
 ещё во время загрузки. Поддерживаются видео без звука, AAC-LC, HE-AAC, Opus,
 Vorbis и указанные в контракте пары с MP3, PCM, FLAC, AC-3 и E-AC-3.
 [Проверки трёх редакций](docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json)
+
+SDK 1.112 добавляет [lacing и структуры Matroska](docs/ProgressiveMatroskaStructures.md)
+во всех трёх редакциях. Поддерживаются Xiph, fixed-size и EBML lacing,
+Cues до и после медиа, ограниченные вложения и совместимые обновления CodecState.
+[Результаты проверки](docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json)

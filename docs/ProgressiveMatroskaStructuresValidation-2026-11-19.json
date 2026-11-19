@@ -1,0 +1,787 @@
+{
+  "result": "PASS",
+  "date": "2026-11-19",
+  "applicationVersion": "0.2.0",
+  "sdkVersion": "1.112",
+  "acceptedFamilies": [
+    "K03"
+  ],
+  "workIds": [
+    "P02.C149.07"
+  ],
+  "editions": {
+    "linux-qt": {
+      "result": "PASS",
+      "exitCode": 0,
+      "testExitCodes": [
+        0
+      ],
+      "buildExitCode": 0,
+      "testOwnedIdleProcessExitCode": -9,
+      "playerSha256": "93209ec1892699d97a6eb45d504ee727be9b9459f39ff314684aae288bef7607",
+      "ordinaryMain": [
+        {
+          "case": "h264-aac-lc-ebml",
+          "beforeCompleteSeconds": 10.12,
+          "naturalEof": true,
+          "classicPauseSeek": false,
+          "processAtTenSeconds": {
+            "cpuSeconds": 6.01,
+            "rssBytes": 209432576,
+            "privateBytes": 73551872,
+            "handles": 42,
+            "threads": 76,
+            "memorySource": "proc-status-VmRSS-RssAnon"
+          }
+        },
+        {
+          "case": "h264-aac-lc-ebml-pps",
+          "beforeCompleteSeconds": 10.12,
+          "naturalEof": true,
+          "classicPauseSeek": false,
+          "processAtTenSeconds": {
+            "cpuSeconds": 13.16,
+            "rssBytes": 212135936,
+            "privateBytes": 76189696,
+            "handles": 42,
+            "threads": 76,
+            "memorySource": "proc-status-VmRSS-RssAnon"
+          }
+        },
+        {
+          "case": "h264-aac-lc-fixed",
+          "beforeCompleteSeconds": 10.12,
+          "naturalEof": true,
+          "classicPauseSeek": false,
+          "processAtTenSeconds": {
+            "cpuSeconds": 22.3,
+            "rssBytes": 212721664,
+            "privateBytes": 76677120,
+            "handles": 42,
+            "threads": 76,
+            "memorySource": "proc-status-VmRSS-RssAnon"
+          }
+        },
+        {
+          "case": "h264-aac-lc-xiph",
+          "beforeCompleteSeconds": 10.12,
+          "naturalEof": true,
+          "classicPauseSeek": false,
+          "processAtTenSeconds": {
+            "cpuSeconds": 5.67,
+            "rssBytes": 209539072,
+            "privateBytes": 73449472,
+            "handles": 42,
+            "threads": 76,
+            "memorySource": "proc-status-VmRSS-RssAnon"
+          }
+        },
+        {
+          "case": "hevc-opus-ebml",
+          "beforeCompleteSeconds": 10.12,
+          "naturalEof": true,
+          "classicPauseSeek": false,
+          "processAtTenSeconds": {
+            "cpuSeconds": 13.41,
+            "rssBytes": 217120768,
+            "privateBytes": 79978496,
+            "handles": 42,
+            "threads": 76,
+            "memorySource": "proc-status-VmRSS-RssAnon"
+          }
+        },
+        {
+          "case": "hevc-opus-fixed",
+          "beforeCompleteSeconds": 10.126999999999999,
+          "naturalEof": true,
+          "classicPauseSeek": false,
+          "processAtTenSeconds": {
+            "cpuSeconds": 21.24,
+            "rssBytes": 217219072,
+            "privateBytes": 80019456,
+            "handles": 42,
+            "threads": 76,
+            "memorySource": "proc-status-VmRSS-RssAnon"
+          }
+        },
+        {
+          "case": "hevc-opus-xiph",
+          "beforeCompleteSeconds": 10.12,
+          "naturalEof": true,
+          "classicPauseSeek": false,
+          "processAtTenSeconds": {
+            "cpuSeconds": 5.76,
+            "rssBytes": 210829312,
+            "privateBytes": 75014144,
+            "handles": 42,
+            "threads": 76,
+            "memorySource": "proc-status-VmRSS-RssAnon"
+          }
+        }
+      ],
+      "gates": {
+        "confirmed-io": true,
+        "packet-copy": true,
+        "decode-reference": true,
+        "incomplete-playback": true,
+        "timeline-controls": true,
+        "lifecycle": true,
+        "negative-cases": true,
+        "resource-bounds": true
+      },
+      "nativeValidation": "linux",
+      "controls": [
+        {
+          "case": "h264-aac-lc-ebml",
+          "exitCode": 0
+        },
+        {
+          "case": "h264-aac-lc-ebml-pps",
+          "exitCode": 0
+        },
+        {
+          "case": "h264-aac-lc-fixed",
+          "exitCode": 0
+        },
+        {
+          "case": "h264-aac-lc-xiph",
+          "exitCode": 0
+        },
+        {
+          "case": "hevc-opus-ebml",
+          "exitCode": 0
+        },
+        {
+          "case": "hevc-opus-fixed",
+          "exitCode": 0
+        },
+        {
+          "case": "hevc-opus-xiph",
+          "exitCode": 0
+        }
+      ]
+    },
+    "windows-qt": {
+      "result": "PASS",
+      "exitCode": 0,
+      "testExitCodes": [
+        0,
+        0,
+        0
+      ],
+      "buildExitCode": 0,
+      "testOwnedIdleProcessExitCode": 1,
+      "playerSha256": "5b780a8eea99cb6f470c2e8a50b41c2c85ba6110033115e1479ea069b7540dae",
+      "ordinaryMain": [
+        {
+          "case": "h264-aac-lc-ebml",
+          "beforeCompleteSeconds": 10.12,
+          "naturalEof": true,
+          "classicPauseSeek": false,
+          "processAtTenSeconds": {
+            "cpuSeconds": 6.765625,
+            "threads": 61,
+            "rssBytes": 104681472,
+            "privateBytes": 101650432,
+            "handles": 1746,
+            "memorySource": "GetProcessMemoryInfo-WorkingSetSize-PrivateUsage"
+          }
+        },
+        {
+          "case": "h264-aac-lc-ebml-pps",
+          "beforeCompleteSeconds": 10.12,
+          "naturalEof": true,
+          "classicPauseSeek": false,
+          "processAtTenSeconds": {
+            "cpuSeconds": 12.1875,
+            "threads": 62,
+            "rssBytes": 105889792,
+            "privateBytes": 102658048,
+            "handles": 1748,
+            "memorySource": "GetProcessMemoryInfo-WorkingSetSize-PrivateUsage"
+          }
+        },
+        {
+          "case": "h264-aac-lc-fixed",
+          "beforeCompleteSeconds": 10.12,
+          "naturalEof": true,
+          "classicPauseSeek": false,
+          "processAtTenSeconds": {
+            "cpuSeconds": 20.53125,
+            "threads": 59,
+            "rssBytes": 105484288,
+            "privateBytes": 102711296,
+            "handles": 1740,
+            "memorySource": "GetProcessMemoryInfo-WorkingSetSize-PrivateUsage"
+          }
+        },
+        {
+          "case": "h264-aac-lc-xiph",
+          "beforeCompleteSeconds": 10.12,
+          "naturalEof": true,
+          "classicPauseSeek": false,
+          "processAtTenSeconds": {
+            "cpuSeconds": 6.09375,
+            "threads": 61,
+            "rssBytes": 104669184,
+            "privateBytes": 101908480,
+            "handles": 1746,
+            "memorySource": "GetProcessMemoryInfo-WorkingSetSize-PrivateUsage"
+          }
+        },
+        {
+          "case": "hevc-opus-ebml",
+          "beforeCompleteSeconds": 10.12,
+          "naturalEof": true,
+          "classicPauseSeek": false,
+          "processAtTenSeconds": {
+            "cpuSeconds": 12.328125,
+            "threads": 60,
+            "rssBytes": 99581952,
+            "privateBytes": 96747520,
+            "handles": 1748,
+            "memorySource": "GetProcessMemoryInfo-WorkingSetSize-PrivateUsage"
+          }
+        },
+        {
+          "case": "hevc-opus-fixed",
+          "beforeCompleteSeconds": 10.126999999999999,
+          "naturalEof": true,
+          "classicPauseSeek": false,
+          "processAtTenSeconds": {
+            "cpuSeconds": 19.140625,
+            "threads": 59,
+            "rssBytes": 98914304,
+            "privateBytes": 95870976,
+            "handles": 1740,
+            "memorySource": "GetProcessMemoryInfo-WorkingSetSize-PrivateUsage"
+          }
+        },
+        {
+          "case": "hevc-opus-xiph",
+          "beforeCompleteSeconds": 10.12,
+          "naturalEof": true,
+          "classicPauseSeek": false,
+          "processAtTenSeconds": {
+            "cpuSeconds": 6.765625,
+            "threads": 61,
+            "rssBytes": 98123776,
+            "privateBytes": 94666752,
+            "handles": 1746,
+            "memorySource": "GetProcessMemoryInfo-WorkingSetSize-PrivateUsage"
+          }
+        }
+      ],
+      "gates": {
+        "confirmed-io": true,
+        "packet-copy": true,
+        "decode-reference": true,
+        "incomplete-playback": true,
+        "timeline-controls": true,
+        "lifecycle": true,
+        "negative-cases": true,
+        "resource-bounds": true
+      },
+      "nativeValidation": "windows",
+      "controlsExitCode": 0,
+      "controls": [
+        {
+          "case": "h264-aac-lc-ebml",
+          "exitCode": 0
+        },
+        {
+          "case": "h264-aac-lc-ebml-pps",
+          "exitCode": 0
+        },
+        {
+          "case": "h264-aac-lc-fixed",
+          "exitCode": 0
+        },
+        {
+          "case": "h264-aac-lc-xiph",
+          "exitCode": 0
+        },
+        {
+          "case": "hevc-opus-ebml",
+          "exitCode": 0
+        },
+        {
+          "case": "hevc-opus-fixed",
+          "exitCode": 0
+        },
+        {
+          "case": "hevc-opus-xiph",
+          "exitCode": 0
+        }
+      ]
+    },
+    "windows-classic": {
+      "result": "PASS",
+      "exitCode": 0,
+      "testExitCodes": [
+        0,
+        0,
+        0
+      ],
+      "buildExitCode": 0,
+      "testOwnedIdleProcessExitCode": 1,
+      "playerSha256": "d7a1b3928d0331d85878f761e9071f613ade592aea19854c54881545311a4500",
+      "ordinaryMain": [
+        {
+          "case": "h264-aac-lc-ebml",
+          "beforeCompleteSeconds": 10.139,
+          "naturalEof": true,
+          "classicPauseSeek": true,
+          "processAtTenSeconds": {
+            "cpuSeconds": 2.859375,
+            "threads": 54,
+            "rssBytes": 62169088,
+            "privateBytes": 50618368,
+            "handles": 565,
+            "memorySource": "GetProcessMemoryInfo-WorkingSetSize-PrivateUsage"
+          }
+        },
+        {
+          "case": "h264-aac-lc-ebml-pps",
+          "beforeCompleteSeconds": 10.143,
+          "naturalEof": true,
+          "classicPauseSeek": true,
+          "processAtTenSeconds": {
+            "cpuSeconds": 6.234375,
+            "threads": 54,
+            "rssBytes": 62484480,
+            "privateBytes": 50737152,
+            "handles": 567,
+            "memorySource": "GetProcessMemoryInfo-WorkingSetSize-PrivateUsage"
+          }
+        },
+        {
+          "case": "h264-aac-lc-fixed",
+          "beforeCompleteSeconds": 10.138,
+          "naturalEof": true,
+          "classicPauseSeek": true,
+          "processAtTenSeconds": {
+            "cpuSeconds": 10.859375,
+            "threads": 54,
+            "rssBytes": 62525440,
+            "privateBytes": 50823168,
+            "handles": 567,
+            "memorySource": "GetProcessMemoryInfo-WorkingSetSize-PrivateUsage"
+          }
+        },
+        {
+          "case": "h264-aac-lc-xiph",
+          "beforeCompleteSeconds": 10.101,
+          "naturalEof": true,
+          "classicPauseSeek": true,
+          "processAtTenSeconds": {
+            "cpuSeconds": 2.3125,
+            "threads": 55,
+            "rssBytes": 62148608,
+            "privateBytes": 50655232,
+            "handles": 567,
+            "memorySource": "GetProcessMemoryInfo-WorkingSetSize-PrivateUsage"
+          }
+        },
+        {
+          "case": "hevc-opus-ebml",
+          "beforeCompleteSeconds": 10.148,
+          "naturalEof": true,
+          "classicPauseSeek": true,
+          "processAtTenSeconds": {
+            "cpuSeconds": 6.484375,
+            "threads": 55,
+            "rssBytes": 45887488,
+            "privateBytes": 32874496,
+            "handles": 569,
+            "memorySource": "GetProcessMemoryInfo-WorkingSetSize-PrivateUsage"
+          }
+        },
+        {
+          "case": "hevc-opus-fixed",
+          "beforeCompleteSeconds": 10.144,
+          "naturalEof": true,
+          "classicPauseSeek": true,
+          "processAtTenSeconds": {
+            "cpuSeconds": 10.140625,
+            "threads": 55,
+            "rssBytes": 45924352,
+            "privateBytes": 32899072,
+            "handles": 569,
+            "memorySource": "GetProcessMemoryInfo-WorkingSetSize-PrivateUsage"
+          }
+        },
+        {
+          "case": "hevc-opus-xiph",
+          "beforeCompleteSeconds": 10.143,
+          "naturalEof": true,
+          "classicPauseSeek": true,
+          "processAtTenSeconds": {
+            "cpuSeconds": 2.59375,
+            "threads": 54,
+            "rssBytes": 44429312,
+            "privateBytes": 32530432,
+            "handles": 565,
+            "memorySource": "GetProcessMemoryInfo-WorkingSetSize-PrivateUsage"
+          }
+        }
+      ],
+      "gates": {
+        "confirmed-io": true,
+        "packet-copy": true,
+        "decode-reference": true,
+        "incomplete-playback": true,
+        "timeline-controls": true,
+        "lifecycle": true,
+        "negative-cases": true,
+        "resource-bounds": true
+      },
+      "nativeValidation": "windows",
+      "installedShellRegistrationUnchanged": true
+    }
+  },
+  "native": {
+    "linux": {
+      "exitCode": 0,
+      "result": "PASS",
+      "rows": [
+        {
+          "case": "h264-aac-lc-ebml",
+          "packets": [
+            400,
+            751
+          ],
+          "decodedEqual": true
+        },
+        {
+          "case": "h264-aac-lc-ebml-pps",
+          "packets": [
+            400,
+            751
+          ],
+          "decodedEqual": true
+        },
+        {
+          "case": "h264-aac-lc-fixed",
+          "packets": [
+            400,
+            751
+          ],
+          "decodedEqual": true
+        },
+        {
+          "case": "h264-aac-lc-xiph",
+          "packets": [
+            400,
+            751
+          ],
+          "decodedEqual": true
+        },
+        {
+          "case": "hevc-opus-ebml",
+          "packets": [
+            400,
+            801
+          ],
+          "decodedEqual": true
+        },
+        {
+          "case": "hevc-opus-fixed",
+          "packets": [
+            400,
+            801
+          ],
+          "decodedEqual": true
+        },
+        {
+          "case": "hevc-opus-xiph",
+          "packets": [
+            400,
+            801
+          ],
+          "decodedEqual": true
+        }
+      ],
+      "rejected": [
+        {
+          "case": "bad-ebml-delta",
+          "reason": "Matroska lace exceeds block payload"
+        },
+        {
+          "case": "bad-fixed-size",
+          "reason": "Invalid fixed Matroska lace"
+        },
+        {
+          "case": "bad-xiph-size",
+          "reason": "Truncated Xiph lace size"
+        },
+        {
+          "case": "disabled-lacing",
+          "reason": "Lacing/reserved EBML block flags are unsupported"
+        },
+        {
+          "case": "duplicate-number",
+          "reason": "Unexpected WebM track count or duplicate track identity"
+        },
+        {
+          "case": "duplicate-uid",
+          "reason": "Unexpected WebM track count or duplicate track identity"
+        },
+        {
+          "case": "excess-lace-duration",
+          "reason": "WebM timestamps regressed"
+        },
+        {
+          "case": "one-frame-lace",
+          "reason": "Lacing requires two or more frames"
+        },
+        {
+          "case": "too-many-attachments",
+          "reason": "Too many or invalid Matroska attached files"
+        },
+        {
+          "case": "wrong-cue-cluster",
+          "reason": "Matroska cue does not reference a Cluster"
+        },
+        {
+          "case": "wrong-cue-state",
+          "reason": "Matroska cue references an invalid CodecState"
+        },
+        {
+          "case": "wrong-cue-track",
+          "reason": "Matroska cue references an undeclared track"
+        }
+      ]
+    },
+    "windows": {
+      "exitCode": 0,
+      "result": "PASS",
+      "rows": [
+        {
+          "case": "h264-aac-lc-ebml",
+          "packets": [
+            400,
+            751
+          ],
+          "decodedEqual": true
+        },
+        {
+          "case": "h264-aac-lc-ebml-pps",
+          "packets": [
+            400,
+            751
+          ],
+          "decodedEqual": true
+        },
+        {
+          "case": "h264-aac-lc-fixed",
+          "packets": [
+            400,
+            751
+          ],
+          "decodedEqual": true
+        },
+        {
+          "case": "h264-aac-lc-xiph",
+          "packets": [
+            400,
+            751
+          ],
+          "decodedEqual": true
+        },
+        {
+          "case": "hevc-opus-ebml",
+          "packets": [
+            400,
+            801
+          ],
+          "decodedEqual": true
+        },
+        {
+          "case": "hevc-opus-fixed",
+          "packets": [
+            400,
+            801
+          ],
+          "decodedEqual": true
+        },
+        {
+          "case": "hevc-opus-xiph",
+          "packets": [
+            400,
+            801
+          ],
+          "decodedEqual": true
+        }
+      ],
+      "rejected": [
+        {
+          "case": "bad-ebml-delta",
+          "reason": "Matroska lace exceeds block payload"
+        },
+        {
+          "case": "bad-fixed-size",
+          "reason": "Invalid fixed Matroska lace"
+        },
+        {
+          "case": "bad-xiph-size",
+          "reason": "Truncated Xiph lace size"
+        },
+        {
+          "case": "disabled-lacing",
+          "reason": "Lacing/reserved EBML block flags are unsupported"
+        },
+        {
+          "case": "duplicate-number",
+          "reason": "Unexpected WebM track count or duplicate track identity"
+        },
+        {
+          "case": "duplicate-uid",
+          "reason": "Unexpected WebM track count or duplicate track identity"
+        },
+        {
+          "case": "excess-lace-duration",
+          "reason": "WebM timestamps regressed"
+        },
+        {
+          "case": "one-frame-lace",
+          "reason": "Lacing requires two or more frames"
+        },
+        {
+          "case": "too-many-attachments",
+          "reason": "Too many or invalid Matroska attached files"
+        },
+        {
+          "case": "wrong-cue-cluster",
+          "reason": "Matroska cue does not reference a Cluster"
+        },
+        {
+          "case": "wrong-cue-state",
+          "reason": "Matroska cue references an invalid CodecState"
+        },
+        {
+          "case": "wrong-cue-track",
+          "reason": "Matroska cue references an undeclared track"
+        }
+      ]
+    }
+  },
+  "counts": {
+    "ordinaryMain": 21,
+    "qtControls": 14,
+    "native": 14,
+    "nativeRejections": 24
+  },
+  "fixtures": {
+    "h264-aac-lc-ebml": {
+      "sha256": "dd1d671635cdae21508b530fabc9ab66a47f2a2c0463f9ce4e989856e1ae8ade",
+      "lacedBlocks": 192,
+      "mode": "ebml",
+      "earlyCues": false,
+      "unknownClusters": true,
+      "codecState": "reasserted",
+      "primaryTrackNumbers": [
+        129,
+        145
+      ]
+    },
+    "h264-aac-lc-ebml-pps": {
+      "sha256": "24e106fad305f96b510b711dc58e482c1854b6aabe8126f41b91186f3a9b7f3c",
+      "lacedBlocks": 192,
+      "mode": "ebml",
+      "earlyCues": true,
+      "unknownClusters": false,
+      "codecState": "pps",
+      "primaryTrackNumbers": [
+        129,
+        145
+      ]
+    },
+    "h264-aac-lc-fixed": {
+      "sha256": "9ab9c1109d093af37ed27406a86161e515cdf6644fc08e7b7816d9f8111a3920",
+      "lacedBlocks": 8,
+      "mode": "fixed",
+      "earlyCues": true,
+      "unknownClusters": true,
+      "codecState": "reasserted",
+      "primaryTrackNumbers": [
+        129,
+        145
+      ]
+    },
+    "h264-aac-lc-xiph": {
+      "sha256": "e4389fd9bf65e5e76ec017b67aa13a30d1253c0dd9e23683cca2b4e0aa487b26",
+      "lacedBlocks": 192,
+      "mode": "xiph",
+      "earlyCues": true,
+      "unknownClusters": false,
+      "codecState": "reasserted",
+      "primaryTrackNumbers": [
+        129,
+        145
+      ]
+    },
+    "hevc-opus-ebml": {
+      "sha256": "2dd4b62a61b837ded21b0d3fdf96c3b90f8609abef12ebd97ec32f80b3279468",
+      "lacedBlocks": 208,
+      "mode": "ebml",
+      "earlyCues": false,
+      "unknownClusters": true,
+      "codecState": "reasserted",
+      "primaryTrackNumbers": [
+        129,
+        145
+      ]
+    },
+    "hevc-opus-fixed": {
+      "sha256": "16b9b4721f621619577a21c9150e2f37615c3269a656cf20fe0e81873f2cedc0",
+      "lacedBlocks": 208,
+      "mode": "fixed",
+      "earlyCues": true,
+      "unknownClusters": true,
+      "codecState": "reasserted",
+      "primaryTrackNumbers": [
+        129,
+        145
+      ]
+    },
+    "hevc-opus-xiph": {
+      "sha256": "3091b909f17ede8d6404988623582f94f9e74de55a798a1c5a1d73d26fba6a1d",
+      "lacedBlocks": 208,
+      "mode": "xiph",
+      "earlyCues": true,
+      "unknownClusters": false,
+      "codecState": "reasserted",
+      "primaryTrackNumbers": [
+        129,
+        145
+      ]
+    }
+  },
+  "ppsChangePresentationSeconds": 8,
+  "classicCueSeekCrossesCodecState": true,
+  "binaries": {
+    "_bin/continuous-aac-qt-linux/foxicmp-qt": "93209ec1892699d97a6eb45d504ee727be9b9459f39ff314684aae288bef7607",
+    "_bin/continuous-aac-qt-linux/foxicmp-remux-stream-worker": "3bfa3cf132eea3ced018d611fdbaadbb67e5175b9f6463d2568509327862777a",
+    "_bin/m4a-qt-windows-stage/FoxicMPq.exe": "5b780a8eea99cb6f470c2e8a50b41c2c85ba6110033115e1479ea069b7540dae",
+    "_bin/m4a-classic-windows-stage/FoxicMP64.exe": "d7a1b3928d0331d85878f761e9071f613ade592aea19854c54881545311a4500"
+  },
+  "testedSourceSha256": {
+    "shared/progressivematroska.h": "db91a08d7fd050aae18d1e5bf655a719b0cbd7671965f3216ee1cac5ef6b52fd",
+    "src/DSUtil/HarvesterMatroskaCodecs.h": "0c50675249d11c503ef5180b6bb5de659ff76ce6143838213ee0b1b29631803b",
+    "src/DSUtil/HarvesterWebM.h": "e1651ca20a5ca44f09a8fd7ebd456cd25ebd507dd0691a0a1d811530f62eb9c6",
+    "src/DSUtil/HarvesterWebMMuxed.h": "86977f375520cc02a95091cb715463e64ee7bffea2c339d4d161b0447dffc9bf",
+    "src/filters/parser/MatroskaSplitter/MatroskaSplitter.cpp": "7a4356549c99a4e13de6f953a349c7f1d2bd9105ad13a300be012c8e95df76c1",
+    "tests/progressive_matroska_structures_test.py": "17466837de747be4c65c98dffaa999d5340496f1211c75f3810f0ef631c31af1",
+    "tools/package_progressive_sdk.py": "77e7edd54f7ae3aa8203cda5483225bd64babb65b3f7c7a7331209165fee37f6",
+    "tools/verify_progressive_sdk.py": "24b5450dc07eadfa73df9193379e48de6b96bb30cdeae8a110dfa8eddc3b75ac"
+  },
+  "regressions": {
+    "k01-k02-regression": 0,
+    "webm-regression": 0,
+    "sdk-test": 0
+  },
+  "externalSourcesUsed": false,
+  "physicalAvSyncMeasured": false,
+  "harvesterChanged": false
+}
