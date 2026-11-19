@@ -2039,3 +2039,11 @@ P02.C149.05 закрывает W02. [SDK 1.110](ProgressiveContinuousWebmVorbis.
 аудио. [Результаты](ProgressiveContinuousWebmVorbisValidation-2026-11-19.json)
 
 Следующий пункт P02.C149.06 касается Matroska H.264/HEVC.
+
+## 19 ноября 2026. Растущий Matroska с H.264 и HEVC
+
+P02.C149.06 охватывает видео без звука и 13 сочетаний со звуком в Windows
+Classic, Windows Qt и Linux Qt. Контракт SDK 1.111 и результаты испытаний
+доступны в [описании профиля](ProgressiveIndexedMatroska.md) и
+[протоколе проверок](ProgressiveIndexedMatroskaValidation-2026-11-19.json).
+Далее P02.C149.07 проверяет lacing и структуры Matroska.

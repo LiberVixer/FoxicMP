@@ -2016,3 +2016,15 @@ Windows Classic, Windows Qt и Linux Qt. Тесты охватывают VP8, VP
 Vorbis mono/stereo, сохранение пакетов и временных меток, продолжение
 после публикации запрошенного диапазона и освобождение ресурсов.
 [Результаты по редакциям](ProgressiveContinuousWebmVorbisValidation-2026-11-19.json)
+
+## 19 ноября 2026. Progressive Matroska H.264/HEVC
+
+| Windows Classic | Windows Qt | Linux Qt |
+| --- | --- | --- |
+| MatroskaSplitter/DirectShow, общий индекс | libmpv, общий индекс | libmpv, общий индекс |
+
+В каждой редакции проверены H.264 и HEVC без звука и с указанными в SDK
+аудиодорожками. Проверки включали воспроизведение до окончания загрузки,
+паузу, поиск по времени в подтверждённой части, естественный конец и
+освобождение ресурса. [Профили SDK 1.111](ProgressiveIndexedMatroska.md)
+и [результаты по редакциям](ProgressiveIndexedMatroskaValidation-2026-11-19.json).

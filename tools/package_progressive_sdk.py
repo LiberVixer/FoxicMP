@@ -10,6 +10,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = {
+    'ProgressiveIndexedMatroska.md': 'docs/ProgressiveIndexedMatroska.md',
+    'ProgressiveIndexedMatroskaValidation-2026-11-19.json': 'docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json',
     'ProgressiveContinuousWebmVorbis.md': 'docs/ProgressiveContinuousWebmVorbis.md',
     'ProgressiveContinuousWebmVorbisValidation-2026-11-19.json': 'docs/ProgressiveContinuousWebmVorbisValidation-2026-11-19.json',
     'ProgressiveContinuousWebmVp8Av1.md': 'docs/ProgressiveContinuousWebmVp8Av1.md',
@@ -307,6 +309,13 @@ def indexed_mov_capabilities():
     if not match:raise ValueError('Cannot locate the indexed MOV capability')
     return json.loads(match.group(1))
 
+def indexed_matroska_capabilities():
+    source=(ROOT/'shared/progressivematroska.h').read_text(encoding='utf-8')
+    match=re.search(r'IndexedMatroskaCapabilities\(\).*?return R"\((.*?)\)";',source,re.S)
+    if not match:
+        raise ValueError('Cannot locate the indexed Matroska capability')
+    return json.loads(match.group(1))
+
 def continuous_webm_capabilities():
     source=(ROOT/'shared/progressivestreamwebm.h').read_text(encoding='utf-8')
     match=re.search(r'ContinuousWebmCapabilities\(\).*?return R"\((.*?)\)";',source,re.S)
@@ -340,11 +349,12 @@ def main():
     content = {name: (ROOT / source).read_bytes() for name, source in FILES.items()}
     version = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     dirty = bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT))
-    manifest = dict(schemaVersion=1, protocol='progressive-manifest-v1', sdkVersion='1.110', readerLeaseProtocol=1,
+    manifest = dict(schemaVersion=1, protocol='progressive-manifest-v1', sdkVersion='1.111', readerLeaseProtocol=1,
         resourceIoProbeVersion=1, segmentProbeVersion=1, resourceIoSchemaVersions=[2], resourceIoPlaybackSupported=False,
         playbackSchemaVersions=[1,2], validationSchemaVersions=[2],
         schema2Playback=schema2_playback(), qtSchema2Playback=qt_schema2_playback(), classicSchema2Playback=classic_schema2_playback(),
         indexedMovCapabilities=indexed_mov_capabilities(),
+        indexedMatroskaCapabilities=indexed_matroska_capabilities(),
         continuousWebmCapabilities=continuous_webm_capabilities(),
         completedSourceSeek=json.loads(re.search(r'CompletedSeekCapabilities\(\).*?return R"\((.*?)\)";', (ROOT/'shared/progressivecompletedseek.h').read_text(),re.S).group(1)),
         preparedRemuxPreview=json.loads(re.search(r'PreparedPreviewCapabilities\(\).*?return R"\((.*?)\)";', (ROOT/'shared/preparedclip.h').read_text(),re.S).group(1)),

@@ -73,9 +73,9 @@ def corpus(root, cases):
         yield folder.name, path, path.read_bytes(), model, groups, scales, publisher
 
 
-def native(args):
+def native(args, media=corpus):
     rows = []
-    for name, path, raw, model, groups, scales, publisher in corpus(args.corpus, args.case):
+    for name, path, raw, model, groups, scales, publisher in media(args.corpus, args.case):
         with tempfile.TemporaryDirectory(prefix='foxicmp-mov-index-') as tmp:
             root = Path(tmp)
             rpc = Rpc([args.runner, '--registry', str(root/'readers')])
@@ -101,7 +101,7 @@ def native(args):
                 assert rpc('publish', session=value)['ok']
                 assert rpc('status')['videoCodec'] == model['tracks'][0]['codecHint']
                 for k, track in enumerate(rpc('layout')['tracks']):
-                    projected = root/f'projection-{k}.mp4'
+                    projected = root/f'projection-{k}{path.suffix}'
                     size = int(track['available'])
                     with projected.open('wb') as stream:
                         for at in range(0, size, 65536):
@@ -115,7 +115,8 @@ def native(args):
                     for a, b in zip(test['packets'], groups[k]):
                         assert a['data_hash'] == b['data_hash'], (name, k, 'packet differs')
                         for field in ('pts', 'dts'):
-                            assert int(a[field])*clock == int(b[field])*scales[k], (name, k, field, a[field], b[field])
+                            if field in a or field in b:
+                                assert field in a and field in b and int(a[field])*clock == int(b[field])*scales[k], (name, k, field, a.get(field), b.get(field))
                     def decoded(source):
                         options = ['-vn', '-c:a', 'pcm_s16le'] if k else ['-an', '-pix_fmt', 'yuv420p', '-fps_mode', 'passthrough', '-c:v', 'rawvideo', '-threads', '1']
                         return subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(source),
@@ -186,7 +187,7 @@ def rejection_cases(args):
     return names
 
 
-def ordinary(args):
+def ordinary(args, media=corpus, label='MOV'):
     rows = []
     registration = None
     if args.edition == 'classic':
@@ -198,12 +199,12 @@ def ordinary(args):
                     root, args.reader_runner)
         try:
             peer.launch()
-            for name, _, raw, model, groups, scales, publisher in corpus(args.corpus, args.case):
+            for name, _, raw, model, groups, scales, publisher in media(args.corpus, args.case):
                 folder = root/name
                 folder.mkdir()
                 cut = prefix_at(groups, scales, 13)
                 value = publisher(model, raw, folder, cut)
-                preview = V2PreviewSession(peer.client, str(folder), title='Private MOV '+name)
+                preview = V2PreviewSession(peer.client, str(folder), title=f'Private {label} {name}')
                 try:
                     preview.publish(value)
                     def status():
@@ -262,9 +263,9 @@ def ordinary(args):
     return rows
 
 
-def controls(args):
+def controls(args, media=corpus):
     rows = []
-    for name, _, raw, model, groups, scales, publisher in corpus(args.corpus, args.case):
+    for name, _, raw, model, groups, scales, publisher in media(args.corpus, args.case):
         with tempfile.TemporaryDirectory(prefix='foxicmp-mov-controls-') as tmp:
             root = Path(tmp)
             data = root/'data'

@@ -40,6 +40,7 @@ class V2PreviewSession:
         self.muxed_hevc_mp4_supported=caps.get('schema2Playback',{}).get('muxedPlayback',{}).get('fmp4',{}).get('hevc',{}).get('mode')=='growing-muxed-fmp4-hevc-aac-lc'
         tail_mp4=caps.get('schema2Playback',{}).get('muxedPlayback',{}).get('mp4',{}).get('tailIndex',{})
         self.indexed_mov=None
+        self.indexed_matroska=None
         self.standalone=caps.get('schema2Playback',{}).get('standalone',{})
         self.standalone_webm=self.standalone.get('webm',{}) if isinstance(self.standalone,dict) else {}
         self.standalone_webm_video=self.standalone.get('webmVideo',{}) if isinstance(self.standalone,dict) else {}
@@ -96,7 +97,33 @@ class V2PreviewSession:
             standalone=len(current.get('tracks',[]))==1
             m4a=standalone and current['tracks'][0].get('containerHint')=='m4a'
             mov=any(t.get('containerHint')=='mov' for t in current.get('tracks',[]))
-            if mov:
+            matroska=any(t.get('containerHint')=='matroska' for t in current.get('tracks',[]))
+            if matroska:
+                if self.indexed_matroska is None:
+                    try:
+                        self.indexed_matroska=self.client.request(dict(version=1,action='indexedMatroskaCapabilities'))
+                    except ApiError as error:
+                        if error.code not in ('invalid_request','unknown_session'):
+                            raise
+                        raise RuntimeError('Player lacks indexed Matroska playback') from error
+                cap=self.indexed_matroska
+                tracks=current['tracks'];resources=current.get('resources',[])
+                video=next((t.get('codecHint') for t in tracks if t.get('kind')=='video'),None)
+                audio=next((t.get('codecHint') for t in tracks if t.get('kind')=='audio'),'video')
+                profile=f'growing-matroska-{video}-{audio}'
+                if (not isinstance(cap,dict) or type(cap.get('version')) is not int or cap['version']!=1
+                    or cap.get('containerHint')!='matroska' or profile not in cap.get('profiles',[])
+                    or cap.get('contiguousPrefix') is not True):
+                    raise RuntimeError('Player lacks this indexed Matroska playback profile')
+                if (len(resources)!=1 or resources[0].get('length') is None
+                    or resources[0].get('integrity',{}).get('algorithm')!='sha256'
+                    or 'segmentCatalog' in current or len(tracks)>2
+                    or {t.get('kind') for t in tracks}!=({'video'} if standalone else {'video','audio'})
+                    or any(t.get('containerHint')!='matroska' or not t.get('required')
+                           or not t.get('codecHint') or 'initializationResourceId' in t
+                           or t.get('source')!={'resourceId':resources[0].get('id')} for t in tracks)):
+                    raise RuntimeError('Matroska requires a verified scalar resource with explicit required tracks')
+            elif mov:
                 if self.indexed_mov is None:
                     try:
                         self.indexed_mov=self.client.request(dict(version=1,action='indexedMovCapabilities'))

@@ -434,3 +434,9 @@ SDK 1.110 добавляет [непрерывное воспроизведен�
 в Classic и обе редакции Qt. Поддерживаются VP8, VP9 и AV1 с Vorbis 48 кГц
 mono/stereo. [Результаты проверки](docs/ProgressiveContinuousWebmVorbisValidation-2026-11-19.json)
 [Проверка установленной сборки Linux](docs/ProgressiveContinuousWebmVorbisDelivery-2026-11-19.json)
+
+SDK 1.111 добавляет [воспроизведение растущего Matroska с H.264 и HEVC](docs/ProgressiveIndexedMatroska.md)
+в Windows Classic, Windows Qt и Linux Qt. Плеер открывает подтверждённые кластеры
+ещё во время загрузки. Поддерживаются видео без звука, AAC-LC, HE-AAC, Opus,
+Vorbis и указанные в контракте пары с MP3, PCM, FLAC, AC-3 и E-AC-3.
+[Проверки трёх редакций](docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json)

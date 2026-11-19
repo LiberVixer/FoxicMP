@@ -1268,9 +1268,16 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 149
+        },
+        {
+          "path": "docs/ProgressiveIndexedMatroska.md"
+        },
+        {
+          "path": "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
         }
       ],
-      "status": "todo"
+      "status": "done",
+      "changeReason": "K01 и девять пар H.264/HEVC из K02: 63 прогона обычных плееров, 42 прогона управления Qt, 42 сверки пакетов/часов/декодирования, 14 отказов. Остаток K02 сохраняется под P04.C210.04. Новых ID нет."
     },
     {
       "id": "P02.C149.07",

@@ -3,14 +3,14 @@
 17 ноября 2026. Задача **P02.C149.01**, база SDK1.106.
 Машиночитаемый источник: [ProgressiveRequiredMediaMatrix.json](ProgressiveRequiredMediaMatrix.json).
 
-Зафиксировано 118 существующих ограниченных профилей: 89 native и 29 continuous-remux.
-Остаются 26 из 30 именованных входных семейств; к ним применяются 8 сквозных групп и 12 классов отрицательных исходов.
+Зафиксировано 133 существующих ограниченных профилей: 104 native и 29 continuous-remux.
+Остаются 25 из 30 именованных входных семейств; к ним применяются 8 сквозных групп и 12 классов отрицательных исходов.
 Это строки корпуса приёмки, **не новые задачи реестра**. Каждая привязана к существующим ID.
 Сама проверка матрицы не запускает плееры. Подтверждённые семейства имеют отдельные runtime отчёты; общие P02.C148.01–03 остаются открытыми.
 
 ## Порядок и критерий закрытия
 
-M01, M03, W01 и W02 приняты в указанном объёме. Далее P02.C149.06 (Matroska H.264/HEVC). Остальные MP4 audio-only кодеки M02 остаются открытыми в P04.C210.04.
+M01, M03, W01, W02 и K01 приняты в указанном объёме. Девять пар H.264/HEVC из K02 проверены в P02.C149.06. Отдельное аудио Matroska и пары VP9/AV1 с Opus в K02 остаются открытыми под P04.C210.04. Далее P02.C149.07 (структуры Matroska).
 Новый codec/profile не закрывает семейство целиком без отдельной приёмки.
 Готовность реализации требует всех применимых положительных и отрицательных
 строк её владельца на Linux Qt, Windows Qt и Classic отдельно.
@@ -42,8 +42,8 @@ M01, M03, W01 и W02 приняты в указанном объёме. Дале
 | W01 | WebM VP8/AV1 в непрерывном remux | P02.C149.04 | обязательно; принято в указанном объёме |
 | W02 | WebM Vorbis в непрерывном remux | P02.C149.05 | обязательно; принято в указанном объёме |
 | W03 | WebM/Opus: не покрытые SDK1.106 layouts | P02.C149.10, P04.C210.02 | обязательно; открыто |
-| K01 | Matroska: H.264/HEVC и AAC | P02.C149.06 | обязательно; открыто |
-| K02 | Matroska: оставшиеся перечисленные кодеки | P02.C149.06, P04.C210.04 | обязательно; открыто |
+| K01 | Matroska: H.264/HEVC и AAC | P02.C149.06 | обязательно; принято в указанном объёме |
+| K02 | Matroska: оставшиеся перечисленные кодеки | P04.C210.04 | обязательно; открыто |
 | K03 | Matroska: lacing и структуры | P02.C149.07 | обязательно; открыто |
 | T01 | MPEG-TS: HEVC и дополнительные аудио | P02.C149.08, P06.C256.01 | обязательно; открыто |
 | T02 | MPEG-2/Part2: предусмотренные локальные входы | P02.C149.08, P04.C238.01, P04.C238.02, P04.C238.03 | предусмотренный локальный/сервисный корпус; открыто |
@@ -124,6 +124,9 @@ M01, M03, W01 и W02 приняты в указанном объёме. Дале
 
 Входы: `{"containers":["matroska"],"pairs":[["h264","aac-lc"],["h264","he-aac"],["hevc","aac-lc"],["hevc","he-aac"]]}`.
 Варианты: video-only, muxed-av, codec-private, finite-clusters, unknown-clusters, cues-present, cues-absent.
+
+Подтверждённый объём: H.264/HEVC, video-only or required AAC-LC/HE-AAC, finite/unknown-size complete clusters, with or without Cues, bounded VOD and single verified resource.
+Отчёт: [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json).
 
 **K02. Matroska: оставшиеся перечисленные кодеки**
 
@@ -407,6 +410,21 @@ M01, M03, W01 и W02 приняты в указанном объёме. Дале
 | `continuous-webm-av1-vorbis-v1` | progressive-remux | linux-qt, windows-qt, windows-classic | [ProgressiveContinuousWebmVorbis.md](ProgressiveContinuousWebmVorbis.md), [ProgressiveContinuousWebmVorbisValidation-2026-11-19.json](ProgressiveContinuousWebmVorbisValidation-2026-11-19.json) |
 | `continuous-webm-vp8-vorbis-v1` | progressive-remux | linux-qt, windows-qt, windows-classic | [ProgressiveContinuousWebmVorbis.md](ProgressiveContinuousWebmVorbis.md), [ProgressiveContinuousWebmVorbisValidation-2026-11-19.json](ProgressiveContinuousWebmVorbisValidation-2026-11-19.json) |
 | `continuous-webm-vp9-vorbis-v1` | progressive-remux | linux-qt, windows-qt, windows-classic | [ProgressiveContinuousWebmVorbis.md](ProgressiveContinuousWebmVorbis.md), [ProgressiveContinuousWebmVorbisValidation-2026-11-19.json](ProgressiveContinuousWebmVorbisValidation-2026-11-19.json) |
+| `growing-matroska-h264-aac-lc` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json) |
+| `growing-matroska-h264-ac3` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json) |
+| `growing-matroska-h264-he-aac` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json) |
+| `growing-matroska-h264-mp3` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json) |
+| `growing-matroska-h264-opus` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json) |
+| `growing-matroska-h264-pcm-s16le` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json) |
+| `growing-matroska-h264-video` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json) |
+| `growing-matroska-h264-vorbis` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json) |
+| `growing-matroska-hevc-aac-lc` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json) |
+| `growing-matroska-hevc-eac3` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json) |
+| `growing-matroska-hevc-flac` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json) |
+| `growing-matroska-hevc-he-aac` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json) |
+| `growing-matroska-hevc-opus` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json) |
+| `growing-matroska-hevc-video` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json) |
+| `growing-matroska-hevc-vorbis` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveIndexedMatroska.md](ProgressiveIndexedMatroska.md), [ProgressiveIndexedMatroskaValidation-2026-11-19.json](ProgressiveIndexedMatroskaValidation-2026-11-19.json) |
 
 ## Изменение матрицы
 

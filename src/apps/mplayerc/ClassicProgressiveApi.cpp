@@ -429,6 +429,10 @@ std::string ClassicProgressiveApi::Handle(const std::string& raw,Request* prepar
             if(!Keys(d,{"version","action"}))return Failure("invalid_request","Unexpected fields");
             return foxicmp::progressive::IndexedMovCapabilities();
         }
+        if(action=="indexedMatroskaCapabilities") {
+            if(!Keys(d,{"version","action"}))return Failure("invalid_request","Unexpected fields");
+            return foxicmp::progressive::IndexedMatroskaCapabilities();
+        }
         if(action=="continuousWebmCapabilities") {
             if(!Keys(d,{"version","action"}))return Failure("invalid_request","Unexpected fields");
             Document result;result.Parse(foxicmp::progressive::ContinuousWebmCapabilities());

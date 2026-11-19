@@ -2,14 +2,10 @@
 #pragma once
 #include "HarvesterMP4IndexedMux.h"
 #include "HarvesterAacWindow.h"
+#include "HarvesterAACConfig.h"
 namespace harvester { namespace m4a {
 inline void Check(bool ok,const char* why){if(!ok)throw std::runtime_error(why);}
 struct Waiting {};
-struct Bits {
-    BoxData bytes;size_t at=0;
-    unsigned get(unsigned n){Check(n<=24 && at+n<=bytes.size*8,"Truncated AAC AudioSpecificConfig");unsigned v=0;while(n--){v=(v<<1)|((bytes.data[at/8]>>(7-at%8))&1);++at;}return v;}
-    unsigned rate(){static const unsigned rates[]={96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000,7350};const auto i=get(4);Check(i<13 || i==15,"Reserved AAC frequency index");return i==15?get(24):rates[i];}
-};
 inline BoxData Descriptor(BoxData bytes,unsigned tag){
     Check(bytes.size>=2 && bytes.data[0]==tag,"Invalid M4A ES descriptor");size_t at=1,n=0;bool end=false;
     for(unsigned i=0;i<4;++i){Check(at<bytes.size,"Truncated M4A ES length");const auto b=bytes.data[at++];n=(n<<7)|(b&127);if(!(b&128)){end=true;break;}}
@@ -26,20 +22,9 @@ struct Info {
         const auto esds=extra.One("esds");Check(esds.U32(0)==0,"Invalid M4A ESDS version");
         const auto es=Descriptor(esds.Slice(4,esds.size-4),3);Check(es.size>=3 && es.data[2]==0,"External/dependent M4A descriptors forbidden");
         const auto dec=Descriptor(es.Slice(3,es.size-3),4);Check(dec.size>=13 && dec.data[0]==0x40 && (dec.data[1]>>2)==5,"Expected MPEG4 AAC");
-        Bits bits{Descriptor(dec.Slice(13,dec.size-13),5)};unsigned object=bits.get(5),core=bits.rate(),configured=bits.get(4);bool sbr=object==5 || object==29,ps=object==29,psKnown=object==29;rate=core;
-        if(sbr){rate=bits.rate();object=bits.get(5);}
-        Check(object==2 && configured>=1 && configured<=2,"M4A enables AAC-LC/HE-AAC mono/stereo only");
-        Check(bits.get(1)==0 && bits.get(1)==0 && bits.get(1)==0,"Unsupported AAC frame/core/extension configuration");
-        if(!sbr && bits.bytes.size*8-bits.at>=16){
-            const auto sync=bits.get(11);if(sync==0x2b7){Check(bits.get(5)==5,"Unsupported AAC sync extension");sbr=bits.get(1)!=0;if(sbr)rate=bits.rate();
-                if(bits.bytes.size*8-bits.at>=12 && bits.get(11)==0x548){ps=bits.get(1)!=0;psKnown=true;}}
-            else Check(sync==0,"Unknown AAC trailing configuration");
-        }
-        Check((rate==44100 || rate==48000) && (sbr?core*2==rate:core==rate),"Unsupported M4A AAC sample rate");
-        // AAC decoders auto-enable PS for unspecified mono SBR. An explicit
-        // sync extension with PS=false is needed to promise one output channel.
-        channels=ps || (sbr && configured==1 && !psKnown)?2:configured;frame=sbr?2048:1024;codec=sbr?"he-aac":"aac-lc";
-        Check(!ps || sbr,"AAC PS requires SBR");
+        const auto asc=Descriptor(dec.Slice(13,dec.size-13),5);
+        const auto config=aacconfig::Parse(asc.data,asc.size);
+        rate=config.rate;channels=config.channels;frame=config.frame;codec=config.codec;
         const auto scale=mdhd.U32(mdhd.data[0]?20:12);Check(scale==rate,"M4A media clock must equal decoded sample rate");
         const uint64_t duration=mdhd.data[0]?mdhd.U64(24):mdhd.U32(16);uint64_t end=duration;
         const auto edits=track.One("edts",true);

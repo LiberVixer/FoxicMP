@@ -4,6 +4,7 @@
 #include "HarvesterState.h"
 #include "HarvesterAV1.h"
 #include "HarvesterVorbis.h"
+#include "HarvesterMatroskaCodecs.h"
 #include <functional>
 #include <cstring>
 #include <set>
@@ -75,12 +76,56 @@ struct WebMInfo {
     unsigned channels=0,width=0,height=0;VorbisInfo vorbis;int vp9Profile=-1,vp9Depth=-1;
     std::string codec;
     std::vector<uint8_t> av1Sequence;
+    matroska::VideoConfig matroskaVideo;
+    matroska::AudioConfig matroskaAudio;
 };
-inline WebMInfo WebMInitialization(const WebMRead& read,uint64_t prefix,int kind,bool headerOnly=false,bool explicitVideoDuration=false) {
+inline void MatroskaAudioInitialization(WebMInfo& info,webm::Data entry,const std::string& id){
+    using namespace webm;
+    const auto audio=entry.One(0xe1),extra=entry.One(0x63a2,true);
+    const auto rate=audio.One(0xb5).Float();
+    const auto channels=OptionalNumber(audio,0x9f,1);
+    auto& cfg=info.matroskaAudio;
+    Check(channels>=1 && channels<=2 && !OptionalNumber(entry,0x56bb,0),"Unsupported Matroska audio layout or preroll");
+    cfg.channels=unsigned(channels);info.channels=cfg.channels;
+    if(id=="A_AAC"){
+        Check(extra.size<=64,"Oversized Matroska AAC initialization");
+        const auto aac=aacconfig::Parse(extra.bytes,extra.size);
+        const auto output=audio.One(0x78b5,true);
+        Check((rate==aac.coreRate || rate==aac.rate) && (!output.bytes || output.Float()==aac.rate)
+            && (channels==aac.coreChannels || channels==aac.channels),"Matroska AAC header disagrees with AudioSpecificConfig");
+        info.codec=aac.codec;cfg.rate=aac.rate;cfg.bits=aac.frame;
+    }else{
+        Check(rate==44100 || rate==48000,"Unsupported Matroska audio frequency");
+        cfg.rate=unsigned(rate);
+        if(id=="A_FLAC"){
+            Check(extra.size>=42 && !std::memcmp(extra.bytes,"fLaC",4) && (extra.bytes[4]&127)==0
+                && extra.bytes[5]==0 && extra.bytes[6]==0 && extra.bytes[7]==34,"Invalid Matroska FLAC STREAMINFO");
+            const auto* data=extra.bytes+8;
+            cfg.block=matroska::U16(data+2);
+            cfg.depth=1+((unsigned(data[12]&1)<<4)|(data[13]>>4));
+            const auto flacRate=unsigned(data[10])<<12|unsigned(data[11])<<4|unsigned(data[12]>>4);
+            Check(cfg.block && (cfg.depth==16 || cfg.depth==24) && flacRate==cfg.rate &&
+                  cfg.channels==1u+((data[12]>>1)&7),"Matroska FLAC configuration mismatch");
+            info.codec="flac";
+        }else{
+            Check(!extra.bytes,"Unexpected Matroska audio CodecPrivate");
+            if(id=="A_MPEG/L3")info.codec="mp3";
+            else if(id=="A_AC3")info.codec="ac3";
+            else if(id=="A_EAC3")info.codec="eac3";
+            else{
+                Check(id=="A_PCM/INT/LIT" && OptionalNumber(audio,0x6264,0)==16 && !info.delay,
+                      "Unsupported Matroska PCM depth or delay");
+                info.codec="pcm-s16le";
+            }
+        }
+    }
+    Check(info.delay<=100000000,"Oversized Matroska audio delay");
+}
+inline WebMInfo WebMInitialization(const WebMRead& read,uint64_t prefix,int kind,bool headerOnly=false,bool explicitVideoDuration=false,bool matroskaProfile=false) {
     using namespace webm;WebMInfo result;result.explicitVideoDuration=!kind && explicitVideoDuration;Element e;
     if(!Header(read,0,prefix,e))throw WebMWaiting();Check(e.id==0x1a45dfa3,"Expected EBML header");
     auto bytes=Body(read,e,prefix,4096);Data header{bytes.data(),bytes.size(),e.data};
-    Check(header.One(0x4282).Text()=="webm","Only the WebM DocType is enabled");
+    Check(header.One(0x4282).Text()==(matroskaProfile?"matroska":"webm"),"Unexpected EBML DocType");
     Check(OptionalNumber(header,0x4286,1)==1 && OptionalNumber(header,0x42f7,1)==1
           && OptionalNumber(header,0x42f2,4)>=1 && OptionalNumber(header,0x42f2,4)<=4
           && OptionalNumber(header,0x42f3,8)>=1 && OptionalNumber(header,0x42f3,8)<=8
@@ -106,7 +151,9 @@ inline WebMInfo WebMInitialization(const WebMRead& read,uint64_t prefix,int kind
             const auto id=entry.One(0x86).Text();
             result.delay=OptionalNumber(entry,0x56aa,0);result.frameDuration=OptionalNumber(entry,0x23e383,0);
             if(!kind) {
-                Check((id=="V_VP8" || id=="V_VP9" || id=="V_AV1") && result.delay==0,"Only VP8/VP9/AV1 video is enabled in this WebM profile");result.codec=id=="V_AV1"?"av1":id=="V_VP8"?"vp8":"vp9";
+                const bool avc=id==matroska::CodecId("h264"),hevc=id==matroska::CodecId("hevc");
+                Check((matroskaProfile?(avc || hevc):(id=="V_VP8" || id=="V_VP9" || id=="V_AV1")) && result.delay==0,"Unsupported EBML video CodecID or delay");
+                result.codec=avc?"h264":hevc?"hevc":id=="V_AV1"?"av1":id=="V_VP8"?"vp8":"vp9";
                 const auto video=entry.One(0xe0);const auto width=video.One(0xb0).Number(),height=video.One(0xba).Number();
                 Check(width>0 && width<=16384 && height>0 && height<=16384,"Invalid WebM dimensions");result.width=unsigned(width);result.height=unsigned(height);
                 // Preserve nanosecond DefaultDuration (e.g. 30000/1001 fps).
@@ -114,7 +161,9 @@ inline WebMInfo WebMInitialization(const WebMRead& read,uint64_t prefix,int kind
                 // block timestamps remain authoritative, so drift cannot add.
                 Check((result.explicitVideoDuration && result.frameDuration==0) || (result.frameDuration>=100 && result.frameDuration<=1000000000),"WebM video requires a bounded DefaultDuration");
                 const auto config=entry.One(0x63a2,true);std::set<uint8_t> features;
-                if(result.codec=="av1")result.av1Sequence=AV1Configuration(config.bytes,config.size,Check);
+                if(avc)result.matroskaVideo.ParseAvc(config.bytes,config.size);
+                else if(hevc)HEVCConfiguration(config.bytes,config.size,false,Check,&result.matroskaVideo.parameters);
+                else if(result.codec=="av1")result.av1Sequence=AV1Configuration(config.bytes,config.size,Check);
                 else if(result.codec=="vp8")Check(!config.bytes,"VP8 CodecPrivate is unsupported");
                 else for(size_t i=0;i<config.size;) {
                     Check(config.size-i>=3 && config.bytes[i+1]==1 && features.insert(config.bytes[i]).second,"Invalid VP9 CodecPrivate feature framing");
@@ -125,6 +174,7 @@ inline WebMInfo WebMInitialization(const WebMRead& read,uint64_t prefix,int kind
                     if(field==4)Check(value<=1,"Only VP9 4:2:0 is enabled");i+=3;
                 }
             }else {
+                if(matroskaProfile && id!="A_OPUS" && id!="A_VORBIS"){MatroskaAudioInitialization(result,entry,id);at=e.end;continue;}
                 Check(id=="A_OPUS" || id=="A_VORBIS","Only Opus/Vorbis audio is enabled in this WebM profile");result.codec=id=="A_OPUS"?"opus":"vorbis";
                 if(result.codec=="vorbis"){
                     const auto config=entry.One(0x63a2);result.vorbis=VorbisConfiguration(config.bytes,config.size);result.channels=result.vorbis.channels;
@@ -155,6 +205,8 @@ inline WebMInfo WebMInitialization(const WebMRead& read,uint64_t prefix,int kind
 class WebMIndex {
     WebMInfo info;uint64_t position=0,scannedPrefix=0;bool initialized=false;int kind=0;int64_t origin=0;
     std::vector<Sample> samples;
+    bool matroskaProfile=false;
+    int64_t maximumVideoPts=0;
     void InitialAv1(webm::Data packet,bool sync) const {
         using namespace webm;Check(sync,"Expected an initial AV1 keyframe");
         bool sequence=false,frame=false;unsigned units=0;
@@ -201,7 +253,8 @@ class WebMIndex {
         const auto relative=int16_t(uint16_t(data.bytes[width])<<8|data.bytes[width+1]);const auto flags=data.bytes[width+2];
         Check(!(flags&0x76),"WebM lacing/reserved block flags are unsupported");
         const auto skip=width+3;Data packet{data.bytes+skip,data.size-skip,data.base+skip};
-        if(!kind && samples.empty() && append.empty() && info.codec=="av1")InitialAv1(packet,sync);
+        if(!kind && matroskaProfile)info.matroskaVideo.Packet(info.codec,packet.bytes,packet.size,sync,samples.empty() && append.empty());
+        else if(!kind && samples.empty() && append.empty() && info.codec=="av1")InitialAv1(packet,sync);
         else if(!kind && samples.empty() && append.empty() && info.codec=="vp8"){
             Check(sync && packet.size>=10 && !(packet.bytes[0]&1) && ((packet.bytes[0]>>1)&7)<=3 && (packet.bytes[0]&16)
                 && packet.bytes[3]==0x9d && packet.bytes[4]==1 && packet.bytes[5]==0x2a,"Expected an initial displayed VP8 keyframe");
@@ -222,7 +275,12 @@ class WebMIndex {
         Check(ticks>=0 && uint64_t(ticks)<=uint64_t(INT64_MAX)/info.scale,"WebM timestamp overflow");
         const auto raw=uint64_t(ticks)*info.scale;const auto start=AddTime(AddTime(int64_t(raw/100),-int64_t(info.delay/100)),-origin);
         if(!kind && info.explicitVideoDuration)Check(duration>0,"VFR requires explicit video BlockDuration");
-        int64_t length=kind?(info.codec=="vorbis"?info.vorbis.Duration(packet.bytes,packet.size):OpusDuration(packet)):int64_t(info.frameDuration);
+        int64_t length=int64_t(info.frameDuration);
+        if(kind){
+            if(info.codec=="vorbis")length=info.vorbis.Duration(packet.bytes,packet.size);
+            else if(info.codec=="opus")length=OpusDuration(packet);
+            else length=int64_t(info.matroskaAudio.Frames(info.codec,packet.bytes,packet.size))*1000000000/info.matroskaAudio.rate;
+        }
         if(kind)Check(padding>=0 && padding<=length,"Unsupported WebM discard padding");
         if(duration){
             Check(duration<=uint64_t(INT64_MAX)/info.scale,"WebM duration overflow");const auto ns=duration*info.scale;Check(ns>0 && ns<=1000000000,"Unsupported WebM block duration");
@@ -237,7 +295,14 @@ class WebMIndex {
         Check(padding>=0 && padding<=length,"Unsupported WebM discard padding");
         Sample sample;sample.offset=packet.base;sample.size=packet.size;sample.start=sample.decode=start;sample.end=AddTime(start,(length-padding)/100);sample.sync=kind || sync;
         const auto previous=!append.empty()?append.back().decode:!samples.empty()?samples.back().decode:INT64_MIN;
-        Check(start>=previous,"WebM timestamps regressed");Check(samples.size()+append.size()<2000000,"Too many WebM packets");append.push_back(sample);
+        if(matroskaProfile && !kind){
+            Check(start>=0 && start>=maximumVideoPts-2000000 && (!sync || start>=maximumVideoPts),"Matroska video timestamps exceed bounded reorder");
+            maximumVideoPts=(std::max)(maximumVideoPts,start);
+            // Block order is decode order. Preserve its presentation timestamp
+            // and use a monotonic lower bound for the readiness index.
+            sample.decode=(std::max)(previous,start-2000000);
+        }else Check(start>=previous,"WebM timestamps regressed");
+        Check(samples.size()+append.size()<(matroskaProfile?250000u:2000000u),"Too many EBML packets");append.push_back(sample);
     }
     void Cluster(webm::Data data) {
         using namespace webm;const auto children=data.Children(65536);bool clock=false;uint64_t timestamp=0;std::vector<Sample> append;
@@ -259,9 +324,10 @@ public:
     uint64_t Position() const {return position;}
     bool Initialized() const {return initialized;}
     const std::vector<Sample>& Samples() const {return samples;}
-    void Update(const WebMRead& read,uint64_t prefix,int trackKind,bool complete=false,int64_t timestampOffset=0,bool explicitVideoDuration=false) {
+    void Update(const WebMRead& read,uint64_t prefix,int trackKind,bool complete=false,int64_t timestampOffset=0,bool explicitVideoDuration=false,bool allowMatroska=false) {
         using namespace webm;Check(prefix>=scannedPrefix,"WebM prefix regressed");scannedPrefix=prefix;kind=trackKind;origin=timestampOffset;
-        if(!initialized){try{info=WebMInitialization(read,prefix,kind,false,explicitVideoDuration);}catch(const WebMWaiting&){if(complete)throw;return;}position=info.headerEnd;initialized=true;}
+        if(!initialized){try{info=WebMInitialization(read,prefix,kind,false,explicitVideoDuration,allowMatroska);}catch(const WebMWaiting&){if(complete)throw;return;}position=info.headerEnd;matroskaProfile=allowMatroska;initialized=true;}
+        Check(matroskaProfile==allowMatroska,"EBML profile changed");
         while(position<prefix) {
             Element e;if(!Header(read,position,prefix,e))break;
             Check(e.end<=info.segmentEnd,"Element exceeds WebM Segment");

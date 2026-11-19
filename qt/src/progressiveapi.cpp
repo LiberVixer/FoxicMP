@@ -285,6 +285,10 @@ QJsonObject ProgressiveApi::execute(const QJsonObject &input, Preparation *prepa
     if (!keys(input, {"version", "action"})) return failure("invalid_request", "Unexpected fields");
     return QJsonDocument::fromJson(foxicmp::progressive::IndexedMovCapabilities()).object();
   }
+  if (action == "indexedMatroskaCapabilities") {
+    if (!keys(input, {"version", "action"})) return failure("invalid_request", "Unexpected fields");
+    return QJsonDocument::fromJson(foxicmp::progressive::IndexedMatroskaCapabilities()).object();
+  }
   if (action == "continuousWebmCapabilities") {
     if (!keys(input, {"version", "action"})) return failure("invalid_request", "Unexpected fields");
     auto result = QJsonDocument::fromJson(foxicmp::progressive::ContinuousWebmCapabilities()).object();

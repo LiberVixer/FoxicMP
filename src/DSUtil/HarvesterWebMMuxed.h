@@ -32,8 +32,11 @@ public:
 private:
     bool explicitVideoDuration=false;
     bool singleVideo=false;
+    bool matroskaProfile=false;
     Bytes ebml,info;std::array<Bytes,2> entries;
     uint64_t position=0,scanned=0,segmentEnd=UINT64_MAX;
+    uint64_t unknownScan=0;
+    unsigned unknownChildren=0;
     size_t clusters=0,elements=0;bool started=false,hasInfo=false,hasTracks=false,initialized=false;
     static void Memory(View& view,Bytes bytes) {
         Check(bytes.size()<=uint64_t(INT64_MAX)-view.bytes,"Virtual WebM overflow");const auto n=bytes.size();view.spans.push_back({view.bytes,n,0,std::make_shared<const Bytes>(std::move(bytes))});view.bytes+=n;
@@ -77,8 +80,8 @@ private:
         Check(hasInfo && hasTracks && !initialized,"Incomplete/repeated WebM initialization");
         for(unsigned k=0;k<(singleVideo?1u:2u);++k) {
             Bytes bytes=ebml;Join(bytes,Bytes{0x18,0x53,0x80,0x67,0x01,0xff,0xff,0xff,0xff,0xff,0xff,0xff});Join(bytes,info);Join(bytes,Element(0x1654ae6b,{entries[k].data(),entries[k].size()}));
-            const auto config=WebMInitialization([&](uint64_t at,void* out,size_t n){if(!RangeReady(at,n,bytes.size()))return false;if(n)std::memcpy(out,bytes.data()+size_t(at),n);return true;},bytes.size(),int(k),true,explicitVideoDuration);
-            Check((k?(config.codec=="opus" || config.codec=="vorbis"):config.codec=="vp8" || config.codec=="vp9" || config.codec=="av1"),"Muxed WebM enables VP8/VP9/AV1 with Opus/Vorbis only");validate(k,config);Memory(tracks[k],std::move(bytes));
+            const auto config=WebMInitialization([&](uint64_t at,void* out,size_t n){if(!RangeReady(at,n,bytes.size()))return false;if(n)std::memcpy(out,bytes.data()+size_t(at),n);return true;},bytes.size(),int(k),true,explicitVideoDuration,matroskaProfile);
+            validate(k,config);Memory(tracks[k],std::move(bytes));
         }
         initialized=true;
     }
@@ -116,10 +119,34 @@ private:
         for(unsigned k=0;k<2;++k) {
             if(selected[k].empty())continue;auto& view=tracks[k];auto header=Header(0x1f43b675,clock.size()+sizes[k]);Join(header,clock);Memory(view,std::move(header));
             for(const auto& part:selected[k])Physical(view,part.first,part.second);
-            view.index.Update([&](uint64_t at,void* out,size_t n){return ReadAt(read,k,at,out,n);},view.bytes,int(k),false,0,explicitVideoDuration);
+            view.index.Update([&](uint64_t at,void* out,size_t n){return ReadAt(read,k,at,out,n);},view.bytes,int(k),false,0,explicitVideoDuration,matroskaProfile);
         }
     }
+    bool SealCluster(const Read& read,webm::Element& cluster,uint64_t prefix,bool complete){
+        if(!unknownScan)unknownScan=cluster.data;
+        const uint64_t limit=(std::min)(prefix,segmentEnd);
+        while(unknownScan<limit){
+            webm::Element child;
+            if(!webm::Header(read,unknownScan,limit,child))break;
+            if(child.id==0x1f43b675 || child.id==0x1c53bb6b || child.id==0x1254c367 || child.id==0x114d9b74)break;
+            Check(!child.unknown && child.end<=segmentEnd && child.end-cluster.data<=MaxCluster,"Invalid child of unknown-sized Matroska Cluster");
+            if(child.end>limit)return false;
+            Check(++unknownChildren<=65536,"Too many Matroska Cluster children");
+            unknownScan=child.end;
+        }
+        if(unknownScan==limit && limit!=segmentEnd && !complete)return false;
+        if(unknownScan<limit){
+            webm::Element boundary;
+            if(!webm::Header(read,unknownScan,limit,boundary))return false;
+        }
+        cluster.end=unknownScan;cluster.size=cluster.end-cluster.data;cluster.unknown=false;
+        unknownScan=0;unknownChildren=0;return true;
+    }
 public:
+    void ConfigureMatroska(bool videoOnly){
+        Check(!started || (matroskaProfile && singleVideo==videoOnly),"Matroska track layout changed");
+        matroskaProfile=true;singleVideo=videoOnly;
+    }
     bool Initialized() const{return initialized;}
     uint64_t Position() const{return position;}
     size_t Fragments() const{return clusters;}
@@ -136,7 +163,9 @@ public:
             ebml=std::move(head);segmentEnd=s.end;position=s.data;started=true;
         }
         while(position<prefix) {
-            webm::Element e;if(!webm::Header(read,position,prefix,e))break;Check(!e.unknown && e.end<=segmentEnd,"Unknown-size/oversized Segment child");
+            webm::Element e;if(!webm::Header(read,position,prefix,e))break;
+            if(e.unknown && matroskaProfile && e.id==0x1f43b675){if(!SealCluster(read,e,prefix,complete))break;}
+            Check(!e.unknown && e.end<=segmentEnd,"Unknown-size/oversized Segment child");
             Check(e.size<=(e.id==0x1f43b675?MaxCluster:MaxInit),"Shared WebM element exceeds bound");if(e.end>prefix)break;Check(++elements<=32768,"Too many WebM top-level elements");
             if(e.id==0x1f43b675){Check(initialized,"Cluster before Info/Tracks");Cluster(read,e,prefix,audioValidate);}
             else if(e.id==0x1549a966 || e.id==0x1654ae6b) {

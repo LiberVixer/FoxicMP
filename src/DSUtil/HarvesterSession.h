@@ -99,6 +99,7 @@ public:
     void SubtitleLoadFailed(const std::wstring& path);
     std::wstring TrackLabel(int index) const;
     std::string WebMCodec(int track) const;
+    bool IsMatroska() const;
     bool IsWebM(int track=0) const;
     bool OptionalAudioFailed(int track) const;
     HRESULT ReadV2(int track,uint64_t offset,size_t size,void* data,HANDLE flush,HANDLE breaker);

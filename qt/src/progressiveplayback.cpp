@@ -362,7 +362,10 @@ void Window::updateProgressive() {
     // The external audio demuxer inherits lavf options. A forced mov/matroska
     // format would send the other container to the wrong demuxer in mixed pairs.
     // Both headers have already been validated by the per-track media bridge.
-    const QString demuxer=mixed?QString():details.value("videoContainer").toString()=="webm"?"matroska":"mov";
+    const auto container = details.value("videoContainer").toString();
+    const bool matroska = container == "matroska";
+    const QString demuxer = mixed || matroska ? QString() :
+        container == "webm" ? QStringLiteral("matroska") : QStringLiteral("mov");
     QStringList audioFiles;
     if(media.size()>2)for(int i=1;i<media.size();++i){const auto track=media[i].toObject();if(!track.value("ready").toBool() || progressiveAudioLoadErrors.contains(track.value("id").toString()))continue;audioFiles.append(url+(i==1?"/audio":"/track/"+QString::number(i)));progressiveAttachedAudio.insert(track.value("id").toString());}
     const bool single=media.size()==1;
@@ -399,10 +402,14 @@ void Window::updateProgressive() {
              {"demuxer-max-back-bytes", "128MiB"},
              {"sub-auto", "no"},
              {"audio-file-auto", "no"},
-             {"demuxer", "lavf"},
+             {"demuxer", matroska ? QStringLiteral("mkv") : QStringLiteral("lavf")},
              {"demuxer-lavf-format", demuxer},
              {"demuxer-lavf-probesize", "32768"},
              {"demuxer-lavf-analyzeduration", "0.2"}});
+    // Matroska's native demuxer can build a seek index from the available
+    // clusters. Start linearly at zero to avoid an unnecessary scan at open.
+    if (matroska && status.timestampOffset == 0)
+      options.remove("start");
     if (progressive->confirmedByteSeek()) {
       // A blocking stream callback waiting for an unpublished tail cannot
       // process a queued demuxer seek. Read on playback demand so prefetch

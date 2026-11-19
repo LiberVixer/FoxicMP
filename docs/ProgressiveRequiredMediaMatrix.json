@@ -3082,6 +3082,231 @@
         "docs/ProgressiveContinuousWebmVorbisValidation-2026-11-19.json"
       ],
       "status": "bounded-existing"
+    },
+    {
+      "id": "growing-matroska-h264-aac-lc",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
+      "evidence": [
+        "docs/ProgressiveIndexedMatroska.md",
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-matroska-h264-ac3",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
+      "evidence": [
+        "docs/ProgressiveIndexedMatroska.md",
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-matroska-h264-he-aac",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
+      "evidence": [
+        "docs/ProgressiveIndexedMatroska.md",
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-matroska-h264-mp3",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
+      "evidence": [
+        "docs/ProgressiveIndexedMatroska.md",
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-matroska-h264-opus",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
+      "evidence": [
+        "docs/ProgressiveIndexedMatroska.md",
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-matroska-h264-pcm-s16le",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
+      "evidence": [
+        "docs/ProgressiveIndexedMatroska.md",
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-matroska-h264-video",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
+      "evidence": [
+        "docs/ProgressiveIndexedMatroska.md",
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-matroska-h264-vorbis",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
+      "evidence": [
+        "docs/ProgressiveIndexedMatroska.md",
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-matroska-hevc-aac-lc",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
+      "evidence": [
+        "docs/ProgressiveIndexedMatroska.md",
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-matroska-hevc-eac3",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
+      "evidence": [
+        "docs/ProgressiveIndexedMatroska.md",
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-matroska-hevc-flac",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
+      "evidence": [
+        "docs/ProgressiveIndexedMatroska.md",
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-matroska-hevc-he-aac",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
+      "evidence": [
+        "docs/ProgressiveIndexedMatroska.md",
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-matroska-hevc-opus",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
+      "evidence": [
+        "docs/ProgressiveIndexedMatroska.md",
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-matroska-hevc-video",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
+      "evidence": [
+        "docs/ProgressiveIndexedMatroska.md",
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+      ]
+    },
+    {
+      "id": "growing-matroska-hevc-vorbis",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit indexedMatroskaCapabilities response; bounded growing Matroska",
+      "evidence": [
+        "docs/ProgressiveIndexedMatroska.md",
+        "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json"
+      ]
     }
   ],
   "remainingFamilies": [
@@ -3437,7 +3662,7 @@
       "owners": [
         "P02.C149.06"
       ],
-      "status": "not-accepted",
+      "status": "accepted-bounded",
       "requirement": "mandatory",
       "inputs": {
         "containers": [
@@ -3485,13 +3710,14 @@
         "lifecycle",
         "negative-cases",
         "resource-bounds"
-      ]
+      ],
+      "acceptanceEvidence": "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json",
+      "boundedScope": "H.264/HEVC, video-only or required AAC-LC/HE-AAC, finite/unknown-size complete clusters, with or without Cues, bounded VOD and single verified resource"
     },
     {
       "id": "K02",
       "title": "Matroska: оставшиеся перечисленные кодеки",
       "owners": [
-        "P02.C149.06",
         "P04.C210.04"
       ],
       "status": "not-accepted",
@@ -3568,7 +3794,9 @@
         "lifecycle",
         "negative-cases",
         "resource-bounds"
-      ]
+      ],
+      "partialAcceptanceEvidence": "docs/ProgressiveIndexedMatroskaValidation-2026-11-19.json",
+      "partialAcceptance": "P02.C149.06 verified its nine H.264/HEVC audio pairs (PCM is S16LE). VP9/AV1 with Opus and audio-only Matroska remain under P04.C210.04."
     },
     {
       "id": "K03",
@@ -4804,7 +5032,8 @@
     "classicNative": "aa617c26db3fec9dc845330e72f029a34daa40cdb072c6a512a6592218b9257f",
     "indexedMov": "808a383a47f8afea48cafc88b5f4d69b969f90adfa59afc6d0b6c44a1b0b88a7",
     "continuous": "4420c24c1dc40fc495ab9b2d901a71f04be532e663ae9b6d7cc6a0e9db82c79b",
-    "continuousWebm": "a27e95bd89ab1e19a1d795c5a5ca8bc1126bc0173d9b28d66970d3633d8003e6"
+    "continuousWebm": "a27e95bd89ab1e19a1d795c5a5ca8bc1126bc0173d9b28d66970d3633d8003e6",
+    "indexedMatroska": "3b8f92d912e0528ce440faf49e5e06ca50d7dd228b9bf0aa860bd27fbc5437c0"
   },
   "capabilityProfileSets": {
     "commonNative": [
@@ -5109,6 +5338,23 @@
       "continuous-webm-vp8-video-v1",
       "continuous-webm-vp8-vorbis-v1",
       "continuous-webm-vp9-vorbis-v1"
+    ],
+    "indexedMatroska": [
+      "growing-matroska-h264-aac-lc",
+      "growing-matroska-h264-ac3",
+      "growing-matroska-h264-he-aac",
+      "growing-matroska-h264-mp3",
+      "growing-matroska-h264-opus",
+      "growing-matroska-h264-pcm-s16le",
+      "growing-matroska-h264-video",
+      "growing-matroska-h264-vorbis",
+      "growing-matroska-hevc-aac-lc",
+      "growing-matroska-hevc-eac3",
+      "growing-matroska-hevc-flac",
+      "growing-matroska-hevc-he-aac",
+      "growing-matroska-hevc-opus",
+      "growing-matroska-hevc-video",
+      "growing-matroska-hevc-vorbis"
     ]
   },
   "commonGates": {
@@ -5544,5 +5790,5 @@
     }
   ],
   "lastUpdated": "2026-11-19",
-  "executionNote": "M01, M03, W01 и W02 приняты в указанном объёме. Далее P02.C149.06 (Matroska H.264/HEVC). Остальные MP4 audio-only кодеки M02 остаются открытыми в P04.C210.04."
+  "executionNote": "M01, M03, W01, W02 и K01 приняты в указанном объёме. Девять пар H.264/HEVC из K02 проверены в P02.C149.06. Отдельное аудио Matroska и пары VP9/AV1 с Opus в K02 остаются открытыми под P04.C210.04. Далее P02.C149.07 (структуры Matroska)."
 }
