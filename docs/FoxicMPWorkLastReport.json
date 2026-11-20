@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "baselineDate": "2026-11-17",
   "nextWork": {
-    "id": "P02.C149.09",
-    "title": "Separate/multi-input remux и обязательные ещё не покрытые muxed сочетания"
+    "id": "P02.C149.10",
+    "title": "Иные допустимые MP4/WebM layouts за пределами опубликованных строгих профилей; перечень заморозить до реализации"
   },
   "levels": {
     "1": {
@@ -24,9 +24,9 @@
     },
     "3": {
       "total": 353,
-      "done": 151,
-      "remaining": 202,
-      "active": 184,
+      "done": 152,
+      "remaining": 201,
+      "active": 183,
       "blocked": 13,
       "deferred": 5
     }
@@ -898,11 +898,11 @@
     },
     "P02.C149.09": {
       "level": 3,
-      "status": "todo",
+      "status": "done",
       "title": "Separate/multi-input remux и обязательные ещё не покрытые muxed сочетания",
       "terminal": true,
       "additionType": "migration",
-      "changeReason": ""
+      "changeReason": "I01: отдельные fMP4/WebM и новая проекция MPEG-TS для H.264/AAC-LC. Проверены неравномерная запись, независимый EOF, ошибка входа и продолжение TS после короткого аудио. 18 прогонов плееров, 10 проверок управления Qt и 12 проверок проекции/EOF. Новых ID нет."
     },
     "P02.C149.10": {
       "level": 3,
@@ -5203,22 +5203,22 @@
   },
   "total": {
     "total": 646,
-    "done": 335,
-    "remaining": 311,
-    "active": 274,
+    "done": 336,
+    "remaining": 310,
+    "active": 273,
     "blocked": 22,
     "deferred": 15
   },
   "leaves": {
     "total": 537,
-    "done": 317,
-    "remaining": 220,
-    "active": 195,
+    "done": 318,
+    "remaining": 219,
+    "active": 194,
     "blocked": 13,
     "deferred": 12
   },
   "sourceCheckboxes": 324,
   "sourceLists": 8,
   "aliases": 8,
-  "reportedAtUtc": "2026-11-19T18:38:16.084987+00:00"
+  "reportedAtUtc": "2026-11-20T10:19:03.403622+00:00"
 }
