@@ -3472,6 +3472,21 @@
         "docs/ProgressiveGrowingTsExtended.md",
         "docs/ProgressiveGrowingTsExtendedValidation-2026-11-19.json"
       ]
+    },
+    {
+      "id": "growing-separate-mpegts-h264-aac-lc",
+      "path": "native-progressive",
+      "status": "bounded-existing",
+      "declaredEditions": [
+        "linux-qt",
+        "windows-classic",
+        "windows-qt"
+      ],
+      "admission": "Explicit growingTsCodecCapabilities response; two growing MPEG-TS inputs projected to synchronized fMP4 tracks",
+      "evidence": [
+        "docs/ProgressiveSeparateInputs.md",
+        "docs/ProgressiveSeparateInputsValidation-2026-11-20.json"
+      ]
     }
   ],
   "remainingFamilies": [
@@ -4607,7 +4622,7 @@
       "owners": [
         "P02.C149.09"
       ],
-      "status": "not-accepted",
+      "status": "accepted-bounded",
       "requirement": "mandatory",
       "inputs": {
         "containers": [
@@ -4664,7 +4679,9 @@
         "lifecycle",
         "negative-cases",
         "resource-bounds"
-      ]
+      ],
+      "acceptanceEvidence": "docs/ProgressiveSeparateInputsValidation-2026-11-20.json",
+      "boundedScope": "Separate confirmed-prefix fMP4 H.264/HEVC with AAC-LC, VP9/AV1 WebM with Opus and single-track H.264/AAC-LC TS into synchronized virtual fMP4 views. Independent EOF, unequal input rates, required input failure, shared origin and completed shorter TS audio playback."
     },
     {
       "id": "S01",
@@ -5204,7 +5221,7 @@
     "continuous": "4420c24c1dc40fc495ab9b2d901a71f04be532e663ae9b6d7cc6a0e9db82c79b",
     "continuousWebm": "a27e95bd89ab1e19a1d795c5a5ca8bc1126bc0173d9b28d66970d3633d8003e6",
     "indexedMatroska": "d42efe8c962a378643d03632508bd184de4992d4504b3ac81f4f95f2787da555",
-    "growingTs": "e54900a39d0d28c7c3657777368eccc96ff0dbf2ad3935f8691e76f40f50eef7"
+    "growingTs": "292eb97a93fa28e42b541027cd7371690a4fcd0a9395f3a69398fa018d6b03b4"
   },
   "capabilityProfileSets": {
     "commonNative": [
@@ -5537,7 +5554,8 @@
       "growing-mpegts-hevc-video",
       "growing-mpegts-mpeg2-aac-lc",
       "growing-mpegts-mpeg2-video",
-      "growing-muxed-mpegts-h264-aac-lc"
+      "growing-muxed-mpegts-h264-aac-lc",
+      "growing-separate-mpegts-h264-aac-lc"
     ]
   },
   "commonGates": {
@@ -5973,5 +5991,5 @@
     }
   ],
   "lastUpdated": "2026-11-19",
-  "executionNote": "M01, M03, W01, W02, K01, K03 и T01 приняты в указанном объёме. MPEG-2 Video из растущего MPEG-TS проверено в T02; случаи T02 для Matroska и MP4 остаются открытыми. Далее P02.C149.09 (несколько входов для remux)."
+  "executionNote": "К принятым профилям добавлен I01. Растущие раздельные MPEG-TS используют виртуальный fMP4; пары fMP4/WebM используют существующие отдельные дорожки на общей шкале. Следующий пункт P02.C149.10."
 }

@@ -2044,3 +2044,10 @@ Windows Classic использует DirectShow и MP4Splitter, обе Qt-ред
 проекцию HEVC, H.264 и MPEG-2 Video, AAC-LC, HE-AAC, AC-3 и E-AC-3 в
 допустимых сочетаниях. [Профили SDK 1.113](ProgressiveGrowingTsExtended.md) ·
 [Протокол по редакциям](ProgressiveGrowingTsExtendedValidation-2026-11-19.json)
+
+## 20 ноября 2026. Воспроизведение раздельных файлов
+
+Windows Classic, Windows Qt и Linux Qt воспроизводят раздельные fMP4,
+WebM и MPEG-TS из матрицы I01. Для TS оба источника проверяются и
+проецируются независимо, сохраняя общий таймлайн. [Контракт](ProgressiveSeparateInputs.md) ·
+[Протокол](ProgressiveSeparateInputsValidation-2026-11-20.json)

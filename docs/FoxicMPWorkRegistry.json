@@ -1325,9 +1325,16 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 149
+        },
+        {
+          "path": "docs/ProgressiveSeparateInputs.md"
+        },
+        {
+          "path": "docs/ProgressiveSeparateInputsValidation-2026-11-20.json"
         }
       ],
-      "status": "todo"
+      "status": "done",
+      "changeReason": "I01: отдельные fMP4/WebM и новая проекция MPEG-TS для H.264/AAC-LC. Проверены неравномерная запись, независимый EOF, ошибка входа и продолжение TS после короткого аудио. 18 прогонов плееров, 10 проверок управления Qt и 12 проверок проекции/EOF. Новых ID нет."
     },
     {
       "id": "P02.C149.10",

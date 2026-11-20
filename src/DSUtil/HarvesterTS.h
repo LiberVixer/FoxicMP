@@ -103,7 +103,7 @@ public:
     void finish() const {Check(pending.empty(),"Incomplete final PSI section","ts-truncated");}
 };
 class Tables {
-    bool media=false,muxed=false,extended=false;
+    bool media=false,muxed=false,extended=false,audioOnly=false;
     size_t pats=0,pmts=0;
     void common(Data d,uint8_t id) const {
         Check(d.size>=12 && d.bytes[0]==id && (d.bytes[5]&0xc1)==0xc1 && d.bytes[6]==0 && d.bytes[7]==0,
@@ -141,7 +141,8 @@ class Tables {
     }
 public:
     Program program;
-    explicit Tables(bool allowMuxed=false,bool growingCodecs=false):muxed(allowMuxed),extended(growingCodecs){}
+    explicit Tables(bool allowMuxed=false,bool growingCodecs=false,bool growingAudio=false):
+        muxed(allowMuxed),extended(growingCodecs),audioOnly(growingAudio){}
     explicit Tables(const Program& p,bool growingCodecs=false):media(true),extended(growingCodecs),program(p){}
     void pat(Data d) {
         common(d,0);++pats;
@@ -191,7 +192,8 @@ public:
                         "Muxed TS requires distinct video and audio PIDs");program.otherType=type;program.otherPid=pid;}
         }
         const auto videoPid=VideoType(program.streamType)?program.streamPid:program.otherPid;
-        Check(extended?(videoPid && program.pcrPid==videoPid):
+        Check(audioOnly?(streams==1 && !videoPid && program.pcrPid==program.streamPid):
+            extended?(videoPid && program.pcrPid==videoPid):
             muxed?(streams==2 && program.pcrPid==videoPid):(streams==1 && program.pcrPid==program.streamPid),
             "PCR must use the selected stream or muxed video PID");
         program.pmt.assign(d.bytes,d.bytes+d.size);

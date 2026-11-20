@@ -2063,3 +2063,10 @@ SDK 1.113 объявляет поддерживаемые пары с HEVC, AVC 
 MPEG-2 из TS проверен для видео без аудио и с AAC-LC. Далее — P02.C149.09
 для нескольких входов remux. [Контракт](ProgressiveGrowingTsExtended.md) ·
 [Результаты](ProgressiveGrowingTsExtendedValidation-2026-11-19.json)
+
+## 20 ноября 2026. Раздельные входы progressive
+
+P02.C149.09 проверяет H.264/HEVC с AAC-LC в отдельных fMP4 и VP9/AV1 с Opus
+в отдельных WebM. Для раздельного MPEG-TS добавлена виртуальная проекция
+в fMP4. [Контракт SDK 1.114](ProgressiveSeparateInputs.md) ·
+[Проверка](ProgressiveSeparateInputsValidation-2026-11-20.json)

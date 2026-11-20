@@ -530,8 +530,10 @@ int64_t CHarvesterSession::ReadyEnd() const {
     if(m_v2Bridge && m_v2Bridge->sparseRf64())return m_v2Bridge->sparseReadyEnd(m_position.load());
     std::lock_guard<std::mutex> lock(m_mutex);
     int64_t ready[harvester::MaxMediaTracks] = {};
+    const bool separateTs=m_v2Bridge && m_v2Bridge->hasSeparateTsInputs();
     for(int track=0;size_t(track)<m_state.tracks.size();++track) {
         if(!m_state.tracks[track].required && (track!=m_selectedAudioTrack.load() || OptionalAudioFailed(track))){ready[track]=INT64_MAX;continue;}
+        if(separateTs && harvester::EndReady(m_state.tracks[track])){ready[track]=m_state.duration;continue;}
         // A validated finite AAC endpoint does not limit a longer video buffer.
         // Its completion is local to this track; the video still needs writer EOF.
         if(track==1 && m_continuousSource && m_continuousSource->hasAudio() && harvester::EndReady(m_state.tracks[track])){ready[track]=INT64_MAX;continue;}

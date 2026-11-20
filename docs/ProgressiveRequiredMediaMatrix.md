@@ -3,14 +3,14 @@
 17 ноября 2026. Задача **P02.C149.01**, база SDK1.106.
 Машиночитаемый источник: [ProgressiveRequiredMediaMatrix.json](ProgressiveRequiredMediaMatrix.json).
 
-Зафиксировано 142 существующих ограниченных профилей: 113 native и 29 continuous-remux.
-Остаются 23 из 30 именованных входных семейств; к ним применяются 8 сквозных групп и 12 классов отрицательных исходов.
+Зафиксировано 143 существующих ограниченных профилей: 114 native и 29 continuous-remux.
+Остаются 22 из 30 именованных входных семейств; к ним применяются 8 сквозных групп и 12 классов отрицательных исходов.
 Это строки корпуса приёмки, **не новые задачи реестра**. Каждая привязана к существующим ID.
 Сама проверка матрицы не запускает плееры. Подтверждённые семейства имеют отдельные runtime отчёты; общие P02.C148.01–03 остаются открытыми.
 
 ## Порядок и критерий закрытия
 
-M01, M03, W01, W02, K01, K03 и T01 приняты в указанном объёме. MPEG-2 Video из растущего MPEG-TS проверено в T02; случаи T02 для Matroska и MP4 остаются открытыми. Далее P02.C149.09 (несколько входов для remux).
+К принятым профилям добавлен I01. Растущие раздельные MPEG-TS используют виртуальный fMP4; пары fMP4/WebM используют существующие отдельные дорожки на общей шкале. Следующий пункт P02.C149.10.
 Новый codec/profile не закрывает семейство целиком без отдельной приёмки.
 Готовность реализации требует всех применимых положительных и отрицательных
 строк её владельца на Linux Qt, Windows Qt и Classic отдельно.
@@ -56,7 +56,7 @@ M01, M03, W01, W02, K01, K03 и T01 приняты в указанном объ�
 | A06 | FLAC: дополнительные разрешённые стратегии | P04.C211.04, P04.C211.06 | обязательно; открыто |
 | A07 | WAV/RF64: PCM/float/layouts | P04.C211.05, P04.C211.06 | обязательно; открыто |
 | A08 | AC-3/E-AC-3: multichannel и substreams | P04.C210.04, P04.C211.06 | обязательно; открыто |
-| I01 | Несколько входов remux | P02.C149.09 | обязательно; открыто |
+| I01 | Несколько входов remux | P02.C149.09 | обязательно; принято в указанном объёме |
 | S01 | Расширение конечных HLS/DASH | P07.C262.01, P07.C263.01, P07.C263.02, P07.C263.03 | обязательно; открыто |
 | I02 | Multi-audio и выбор языка | P09.C275.01, P09.C275.02, P09.C275.03 | обязательно; открыто |
 | V01 | VFR/offsets/edits и неизвестный конец | P06.C255.01, P06.C255.02, P06.C255.03, P06.C255.04 | обязательно; открыто |
@@ -203,6 +203,9 @@ M01, M03, W01, W02, K01, K03 и T01 приняты в указанном объ�
 
 Входы: `{"containers":["fmp4","webm","mpegts"],"explicitCases":[["fmp4","h264","aac-lc"],["fmp4","hevc","aac-lc"],["webm","vp9","opus"],["webm","av1","opus"],["mpegts","h264","aac-lc"]]}`.
 Варианты: separate-resources, audio-video-unequal-write-speed, common-time-origin, one-source-fails, separate-track-eof.
+
+Подтверждённый объём: Separate confirmed-prefix fMP4 H.264/HEVC with AAC-LC, VP9/AV1 WebM with Opus and single-track H.264/AAC-LC TS into synchronized virtual fMP4 views. Independent EOF, unequal input rates, required input failure, shared origin and completed shorter TS audio playback..
+Отчёт: [ProgressiveSeparateInputsValidation-2026-11-20.json](ProgressiveSeparateInputsValidation-2026-11-20.json).
 
 **S01. Расширение конечных HLS/DASH**
 
@@ -440,6 +443,7 @@ M01, M03, W01, W02, K01, K03 и T01 приняты в указанном объ�
 | `growing-mpegts-hevc-video` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveGrowingTsExtended.md](ProgressiveGrowingTsExtended.md), [ProgressiveGrowingTsExtendedValidation-2026-11-19.json](ProgressiveGrowingTsExtendedValidation-2026-11-19.json) |
 | `growing-mpegts-mpeg2-aac-lc` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveGrowingTsExtended.md](ProgressiveGrowingTsExtended.md), [ProgressiveGrowingTsExtendedValidation-2026-11-19.json](ProgressiveGrowingTsExtendedValidation-2026-11-19.json) |
 | `growing-mpegts-mpeg2-video` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveGrowingTsExtended.md](ProgressiveGrowingTsExtended.md), [ProgressiveGrowingTsExtendedValidation-2026-11-19.json](ProgressiveGrowingTsExtendedValidation-2026-11-19.json) |
+| `growing-separate-mpegts-h264-aac-lc` | native-progressive | linux-qt, windows-classic, windows-qt | [ProgressiveSeparateInputs.md](ProgressiveSeparateInputs.md), [ProgressiveSeparateInputsValidation-2026-11-20.json](ProgressiveSeparateInputsValidation-2026-11-20.json) |
 
 ## Изменение матрицы
 

@@ -463,6 +463,7 @@ public:
     bool isWebm(int track=0) const {return oggVorbis || oggOpus || muxedWebm || webmMode.at(track);}
     bool isMatroska() const {return bool(matroska);}
     bool isTs() const {return bool(tsBridge);}
+    bool hasSeparateTsInputs() const {return tsBridge && tsBridge->hasSeparateInputs();}
     bool isSegmented() const {return segmented;}
     bool isGrowing() const {return matroska || indexedMov || m4a || rf16 || rf24 || wavExt24 || wav24 || eac3 || ac3 || oggVorbis || oggOpus || wav || mp3Gapless || mp3Indexed || mp3 || adts || rawFlac || muxedWebm || tailMp4 || indexedMp4 || muxedMp4 || (tsBridge && tsBridge->isGrowing());}
     bool isMuxed() const {return ((matroska || indexedMov) && !isStandalone()) || muxedWebm || tailMp4 || indexedMp4 || muxedMp4 || (tsBridge && tsBridge->isMuxed());}
@@ -629,7 +630,18 @@ public:
         std::array<std::string,harvester::MaxMediaTracks> nextIds;const auto mapped=map(next,nullptr,&nextIds);std::lock_guard<std::mutex> lock(mutex);
         supported(nextIds==trackIds,"Media track set/default ordering cannot change; reopen playback");Advance(model,next);
         Require(failure.empty(),"mediaProfile","Media resource source previously failed","session_closed");
-        try{verifyInitialization();source->publish(catalog?prepared.value->expandedJson:json);
+        try{
+            if(!segmented && mapped.tracks.size()>1){
+                for(const auto& item:next.tracks){
+                    const auto& track=item.second;
+                    if(!track.required)continue;
+                    const auto& resource=next.resources.at(track.resource);
+                    Require(track.state!="failed" && track.state!="cancelled" &&
+                            resource.state!="failed" && resource.state!="cancelled",
+                            "mediaProfile","Required separate media input failed or was cancelled","resource-failed");
+                }
+            }
+            verifyInitialization();source->publish(catalog?prepared.value->expandedJson:json);
             if(segmented) {
                 auto layouts=segmentLayouts;for(size_t i=0;i<2;++i) {
                     layouts[i]=BuildSegmentLayout(next,next.tracks.at(trackIds[i]));

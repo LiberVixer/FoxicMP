@@ -6,8 +6,8 @@
 
 namespace harvester { namespace ts {
 class GrowingTransport {
-    Tables tables{true,true};Sections pat,pmt,sdt{0xf0};Continuity continuity;
-    std::array<Program,2> programs;
+    Tables tables;Sections pat,pmt,sdt{0xf0};Continuity continuity;
+    std::array<Program,2> programs{};
     std::array<std::optional<PesBuilder>,2> builders;
     std::array<size_t,2> pesCount{};
     std::array<uint8_t,PacketBytes> partial{};size_t pending=0;
@@ -45,6 +45,7 @@ class GrowingTransport {
         Check(initialized || consumed<=MaxInitBytes,"Growing TS initialization exceeds bound","ts-limit");
     }
 public:
+    explicit GrowingTransport(bool audioOnly=false):tables(!audioOnly,true,audioOnly){}
     void append(Data bytes,const Emit& onPes) {
         Check(!finished && bytes.size<=65536 && bytes.size<=uint64_t(SIZE_MAX)-consumed-pending,"Invalid growing parser append","ts-limit");
         for(size_t at=0;at<bytes.size;) {

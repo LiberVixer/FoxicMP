@@ -173,8 +173,9 @@ ProgressiveSource::Status ProgressiveSource::indexStatus(const harvester::Snapsh
     result.mediaAvailable[i]=double(harvester::ReadyEnd(track.fragmented ? indexes[i].Samples() : indexed[i].samples(),track.available,duration))/10000000.;
     result.mediaComplete[i]=harvester::EndReady(track);
     if (!track.required) continue;
-    end=std::min(end,result.mediaAvailable[i]);
     complete=complete && result.mediaComplete[i];
+    if(!(result.mediaComplete[i] && v2Bridge && v2Bridge->hasSeparateTsInputs()))
+      end=std::min(end,result.mediaAvailable[i]);
   }
   result.duration = double(duration) / 10000000.;
   result.timestampOffset = double(value.timestampOffset) / 10000000.;

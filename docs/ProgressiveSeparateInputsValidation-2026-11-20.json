@@ -1,0 +1,525 @@
+{
+  "result": "PASS",
+  "date": "2026-11-20",
+  "applicationVersion": "0.2.0",
+  "sdkVersion": "1.114",
+  "acceptedFamilies": [
+    "I01"
+  ],
+  "workIds": [
+    "P02.C149.09"
+  ],
+  "editions": {
+    "linux-qt": {
+      "result": "PASS",
+      "exitCode": 0,
+      "testExitCodes": [
+        0
+      ],
+      "buildExitCode": 0,
+      "testOwnedIdleProcessExitCode": -9,
+      "playerSha256": "bf36870201efda0d54f16d6c21a2b611b1bfe49c39021c0726a9c673eae4d826",
+      "ordinaryMain": [
+        {
+          "case": "fmp4-h264-aac",
+          "bufferedAtSeconds": 5.0133333,
+          "beforeCompleteSeconds": 6,
+          "independentEof": true,
+          "naturalEof": true,
+          "requiredInputFailure": true
+        },
+        {
+          "case": "fmp4-hevc-aac",
+          "bufferedAtSeconds": 5.0133333,
+          "beforeCompleteSeconds": 6,
+          "independentEof": true,
+          "naturalEof": true,
+          "requiredInputFailure": true
+        },
+        {
+          "case": "ts-h264-aac",
+          "bufferedAtSeconds": 4.9493333,
+          "beforeCompleteSeconds": 6.0213334,
+          "independentEof": true,
+          "naturalEof": true,
+          "requiredInputFailure": true
+        },
+        {
+          "case": "ts-h264-aac-short-audio",
+          "bufferedAtSeconds": 4.9493333,
+          "beforeCompleteSeconds": 6.0213334,
+          "independentEof": true,
+          "naturalEof": true,
+          "requiredInputFailure": true
+        },
+        {
+          "case": "webm-av1-opus",
+          "bufferedAtSeconds": 4.9745,
+          "beforeCompleteSeconds": 6,
+          "independentEof": true,
+          "naturalEof": true,
+          "requiredInputFailure": true
+        },
+        {
+          "case": "webm-vp9-opus",
+          "bufferedAtSeconds": 4.9745,
+          "beforeCompleteSeconds": 6,
+          "independentEof": true,
+          "naturalEof": true,
+          "requiredInputFailure": true
+        }
+      ],
+      "gates": {
+        "confirmed-io": true,
+        "packet-copy": true,
+        "decode-reference": true,
+        "incomplete-playback": true,
+        "timeline-controls": true,
+        "lifecycle": true,
+        "negative-cases": true,
+        "resource-bounds": true
+      },
+      "nativeValidation": "linux",
+      "controls": [
+        {
+          "case": "fmp4-h264-aac",
+          "exitCode": 0,
+          "result": "PASS",
+          "pause": true,
+          "growingSeek": true,
+          "supersededSeek": true,
+          "completeSeek": true,
+          "trimPreserved": true,
+          "unconfirmedSeekRejected": true
+        },
+        {
+          "case": "fmp4-hevc-aac",
+          "exitCode": 0,
+          "result": "PASS",
+          "pause": true,
+          "growingSeek": true,
+          "supersededSeek": true,
+          "completeSeek": true,
+          "trimPreserved": true,
+          "unconfirmedSeekRejected": true
+        },
+        {
+          "case": "ts-h264-aac",
+          "exitCode": 0,
+          "result": "PASS",
+          "pause": true,
+          "growingSeek": true,
+          "supersededSeek": true,
+          "completeSeek": true,
+          "trimPreserved": true,
+          "unconfirmedSeekRejected": true
+        },
+        {
+          "case": "webm-av1-opus",
+          "exitCode": 0,
+          "result": "PASS",
+          "pause": true,
+          "growingSeek": true,
+          "supersededSeek": true,
+          "completeSeek": true,
+          "trimPreserved": true,
+          "unconfirmedSeekRejected": true
+        },
+        {
+          "case": "webm-vp9-opus",
+          "exitCode": 0,
+          "result": "PASS",
+          "pause": true,
+          "growingSeek": true,
+          "supersededSeek": true,
+          "completeSeek": true,
+          "trimPreserved": true,
+          "unconfirmedSeekRejected": true
+        }
+      ]
+    },
+    "windows-qt": {
+      "result": "PASS",
+      "exitCode": 0,
+      "testExitCodes": [
+        0,
+        0
+      ],
+      "buildExitCode": 0,
+      "testOwnedIdleProcessExitCode": 1,
+      "playerSha256": "d142f9a4e664abc35e31255e05c2dd931f1601d000464910e0725401974f68ca",
+      "ordinaryMain": [
+        {
+          "case": "fmp4-h264-aac",
+          "bufferedAtSeconds": 5.0133333,
+          "beforeCompleteSeconds": 6,
+          "independentEof": true,
+          "naturalEof": true,
+          "requiredInputFailure": true
+        },
+        {
+          "case": "fmp4-hevc-aac",
+          "bufferedAtSeconds": 5.0133333,
+          "beforeCompleteSeconds": 6,
+          "independentEof": true,
+          "naturalEof": true,
+          "requiredInputFailure": true
+        },
+        {
+          "case": "ts-h264-aac",
+          "bufferedAtSeconds": 4.9493333,
+          "beforeCompleteSeconds": 6.0213334,
+          "independentEof": true,
+          "naturalEof": true,
+          "requiredInputFailure": true
+        },
+        {
+          "case": "ts-h264-aac-short-audio",
+          "bufferedAtSeconds": 4.9493333,
+          "beforeCompleteSeconds": 6.0213334,
+          "independentEof": true,
+          "naturalEof": true,
+          "requiredInputFailure": true
+        },
+        {
+          "case": "webm-av1-opus",
+          "bufferedAtSeconds": 4.9745,
+          "beforeCompleteSeconds": 6,
+          "independentEof": true,
+          "naturalEof": true,
+          "requiredInputFailure": true
+        },
+        {
+          "case": "webm-vp9-opus",
+          "bufferedAtSeconds": 4.9745,
+          "beforeCompleteSeconds": 6,
+          "independentEof": true,
+          "naturalEof": true,
+          "requiredInputFailure": true
+        }
+      ],
+      "gates": {
+        "confirmed-io": true,
+        "packet-copy": true,
+        "decode-reference": true,
+        "incomplete-playback": true,
+        "timeline-controls": true,
+        "lifecycle": true,
+        "negative-cases": true,
+        "resource-bounds": true
+      },
+      "nativeValidation": "windows",
+      "controlsExitCode": 0,
+      "controls": [
+        {
+          "case": "fmp4-h264-aac",
+          "exitCode": 0,
+          "result": "PASS",
+          "pause": true,
+          "growingSeek": true,
+          "supersededSeek": true,
+          "completeSeek": true,
+          "trimPreserved": true,
+          "unconfirmedSeekRejected": true
+        },
+        {
+          "case": "fmp4-hevc-aac",
+          "exitCode": 0,
+          "result": "PASS",
+          "pause": true,
+          "growingSeek": true,
+          "supersededSeek": true,
+          "completeSeek": true,
+          "trimPreserved": true,
+          "unconfirmedSeekRejected": true
+        },
+        {
+          "case": "ts-h264-aac",
+          "exitCode": 0,
+          "result": "PASS",
+          "pause": true,
+          "growingSeek": true,
+          "supersededSeek": true,
+          "completeSeek": true,
+          "trimPreserved": true,
+          "unconfirmedSeekRejected": true
+        },
+        {
+          "case": "webm-av1-opus",
+          "exitCode": 0,
+          "result": "PASS",
+          "pause": true,
+          "growingSeek": true,
+          "supersededSeek": true,
+          "completeSeek": true,
+          "trimPreserved": true,
+          "unconfirmedSeekRejected": true
+        },
+        {
+          "case": "webm-vp9-opus",
+          "exitCode": 0,
+          "result": "PASS",
+          "pause": true,
+          "growingSeek": true,
+          "supersededSeek": true,
+          "completeSeek": true,
+          "trimPreserved": true,
+          "unconfirmedSeekRejected": true
+        }
+      ]
+    },
+    "windows-classic": {
+      "result": "PASS",
+      "exitCode": 0,
+      "testExitCodes": [
+        0,
+        0
+      ],
+      "buildExitCode": 0,
+      "testOwnedIdleProcessExitCode": 1,
+      "playerSha256": "33e126d466c91c9acdc747a10bfa1154cc0c54b10572a82119c7b76273952701",
+      "ordinaryMain": [
+        {
+          "case": "fmp4-h264-aac",
+          "bufferedAtSeconds": 5.0133333,
+          "beforeCompleteSeconds": 6.003,
+          "independentEof": true,
+          "naturalEof": true,
+          "requiredInputFailure": true
+        },
+        {
+          "case": "fmp4-hevc-aac",
+          "bufferedAtSeconds": 5.0133333,
+          "beforeCompleteSeconds": 6.02,
+          "independentEof": true,
+          "naturalEof": true,
+          "requiredInputFailure": true
+        },
+        {
+          "case": "ts-h264-aac",
+          "bufferedAtSeconds": 4.9493333,
+          "beforeCompleteSeconds": 6.036,
+          "independentEof": true,
+          "naturalEof": true,
+          "requiredInputFailure": true
+        },
+        {
+          "case": "ts-h264-aac-short-audio",
+          "bufferedAtSeconds": 4.9493333,
+          "beforeCompleteSeconds": 6.042,
+          "independentEof": true,
+          "naturalEof": true,
+          "requiredInputFailure": true
+        },
+        {
+          "case": "webm-av1-opus",
+          "bufferedAtSeconds": 4.9745,
+          "beforeCompleteSeconds": 6.013,
+          "independentEof": true,
+          "naturalEof": true,
+          "requiredInputFailure": true
+        },
+        {
+          "case": "webm-vp9-opus",
+          "bufferedAtSeconds": 4.9745,
+          "beforeCompleteSeconds": 6.006,
+          "independentEof": true,
+          "naturalEof": true,
+          "requiredInputFailure": true
+        }
+      ],
+      "gates": {
+        "confirmed-io": true,
+        "packet-copy": true,
+        "decode-reference": true,
+        "incomplete-playback": true,
+        "timeline-controls": true,
+        "lifecycle": true,
+        "negative-cases": true,
+        "resource-bounds": true
+      },
+      "nativeValidation": "windows",
+      "installedShellRegistrationUnchanged": true
+    }
+  },
+  "native": {
+    "linux": {
+      "exitCode": 0,
+      "result": "PASS",
+      "rows": [
+        {
+          "case": "fmp4-h264-aac",
+          "independentEof": true,
+          "confirmedPrefix": true,
+          "payloadEqual": true
+        },
+        {
+          "case": "fmp4-hevc-aac",
+          "independentEof": true,
+          "confirmedPrefix": true,
+          "payloadEqual": true
+        },
+        {
+          "case": "ts-h264-aac",
+          "independentEof": true,
+          "confirmedPrefix": true,
+          "payloadEqual": true
+        },
+        {
+          "case": "ts-h264-aac-short-audio",
+          "independentEof": true,
+          "confirmedPrefix": true,
+          "payloadEqual": true
+        },
+        {
+          "case": "webm-av1-opus",
+          "independentEof": true,
+          "confirmedPrefix": true,
+          "payloadEqual": true
+        },
+        {
+          "case": "webm-vp9-opus",
+          "independentEof": true,
+          "confirmedPrefix": true,
+          "payloadEqual": true
+        }
+      ],
+      "rejected": [
+        {
+          "case": "resource-alias",
+          "error": "Separate growing TS requires distinct AVC/AAC resources"
+        },
+        {
+          "case": "unrelated-clock",
+          "error": "Growing track must start near timeline zero"
+        },
+        {
+          "case": "multiprogram-or-wrong-track",
+          "error": "PCR must use the selected stream or muxed video PID"
+        },
+        {
+          "case": "oversized-resource",
+          "error": "Invalid growing resource length/state"
+        }
+      ]
+    },
+    "windows": {
+      "exitCode": 0,
+      "result": "PASS",
+      "rows": [
+        {
+          "case": "fmp4-h264-aac",
+          "independentEof": true,
+          "confirmedPrefix": true,
+          "payloadEqual": true
+        },
+        {
+          "case": "fmp4-hevc-aac",
+          "independentEof": true,
+          "confirmedPrefix": true,
+          "payloadEqual": true
+        },
+        {
+          "case": "ts-h264-aac",
+          "independentEof": true,
+          "confirmedPrefix": true,
+          "payloadEqual": true
+        },
+        {
+          "case": "ts-h264-aac-short-audio",
+          "independentEof": true,
+          "confirmedPrefix": true,
+          "payloadEqual": true
+        },
+        {
+          "case": "webm-av1-opus",
+          "independentEof": true,
+          "confirmedPrefix": true,
+          "payloadEqual": true
+        },
+        {
+          "case": "webm-vp9-opus",
+          "independentEof": true,
+          "confirmedPrefix": true,
+          "payloadEqual": true
+        }
+      ],
+      "rejected": [
+        {
+          "case": "resource-alias",
+          "error": "Separate growing TS requires distinct AVC/AAC resources"
+        },
+        {
+          "case": "unrelated-clock",
+          "error": "Growing track must start near timeline zero"
+        },
+        {
+          "case": "multiprogram-or-wrong-track",
+          "error": "PCR must use the selected stream or muxed video PID"
+        },
+        {
+          "case": "oversized-resource",
+          "error": "Invalid growing resource length/state"
+        }
+      ]
+    }
+  },
+  "counts": {
+    "ordinaryMain": 18,
+    "qtControls": 10,
+    "native": 12,
+    "nativeRejections": 8
+  },
+  "fixtures": {
+    "fmp4-h264-aac": [
+      "bf64578cf6dc42c7c389d3099729b63005fa0fba491691642cb8ca6c40280d37",
+      "c3c63e851367f44032edb42ae55687025bf80f6ef30eb1d782e2f49018698fb4"
+    ],
+    "fmp4-hevc-aac": [
+      "6087f378a5160edb1aeef8a9502bf12de51dc34116fed160c05f4fd1303258b6",
+      "c3c63e851367f44032edb42ae55687025bf80f6ef30eb1d782e2f49018698fb4"
+    ],
+    "ts-h264-aac": [
+      "8661a509974c364a0c0c8f078142f8cd4ae8f132d0e1fa843386224d1f3d5347",
+      "5dcd2d4a51ecc6bad036e0c0df4688ac367a177e9831bab470c851434d0a21d1"
+    ],
+    "ts-h264-aac-short-audio": [
+      "8661a509974c364a0c0c8f078142f8cd4ae8f132d0e1fa843386224d1f3d5347",
+      "498dd8bb9d218433733b2741fa3b0df0fde768cb1e94b5b0196b8b09851f6602"
+    ],
+    "webm-av1-opus": [
+      "d3572eaeee2917d07d5270650256c3bacccede5739fa8edc4528d6e574bcb035",
+      "b142959126a9c68860e7d3fc0baee8bb98b48924b255b6485adb5c2e68d2ef70"
+    ],
+    "webm-vp9-opus": [
+      "1289fea7f9ebb9fb3a70213b1b716811d65ac7e0c74b2b541d8c611918db8ac5",
+      "7ece8b5cd0e24197dd23465884f4bc33e4d3105bdbc6a090ff9eebf40f7f786e"
+    ]
+  },
+  "binaries": {
+    "_bin/continuous-aac-qt-linux/foxicmp-qt": "bf36870201efda0d54f16d6c21a2b611b1bfe49c39021c0726a9c673eae4d826",
+    "_bin/continuous-aac-qt-linux/foxicmp-remux-stream-worker": "3bfa3cf132eea3ced018d611fdbaadbb67e5175b9f6463d2568509327862777a",
+    "_bin/m4a-qt-windows-stage/FoxicMPq.exe": "d142f9a4e664abc35e31255e05c2dd931f1601d000464910e0725401974f68ca",
+    "_bin/m4a-classic-windows-stage/FoxicMP64.exe": "33e126d466c91c9acdc747a10bfa1154cc0c54b10572a82119c7b76273952701"
+  },
+  "testedSourceSha256": {
+    "qt/src/progressivesource_common.cpp": "936f70aaf5eb4c6cd8feed53c2192c6d5071b55000baa76c2a3b0b8f81eec064",
+    "qt/tools/progressive_v2.py": "559a38baa1257334c55e58bfd7dac914fea59d4d49373dfd97eb488565ea2ed8",
+    "shared/progressivefmp4bridge.h": "e2c5ef54900d43c6fbd52576b0349e576bae2fb1906e175f73d74df3d60ac741",
+    "shared/progressivetsgrowing.h": "fbd393944c1a4109ec81f01043c06b0d8eab0cd62e9d83828319ee8bc2594b66",
+    "shared/progressivetsmp4.h": "e2bc046e876021eb15425c41bd0ac78f8788c978d1348d9b7f63c0e0c3374bb8",
+    "src/DSUtil/HarvesterSession.cpp": "7ac9e705d0bfbabbf553ec735af179e8bd4913160158196ae459ff6903bceeae",
+    "src/DSUtil/HarvesterTS.h": "b367d5d9568347ac8d7dc1e50f9b646950cae1219861c0cd306a1fd9d56e18af",
+    "src/DSUtil/HarvesterTSGrowing.h": "8f396ac7189d3fab08402193bdb58240dacf5db3d65991b96104e97efada1020",
+    "tests/progressive_separate_inputs_test.py": "3e1780dfd8e8481e72074843482b7a0eb4b295ddc483bea59aafcf8121531c25",
+    "tools/package_progressive_sdk.py": "c6116698f36f3d86b745d7c7437ea2134cb0d6bab6eaeb4e65d034911bcfd67c",
+    "tools/verify_progressive_sdk.py": "3475957adb8848a6fb9c58f7deb236ddf111a8e35a22c3cc13317aa438cc3326"
+  },
+  "regressions": {
+    "legacy-regression": 0,
+    "sdk-test": 0
+  },
+  "externalSourcesUsed": false,
+  "physicalAvSyncMeasured": false,
+  "harvesterChanged": false
+}

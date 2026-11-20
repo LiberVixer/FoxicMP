@@ -149,6 +149,7 @@ public:
     bool usesCatalog() const {return input.usesCatalog();}
     bool isMuxed() const {return input.isMuxed();}
     bool isGrowing() const {return input.isGrowing();}
+    bool hasSeparateInputs() const {return isGrowing() && !isMuxed() && input.trackCount()==2;}
     const char* videoCodec() const {return input.profile().video;}
     const char* audioCodec() const {return input.profile().audio;}
     bool readIndex(unsigned kind,uint64_t offset,void* data,size_t count) {
@@ -165,7 +166,8 @@ public:
     void cancel(){input.cancel();}
     std::string details() const {
         const auto state=std::atomic_load(&current);rapidjson::Document d;d.SetObject();auto& a=d.GetAllocator();d.AddMember("schemaVersion",2,a);d.AddMember("generation",Value(std::to_string(state->model.generation).c_str(),a),a);d.AddMember("revision",Value(std::to_string(state->model.revision).c_str(),a),a);d.AddMember("writerInstanceId",Value(state->model.writer.c_str(),a),a);
-        d.AddMember("mediaMode",Value(isGrowing()?input.profile().mode:isMuxed()?"segmented-muxed-mpegts-h264-aac-lc":"segmented-mpegts-h264-aac-lc",a),a);d.AddMember("muxed",isMuxed(),a);d.AddMember("videoContainer","mpegts",a);d.AddMember("audioContainer",Value(*audioCodec()?"mpegts":"",a),a);d.AddMember("decoderContainer","fmp4",a);d.AddMember("videoCodec",Value(videoCodec(),a),a);d.AddMember("audioCodec",Value(audioCodec(),a),a);d.AddMember("segments",!isGrowing(),a);d.AddMember("sourceTimestampOffset",Value(std::to_string(state->model.offset).c_str(),a),a);
+        d.AddMember("mediaMode",Value(isGrowing()?input.growingMode():isMuxed()?"segmented-muxed-mpegts-h264-aac-lc":"segmented-mpegts-h264-aac-lc",a),a);d.AddMember("muxed",isMuxed(),a);d.AddMember("videoContainer","mpegts",a);d.AddMember("audioContainer",Value(*audioCodec()?"mpegts":"",a),a);d.AddMember("decoderContainer","fmp4",a);d.AddMember("videoCodec",Value(videoCodec(),a),a);d.AddMember("audioCodec",Value(audioCodec(),a),a);d.AddMember("segments",!isGrowing(),a);d.AddMember("sourceTimestampOffset",Value(std::to_string(state->model.offset).c_str(),a),a);
+        if(isGrowing())d.AddMember("physicalResources",unsigned(state->model.resources.size()),a);
         Value bytes(rapidjson::kObjectType);bytes.AddMember("video",Value(std::to_string(decoderBytes[0].load()).c_str(),a),a);bytes.AddMember("audio",Value(std::to_string(decoderBytes[1].load()).c_str(),a),a);d.AddMember("decoderIoBytes",bytes,a);
         if(usesCatalog()){const auto s=input.status();Value info(rapidjson::kObjectType);info.AddMember("mode",Value(isMuxed()?"paged-muxed-mpegts-v1":"paged-mpegts-v1",a),a);info.AddMember("pageCount",unsigned(s.pages),a);info.AddMember("resourceCount",unsigned(s.resources),a);info.AddMember("maxOpenResources",8,a);info.AddMember("integrityRequired",true,a);d.AddMember("segmentCatalog",info,a);}
         if(!state->model.metadata.empty()){rapidjson::Document m;m.Parse(state->model.metadata.c_str());Value v(m,a);d.AddMember("metadata",v,a);}

@@ -265,7 +265,8 @@ class V2PreviewSession:
                 video=next((t.get('codecHint') or 'h264' for t in tracks if t.get('kind')=='video'),None)
                 paired=any(t.get('kind')=='audio' for t in tracks)
                 audio=next((t.get('codecHint') or 'aac-lc' for t in tracks if t.get('kind')=='audio'),'video')
-                old_profile=(video,audio)==('h264','aac-lc')
+                separate=len(resources)==2
+                old_profile=not separate and (video,audio)==('h264','aac-lc')
                 if old_profile:
                     if not self.growing_ts_supported:
                         raise RuntimeError('Player lacks growing MPEG-TS AVC/AAC playback; update the player')
@@ -278,17 +279,23 @@ class V2PreviewSession:
                                 raise
                             raise RuntimeError('Player lacks extended growing MPEG-TS playback; update the player') from error
                     cap=self.growing_ts_codecs
+                    profile=f'growing-{"separate-" if separate else ""}mpegts-{video}-{audio}'
                     if (not isinstance(cap,dict) or cap.get('version')!=1 or cap.get('containerHint')!='mpegts-growing'
-                            or f'growing-mpegts-{video}-{audio}' not in cap.get('profiles',[])):
+                            or profile not in cap.get('profiles',[])
+                            or separate and cap.get('independentTrackEof') is not True):
                         raise RuntimeError('Player lacks this growing MPEG-TS profile')
-                if (len(tracks)!=(2 if paired else 1) or len(resources)!=1 or 'segmentCatalog' in current
+                if (len(tracks)!=(2 if paired else 1) or len(resources) not in (1,2) or 'segmentCatalog' in current
+                        or separate and not paired
                         or {t.get('kind') for t in tracks}!=({'video','audio'} if paired else {'video'})):
                     raise RuntimeError('Growing MPEG-TS requires a video and at most one audio view of a scalar resource')
-                if any(t.get('containerHint')!='mpegts-growing' or not t.get('required') or 'initializationResourceId' in t
-                       or t.get('source')!={'resourceId':resources[0].get('id')} or not old_profile and not t.get('codecHint')
-                       for t in tracks):
-                    raise RuntimeError('Growing MPEG-TS requires shared scalar views without external initialization')
-                if resources[0].get('integrity',{}).get('algorithm')!='sha256':
+                resource_ids={r.get('id') for r in resources}
+                declared=[t.get('source',{}).get('resourceId') for t in tracks]
+                if set(declared)!=resource_ids or any(
+                       t.get('containerHint')!='mpegts-growing' or not t.get('required') or 'initializationResourceId' in t
+                       or t.get('source')!={'resourceId':declared[i]} or not old_profile and not t.get('codecHint')
+                       for i,t in enumerate(tracks)):
+                    raise RuntimeError('Growing MPEG-TS requires scalar views without external initialization')
+                if any(r.get('integrity',{}).get('algorithm')!='sha256' for r in resources):
                     raise RuntimeError('Growing MPEG-TS playback requires SHA-256')
             elif mux_ts_segments:
                 if len(segment_tracks)!=2 or any(t.get('containerHint')!='mpegts-muxed' for t in segment_tracks):

@@ -449,3 +449,7 @@ Cues до и после медиа, ограниченные вложения и
 SDK 1.113 добавляет [HEVC и MPEG-2 Video из растущего MPEG-TS](docs/ProgressiveGrowingTsExtended.md)
 в Classic и обе редакции Qt, а также профили TS с HE-AAC, AC-3 и E-AC-3.
 [Проверки трёх редакций](docs/ProgressiveGrowingTsExtendedValidation-2026-11-19.json)
+
+SDK 1.114 расширяет [воспроизведение отдельных видео и аудиофайлов](docs/ProgressiveSeparateInputs.md).
+Раздельные H.264 и AAC-LC в растущем MPEG-TS открываются в одном сеансе
+с общим таймлайном. Поддержка проверена вместе с раздельными fMP4 и WebM.
