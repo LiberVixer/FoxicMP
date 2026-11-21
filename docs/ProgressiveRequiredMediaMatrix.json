@@ -3642,7 +3642,7 @@
         "P02.C149.10",
         "P06.C255.04"
       ],
-      "status": "not-accepted",
+      "status": "accepted-bounded",
       "requirement": "mandatory",
       "inputs": {
         "containers": [
@@ -3688,7 +3688,9 @@
         "lifecycle",
         "negative-cases",
         "resource-bounds"
-      ]
+      ],
+      "acceptanceEvidence": "docs/ProgressiveAdditionalMp4WebmValidation-2026-11-21.json",
+      "boundedScope": "Обычный MP4 с головным или подтверждённым хвостовым индексом, H.264/HEVC/VP9/AV1 с AAC-LC, неизвестная длина или длительность, ранний конец индексированной дорожки"
     },
     {
       "id": "W01",
@@ -3799,7 +3801,7 @@
         "P02.C149.10",
         "P04.C210.02"
       ],
-      "status": "not-accepted",
+      "status": "accepted-bounded",
       "requirement": "mandatory",
       "inputs": {
         "containers": [
@@ -3834,7 +3836,9 @@
         "lifecycle",
         "negative-cases",
         "resource-bounds"
-      ]
+      ],
+      "acceptanceEvidence": "docs/ProgressiveAdditionalMp4WebmValidation-2026-11-21.json",
+      "boundedScope": "Конечный WebM Opus mono/stereo, аудио отдельно или с VP9, ненулевое начало, один пакет или один слышимый сэмпл, один видеокадр с дальнейшим аудио"
     },
     {
       "id": "K01",
@@ -5991,5 +5995,5 @@
     }
   ],
   "lastUpdated": "2026-11-19",
-  "executionNote": "К принятым профилям добавлен I01. Растущие раздельные MPEG-TS используют виртуальный fMP4; пары fMP4/WebM используют существующие отдельные дорожки на общей шкале. Следующий пункт P02.C149.10."
+  "executionNote": "Закрыт P02.C149.10 по зафиксированным структурам M04 и W03. Границы MP4 и WebM/Opus, вызов плеера и отдельные проверки трёх редакций приведены в ProgressiveAdditionalMp4WebmLayouts.md."
 }

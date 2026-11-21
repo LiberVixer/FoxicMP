@@ -129,12 +129,14 @@ class Fmp4V2Bridge {
         return result;
     }
     static harvester::Snapshot mapStandalone(const Snapshot& snapshot,std::array<std::string,harvester::MaxMediaTracks>* resources,std::array<std::string,harvester::MaxMediaTracks>* tracks) {
-        supported(snapshot.tracks.size()==1 && snapshot.resources.size()==1 && !snapshot.live && !snapshot.hasWindow && snapshot.knownDuration && snapshot.numerator==1 && snapshot.denominator==10000000 && snapshot.offset==0,"Standalone playback requires known-duration VOD, zero offset and one resource");
+        supported(snapshot.tracks.size()==1 && snapshot.resources.size()==1 && !snapshot.live && !snapshot.hasWindow && snapshot.knownDuration && snapshot.numerator==1 && snapshot.denominator==10000000 && snapshot.offset>=0,"Standalone playback requires known-duration VOD and one resource");
         const auto& t=snapshot.tracks.begin()->second;
+        supported(!snapshot.offset || (t.container=="webm" && t.kind=="audio" && t.codec=="opus"),
+                  "This standalone profile requires zero timestamp offset");
         supported(t.required && (t.kind=="video" || t.kind=="audio") && ((t.container=="fmp4" && (t.kind=="audio"?(t.codec=="aac-lc" || t.codec=="opus" || t.codec=="flac"):(t.codec=="h264" || t.codec=="hevc" || t.codec=="av1" || t.codec=="vp9"))) || (t.container=="webm" && (t.kind=="audio"?(t.codec=="opus" || t.codec=="vorbis"):(t.codec=="vp8" || t.codec=="vp9" || t.codec=="av1")))) && !t.resource.empty() && t.initialization.empty() && t.segments.empty(),"Standalone requires one explicit supported scalar media track");
         const auto& r=snapshot.resources.at(t.resource);supported(!r.retired,"Standalone resource was retired");Require(r.integrity,"standalone","Standalone playback requires SHA-256","integrity-required");
         uint64_t end=0;for(const auto& range:r.ranges){supported(range.offset==end,"Standalone media requires a contiguous confirmed prefix");end+=range.length;}
-        harvester::Snapshot result;result.tracks.resize(1);result.sessionId=snapshot.id;result.generation=snapshot.generation;result.revision=snapshot.revision;result.duration=snapshot.duration;result.timestampOffset=0;result.state=state(snapshot.state);
+        harvester::Snapshot result;result.tracks.resize(1);result.sessionId=snapshot.id;result.generation=snapshot.generation;result.revision=snapshot.revision;result.duration=snapshot.duration;result.timestampOffset=snapshot.offset;result.state=state(snapshot.state);
         auto& out=result.tracks[0];out.audio=t.kind=="audio";out.path=r.name;out.container=t.container=="webm"?"webm":out.audio?"m4a":"mp4";out.required=true;out.fragmented=true;out.initializationReady=t.initializationReady;out.available=end;out.total=r.known?r.length:0;out.state=state(t.state);
         if(resources)(*resources)[0]=r.id;if(tracks)(*tracks)[0]=t.id;return result;
     }
@@ -461,9 +463,17 @@ public:
     bool isStandalone() const {return legacy.tracks.size()==1;}
     bool isStandaloneAudio() const {return isStandalone() && legacy.tracks[0].audio;}
     bool isWebm(int track=0) const {return oggVorbis || oggOpus || muxedWebm || webmMode.at(track);}
+    bool nativeWebmOpusWindow(int track) const {
+        return ((muxedWebm && track==1 && videoCodecName=="vp9") ||
+                (track==0 && videoCodecName.empty() && webmMode[0])) && audioCodecName=="opus";
+    }
     bool isMatroska() const {return bool(matroska);}
     bool isTs() const {return bool(tsBridge);}
     bool hasSeparateTsInputs() const {return tsBridge && tsBridge->hasSeparateInputs();}
+    bool hasIndependentTrackEnd() const {
+        return hasSeparateTsInputs() || (tailMp4 && tailMp4->extendedIndex()) ||
+               (muxedWebm && videoCodecName=="vp9" && audioCodecName=="opus");
+    }
     bool isSegmented() const {return segmented;}
     bool isGrowing() const {return matroska || indexedMov || m4a || rf16 || rf24 || wavExt24 || wav24 || eac3 || ac3 || oggVorbis || oggOpus || wav || mp3Gapless || mp3Indexed || mp3 || adts || rawFlac || muxedWebm || tailMp4 || indexedMp4 || muxedMp4 || (tsBridge && tsBridge->isGrowing());}
     bool isMuxed() const {return ((matroska || indexedMov) && !isStandalone()) || muxedWebm || tailMp4 || indexedMp4 || muxedMp4 || (tsBridge && tsBridge->isMuxed());}
@@ -544,8 +554,13 @@ public:
             trackCodecs[0]=videoCodecName;trackCodecs[1]=audioCodecName;return;
         }
         if(TailMp4Bridge::Declared(json)){
-            tailMp4=std::make_unique<TailMp4Bridge>(root,receipts,json,[](unsigned k,harvester::BoxData movie){supported(codec(int(k),movie)==(k?"aac-lc":"h264"),"Tail MP4 actual codec differs from AVC/AAC profile");});
-            videoCodecName="h264";audioCodecName="aac-lc";trackCodecs[0]=videoCodecName;trackCodecs[1]=audioCodecName;return;
+            std::string expected="h264";
+            if(TailMp4Bridge::ExtendedDeclared(json))
+                for(const auto& track:model.tracks)if(track.second.kind=="video")expected=track.second.codec;
+            tailMp4=std::make_unique<TailMp4Bridge>(root,receipts,json,[expected](unsigned k,harvester::BoxData movie){
+                supported(codec(int(k),movie)==(k?"aac-lc":expected),"Indexed MP4 codec differs from declared profile");
+            });
+            videoCodecName=tailMp4->videoCodec();audioCodecName=tailMp4->audioCodec();trackCodecs[0]=videoCodecName;trackCodecs[1]=audioCodecName;return;
         }
         if(IndexedMp4Bridge::Declared(json)){
             indexedMp4=std::make_unique<IndexedMp4Bridge>(root,receipts,json,[](unsigned k,harvester::BoxData movie){supported(codec(int(k),movie)==(k?"aac-lc":"h264"),"Ordinary MP4 actual codec differs from AVC/AAC profile");});

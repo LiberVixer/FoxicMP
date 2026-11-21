@@ -146,7 +146,7 @@ inline BlockGroup ReadBlockGroup(Data data,bool matroska) {
 struct WebMInfo {
     uint64_t headerEnd=0,segmentEnd=UINT64_MAX,track=0,scale=1000000,frameDuration=0,delay=0;
     bool explicitVideoDuration=false,lacing=true;
-    unsigned channels=0,width=0,height=0;VorbisInfo vorbis;int vp9Profile=-1,vp9Depth=-1;
+    unsigned channels=0,width=0,height=0,opusPreSkip=0;VorbisInfo vorbis;int vp9Profile=-1,vp9Depth=-1;
     std::string codec;
     std::vector<uint8_t> av1Sequence;
     std::vector<uint8_t> codecPrivate;
@@ -256,6 +256,7 @@ inline WebMInfo WebMInitialization(const WebMRead& read,uint64_t prefix,int kind
                 const bool avc=id==matroska::CodecId("h264"),hevc=id==matroska::CodecId("hevc");
                 Check((matroskaProfile?(avc || hevc):(id=="V_VP8" || id=="V_VP9" || id=="V_AV1")) && result.delay==0,"Unsupported EBML video CodecID or delay");
                 result.codec=avc?"h264":hevc?"hevc":id=="V_AV1"?"av1":id=="V_VP8"?"vp8":"vp9";
+                if(result.codec=="vp9" && result.frameDuration==0)result.explicitVideoDuration=true;
                 const auto video=entry.One(0xe0);const auto width=video.One(0xb0).Number(),height=video.One(0xba).Number();
                 Check(width>0 && width<=16384 && height>0 && height<=16384,"Invalid WebM dimensions");result.width=unsigned(width);result.height=unsigned(height);
                 // Preserve nanosecond DefaultDuration (e.g. 30000/1001 fps).
@@ -294,7 +295,9 @@ inline WebMInfo WebMInitialization(const WebMRead& read,uint64_t prefix,int kind
                 Check(config.size==19 && !std::memcmp(config.bytes,"OpusHead",8) && config.bytes[8]==1 && config.bytes[18]==0,"Invalid/unsupported OpusHead");
                 result.channels=config.bytes[9];Check(result.channels==1 || result.channels==2,"Only Opus mono/stereo is enabled");
                 const auto skip=uint64_t(config.bytes[10])|(uint64_t(config.bytes[11])<<8);
-                Check(result.delay<=2000000000 && result.delay*48000==skip*1000000000,"Opus CodecDelay/pre-skip mismatch");
+                const auto delay=skip*1000000000;
+                Check(result.delay==delay/48000 || result.delay==(delay+47999)/48000,"Opus CodecDelay/pre-skip mismatch");
+                result.opusPreSkip=unsigned(skip);
                 Check(OptionalNumber(entry,0x56bb,0)==80000000,"Opus requires the 80 ms seek preroll profile");
                 const auto audio=entry.One(0xe1);Check(OptionalNumber(audio,0x9f,1)==result.channels && audio.One(0xb5).Float()==48000.0,"Opus channels/rate mismatch");
                 }
@@ -308,6 +311,10 @@ class WebMIndex {
     WebMInfo info;uint64_t position=0,scannedPrefix=0;bool initialized=false;int kind=0;int64_t origin=0;
     std::vector<Sample> samples;
     bool matroskaProfile=false;
+    struct OpusPacket {uint64_t rawStart,rawEnd;};
+    std::vector<OpusPacket> opusPackets;
+    uint64_t opusRawEnd=0;
+    bool opusPadded=false;
     int64_t maximumVideoPts=0;
     void InitialAv1(webm::Data packet,bool sync) const {
         using namespace webm;Check(sync,"Expected an initial AV1 keyframe");
@@ -436,6 +443,21 @@ class WebMIndex {
             }else lengths[0]=int64_t(ns);
         }
         Check(padding>=0 && padding<=lengths[count-1],"Unsupported EBML discard padding");
+        if(kind && info.codec=="opus"){
+            Check(!opusPadded,"Opus packet follows terminal DiscardPadding");
+            const auto product=uint64_t(padding)*48000;
+            const auto discard=(product+500000000)/1000000000;
+            const auto ns=discard*1000000000;
+            Check(uint64_t(padding)==ns/48000 || uint64_t(padding)==(ns+47999)/48000,
+                  "Opus padding must describe whole samples");
+            for(size_t i=0;i<count;++i){
+                const auto raw=uint64_t(lengths[i])*48000/1000000000;
+                const auto trim=i+1==count?discard:0;
+                opusPackets.push_back({opusRawEnd,opusRawEnd+raw-trim});
+                opusRawEnd+=raw;
+            }
+            opusPadded=padding!=0;
+        }
         lengths[count-1]-=padding;
         int64_t elapsed=0;
         for(size_t i=0;i<count;++i){
@@ -465,6 +487,18 @@ public:
     uint64_t Position() const {return position;}
     bool Initialized() const {return initialized;}
     const std::vector<Sample>& Samples() const {return samples;}
+    bool OpusEndTrimObserved() const{return opusPadded;}
+    bool OpusWindow(size_t packet,int64_t position,uint64_t& begin,uint64_t& end,uint64_t& first) const {
+        if(info.codec!="opus" || matroskaProfile || packet>=opusPackets.size())return false;
+        const auto lead=Time100ns(info.opusPreSkip,48000);
+        const auto origin=AddTime(samples.front().start,lead);
+        const auto seek=(std::max)(int64_t(0),AddTime(position,-origin));
+        const auto target=uint64_t(seek/10000000)*48000+(uint64_t(seek%10000000)*48000+5000000)/10000000;
+        first=opusPackets[packet].rawStart;
+        end=opusPackets.back().rawEnd;
+        begin=info.opusPreSkip+target;
+        return true;
+    }
     void Update(const WebMRead& read,uint64_t prefix,int trackKind,bool complete=false,int64_t timestampOffset=0,bool explicitVideoDuration=false,bool allowMatroska=false) {
         using namespace webm;Check(prefix>=scannedPrefix,"WebM prefix regressed");scannedPrefix=prefix;kind=trackKind;origin=timestampOffset;
         if(!initialized){try{info=WebMInitialization(read,prefix,kind,false,explicitVideoDuration,allowMatroska);}catch(const WebMWaiting&){if(complete)throw;return;}position=info.headerEnd;matroskaProfile=allowMatroska;initialized=true;}

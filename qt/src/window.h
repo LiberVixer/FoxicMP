@@ -341,7 +341,8 @@ private:
   QString progressiveRestoreAudio, progressiveRestoreSubtitle;
   bool progressiveTracksReady=false;
   bool progressiveStarted = false, progressiveBuffering = true,
-       progressiveUserPause = false, progressiveStreaming = false;
+       progressiveUserPause = false, progressiveStreaming = false,
+       progressiveShortOpusEof = false;
   std::function<void(const QString &)> systemActionHandler;
   QString onceAfterPlayback;
   bool completionArmed = false;

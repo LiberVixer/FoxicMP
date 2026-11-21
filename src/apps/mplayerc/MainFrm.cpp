@@ -21809,13 +21809,15 @@ void CMainFrame::UpdateHarvesterPlayback(REFERENCE_TIME now)
     UpdateHarvesterMetadata();
     const auto ready = m_harvester->ReadyEnd();
     const bool complete = m_harvester->Complete();
+    const auto duration = m_harvester->Snapshot().duration;
+    const bool fullTimelineReady = duration > 0 && ready >= duration - 1000;
     const auto needed = (m_harvesterStarted ? 5 : 10) * UNITS;
-    if ((!m_harvester->Connected() || (!complete && ready-now < UNITS)) && !m_harvesterBuffering) {
+    if ((!m_harvester->Connected() || (!complete && !fullTimelineReady && ready-now < UNITS)) && !m_harvesterBuffering) {
         m_harvesterBuffering = true;
         m_pMC->Pause();
         m_harvester->Notify("buffering");
     }
-    if (m_harvesterBuffering && m_harvester->Connected() && (complete || ready-now >= needed)) {
+    if (m_harvesterBuffering && m_harvester->Connected() && (complete || fullTimelineReady || ready-now >= needed)) {
         m_harvesterBuffering = false;
         m_harvesterStarted = true;
         if (m_harvesterWantPlay) {OnPlayPlay();m_harvester->Notify("playing");}

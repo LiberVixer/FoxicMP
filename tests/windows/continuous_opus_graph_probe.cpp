@@ -76,7 +76,53 @@ static int fileCapture(char** argv){
  CoUninitialize();return 0;
 }
 
+static int publishedCapture(char** argv) {
+ require(AfxWinInit(GetModuleHandle(nullptr),nullptr,GetCommandLine(),0)!=FALSE,"MFC init");
+ require(SUCCEEDED(CoInitializeEx(nullptr,COINIT_MULTITHREADED)),"COM init");
+ CStringW error;
+ auto source=CHarvesterSession::OpenPublished(text(argv[2]),error,
+     std::filesystem::u8path(argv[3]).wstring(),nullptr,false);
+ require(bool(source),CW2A(error,CP_UTF8));
+ HRESULT hr=S_OK;
+ CComPtr<IGraphBuilder> graph;
+ require(SUCCEEDED(graph.CoCreateInstance(CLSID_FilterGraph)),"graph");
+ auto* splitter=new CMatroskaSourceFilter(nullptr,&hr);
+ CComPtr<IBaseFilter> split=splitter;require(SUCCEEDED(hr),"splitter");
+ auto* nativeReader=new CHarvesterFileReader(source,std::stoi(argv[5]),hr);
+ CComPtr<IAsyncReader> reader=nativeReader;require(SUCCEEDED(hr),"reader");
+ require(SUCCEEDED(splitter->LoadReader(source->Path(std::stoi(argv[5])).c_str(),reader)),"WebM reader");
+ nativeReader->StartStreaming();
+ auto* decoder=new CMpaDecFilter(nullptr,&hr);
+ CComPtr<IBaseFilter> audio=decoder;require(SUCCEEDED(hr),"decoder");
+ require(SUCCEEDED(decoder->SetDynamicRangeControl(false)) &&
+         SUCCEEDED(decoder->SetAVSyncCorrection(false)),"decoder configuration");
+ auto* capture=new Capture(&hr,argv[4],48000,1);
+ CComPtr<IBaseFilter> sink=capture;require(SUCCEEDED(hr),"capture");
+ require(SUCCEEDED(graph->AddFilter(split,L"Verified WebM")) &&
+         SUCCEEDED(graph->AddFilter(audio,L"Internal Opus")) &&
+         SUCCEEDED(graph->AddFilter(sink,L"PCM capture")),"graph filters");
+ require(SUCCEEDED(graph->ConnectDirect(splitter->GetPin(0),decoder->GetPin(0),nullptr)) &&
+         SUCCEEDED(graph->ConnectDirect(decoder->GetPin(1),capture->GetPin(0),nullptr)),"connect Opus");
+ CComQIPtr<IMediaFilter> clock=graph;
+ require(SUCCEEDED(clock->SetSyncSource(nullptr)),"null clock");
+ CComQIPtr<IMediaControl> control=graph;
+ CComQIPtr<IMediaEvent> events=graph;long event=0;
+ require(SUCCEEDED(control->Run()) && events->WaitForCompletion(5000,&event)==S_OK &&
+         event==EC_COMPLETE,"published Opus EOF");
+ capture->Finish();const auto count=capture->Count();
+ require(SUCCEEDED(control->Stop()),"stop graph");
+ require(source->Error().empty(),"Opus reader reported an error");
+ auto released=source->ReleaseReceipt();source->Cancel();
+ events.Release();control.Release();clock.Release();
+ graph->RemoveFilter(split);graph->RemoveFilter(audio);graph->RemoveFilter(sink);
+ graph.Release();split.Release();audio.Release();sink.Release();reader.Release();source.reset();
+ require(released->load(),"published reader release");
+ std::cout<<"{\"result\":\"PASS\",\"samples\":"<<count<<"}"<<std::endl;
+ CoUninitialize();return 0;
+}
+
 int main(int argc,char** argv)try{
+ if(argc==6 && std::string(argv[1])=="--published-webm")return publishedCapture(argv);
  if(argc==4)return fileCapture(argv);
  const auto selection=argc>=11?std::string(argv[8]):std::string();
  const bool packetAudio=selection=="packet-opus";

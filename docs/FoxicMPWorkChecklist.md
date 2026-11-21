@@ -9,10 +9,10 @@ progressive-ТЗ и семейного плана. Он считает резу�
 | Уровень | Всего | Готово | Не завершено | Активный план | Внешнее условие | Отложено |
 |---|---:|---:|---:|---:|---:|---:|
 | Задачи | 26 | 6 | 20 | 17 | 2 | 1 |
-| Подзадачи | 267 | 178 | 89 | 73 | 7 | 9 |
-| Подподзадачи | 353 | 152 | 201 | 183 | 13 | 5 |
-| **Все узлы трёх уровней** | **646** | **336** | **310** | 273 | 22 | 15 |
-| **Только конечные рабочие пункты** | **537** | **318** | **219** | 194 | 13 | 12 |
+| Подзадачи | 267 | 179 | 88 | 72 | 7 | 9 |
+| Подподзадачи | 353 | 153 | 200 | 182 | 13 | 5 |
+| **Все узлы трёх уровней** | **646** | **338** | **308** | 271 | 22 | 15 |
+| **Только конечные рабочие пункты** | **537** | **319** | **218** | 193 | 13 | 12 |
 
 Родитель и его дети — разные уровни, поэтому их сумма не является оценкой
 трудозатрат или процентом готовности продукта. Для движения работы полезнее
@@ -21,7 +21,7 @@ progressive-ТЗ и семейного плана. Он считает резу�
 ## Изменения относительно базы
 
 Добавлено задач / подзадач / подподзадач: **0 / 0 / 0**.
-Закрыто с базы по уровням: **0 / 0 / 1**.
+Закрыто с базы по уровням: **0 / 1 / 1**.
 Удалено: 0; повторно открыто: 0; сменило уровень: 0; изменено описание: 0.
 
 Сам исходный пересчёт — миграция известных работ, а не появление новых требований.
@@ -45,7 +45,7 @@ progressive-ТЗ и семейного плана. Он считает резу�
 |---|---|---|---:|---:|---:|---:|
 | P00 | Основа протокола и совместимость | готово | 13 / 13 | 0 | 0 | 0 |
 | P01 | Общий растущий fMP4 | готово | 5 / 5 | 0 | 0 | 0 |
-| P02 | Demux и непрерывный remux контейнеров | частично | 65 / 80 | 15 | 0 | 0 |
+| P02 | Demux и непрерывный remux контейнеров | частично | 66 / 80 | 14 | 0 | 0 |
 | P03 | Обычный MP4 и индексы | готово | 4 / 4 | 0 | 0 | 0 |
 | P04 | Аудиокодеки и самостоятельные потоки | частично | 21 / 36 | 15 | 0 | 0 |
 | P05 | Непоследовательная запись и большие ресурсы | частично | 6 / 16 | 10 | 0 | 0 |
@@ -70,7 +70,7 @@ progressive-ТЗ и семейного плана. Он считает резу�
 | F6 | Мультимедиа и платформенные ограничения | частично | 18 / 27 | 5 | 0 | 4 |
 | F7 | Общий цикл сборки и версии семейства | частично | 2 / 4 | 2 | 0 | 0 |
 
-**Следующий конкретный пункт очереди:** P02.C149.10 — Иные допустимые MP4/WebM layouts за пределами опубликованных строгих профилей; перечень заморозить до реализации.
+**Следующий конкретный пункт очереди:** P15.C146.01 — Свести waiting/replay/replacement/re-arm/failure сценарии всего поддержанного continuous корпуса.
 
 ## Полный список с подзадачами
 
@@ -151,7 +151,7 @@ progressive-ТЗ и семейного плана. Он считает резу�
     - **P02.C148.01** — **осталось**: Подключить production demux через confirmed local I/O для ещё не поддержанных входов. Источник: [ProgressiveCompletionChecklist.md:148](ProgressiveCompletionChecklist.md).
     - **P02.C148.02** — **осталось**: Подключить оставшиеся Qt/Classic decoder adapters без открытия частичного файла как обычного. Источник: [ProgressiveCompletionChecklist.md:148](ProgressiveCompletionChecklist.md).
     - **P02.C148.03** — **осталось**: Проверить limits/cancel/malformed/EOF для каждого вновь подключённого demux path. Источник: [ProgressiveCompletionChecklist.md:148](ProgressiveCompletionChecklist.md).
-  - **P02.C149** — **частично**: Обычные MP4/M4A/MOV, WebM/Matroska, MPEG-TS и их допустимые варианты вне нынешних узких профилей. Источник: [ProgressiveCompletionChecklist.md:149](ProgressiveCompletionChecklist.md).
+  - **P02.C149** — **готово**: Обычные MP4/M4A/MOV, WebM/Matroska, MPEG-TS и их допустимые варианты вне нынешних узких профилей. Источник: [ProgressiveCompletionChecklist.md:149](ProgressiveCompletionChecklist.md).
     - **P02.C149.01** — **готово**: Зафиксировать конечный перечень обязательных положительных container/codec/layout строк и точные исключения. Источник: [ProgressiveCompletionChecklist.md:149](ProgressiveCompletionChecklist.md), [ProgressiveRequiredMediaMatrix.md](ProgressiveRequiredMediaMatrix.md), [ProgressiveRequiredMediaMatrixValidation-2026-11-17.json](ProgressiveRequiredMediaMatrixValidation-2026-11-17.json).
     - **P02.C149.02** — **готово**: Обычный M4A: audio-only admission и progressive playback. Источник: [ProgressiveCompletionChecklist.md:149](ProgressiveCompletionChecklist.md), [ProgressiveM4A.md](ProgressiveM4A.md), [ProgressiveM4AValidation-2026-11-18.json](ProgressiveM4AValidation-2026-11-18.json).
     - **P02.C149.03** — **готово**: MOV: sample entries, edit lists и отличия структуры от MP4. Источник: [ProgressiveCompletionChecklist.md:149](ProgressiveCompletionChecklist.md), [ProgressiveIndexedMOV.md](ProgressiveIndexedMOV.md), [ProgressiveIndexedMOVValidation-2026-11-19.json](ProgressiveIndexedMOVValidation-2026-11-19.json).
@@ -161,7 +161,7 @@ progressive-ТЗ и семейного плана. Он считает резу�
     - **P02.C149.07** — **готово**: Matroska: lacing/CodecPrivate/Cues и track identity за пределами WebM. Источник: [ProgressiveCompletionChecklist.md:149](ProgressiveCompletionChecklist.md), [ProgressiveMatroskaStructures.md](ProgressiveMatroskaStructures.md), [ProgressiveMatroskaStructuresValidation-2026-11-19.json](ProgressiveMatroskaStructuresValidation-2026-11-19.json).
     - **P02.C149.08** — **готово**: MPEG-TS: continuous remux HEVC и предусмотренных MPEG-вариантов. Источник: [ProgressiveCompletionChecklist.md:149](ProgressiveCompletionChecklist.md), [ProgressiveGrowingTsExtended.md](ProgressiveGrowingTsExtended.md), [ProgressiveGrowingTsExtendedValidation-2026-11-19.json](ProgressiveGrowingTsExtendedValidation-2026-11-19.json).
     - **P02.C149.09** — **готово**: Separate/multi-input remux и обязательные ещё не покрытые muxed сочетания. Источник: [ProgressiveCompletionChecklist.md:149](ProgressiveCompletionChecklist.md), [ProgressiveSeparateInputs.md](ProgressiveSeparateInputs.md), [ProgressiveSeparateInputsValidation-2026-11-20.json](ProgressiveSeparateInputsValidation-2026-11-20.json).
-    - **P02.C149.10** — **осталось**: Иные допустимые MP4/WebM layouts за пределами опубликованных строгих профилей; перечень заморозить до реализации. Источник: [ProgressiveCompletionChecklist.md:149](ProgressiveCompletionChecklist.md).
+    - **P02.C149.10** — **готово**: Иные допустимые MP4/WebM layouts за пределами опубликованных строгих профилей; перечень заморозить до реализации. Источник: [ProgressiveCompletionChecklist.md:149](ProgressiveCompletionChecklist.md), [ProgressiveAdditionalMp4WebmLayouts.md](ProgressiveAdditionalMp4WebmLayouts.md), [ProgressiveAdditionalMp4WebmValidation-2026-11-21.json](ProgressiveAdditionalMp4WebmValidation-2026-11-21.json).
   - **P02.C150** — **осталось**: Явные native-progressive, progressive-remux, waiting, post-download и unsupported результаты. Источник: [ProgressiveCompletionChecklist.md:150](ProgressiveCompletionChecklist.md).
     - **P02.C150.01** — **осталось**: Различать native-progressive и progressive-remux по фактически выполненному path. Источник: [ProgressiveCompletionChecklist.md:150](ProgressiveCompletionChecklist.md).
     - **P02.C150.02** — **осталось**: Различать временное waiting и окончательные unsupported/corrupt/encrypted/missing-decoder. Источник: [ProgressiveCompletionChecklist.md:150](ProgressiveCompletionChecklist.md).

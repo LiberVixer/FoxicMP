@@ -530,10 +530,10 @@ int64_t CHarvesterSession::ReadyEnd() const {
     if(m_v2Bridge && m_v2Bridge->sparseRf64())return m_v2Bridge->sparseReadyEnd(m_position.load());
     std::lock_guard<std::mutex> lock(m_mutex);
     int64_t ready[harvester::MaxMediaTracks] = {};
-    const bool separateTs=m_v2Bridge && m_v2Bridge->hasSeparateTsInputs();
+    const bool independentEnd=m_v2Bridge && m_v2Bridge->hasIndependentTrackEnd();
     for(int track=0;size_t(track)<m_state.tracks.size();++track) {
         if(!m_state.tracks[track].required && (track!=m_selectedAudioTrack.load() || OptionalAudioFailed(track))){ready[track]=INT64_MAX;continue;}
-        if(separateTs && harvester::EndReady(m_state.tracks[track])){ready[track]=m_state.duration;continue;}
+        if(independentEnd && harvester::EndReady(m_state.tracks[track])){ready[track]=m_state.duration;continue;}
         // A validated finite AAC endpoint does not limit a longer video buffer.
         // Its completion is local to this track; the video still needs writer EOF.
         if(track==1 && m_continuousSource && m_continuousSource->hasAudio() && harvester::EndReady(m_state.tracks[track])){ready[track]=INT64_MAX;continue;}
@@ -622,6 +622,11 @@ int CHarvesterSession::SampleAt(int track,size_t index,harvester::Sample& sample
     if(index<samples.size()){sample=samples[index];return 1;}
     const auto& t=m_state.tracks[track];
     return harvester::EndReady(t) && m_fragments[track]->Position()==t.available ? 2 : 0;
+}
+bool CHarvesterSession::WebmOpusWindow(int track,size_t packet,int64_t position,uint64_t& begin,uint64_t& end,uint64_t& first) const {
+    if(!m_v2Bridge || !m_v2Bridge->nativeWebmOpusWindow(track))return false;
+    std::lock_guard<std::mutex> lock(m_mutex);
+    return m_fragments[track]->WebmOpusWindow(packet,position,begin,end,first);
 }
 size_t CHarvesterSession::SeekSample(int track,int64_t position) const {
     std::lock_guard<std::mutex> lock(m_mutex);const auto& samples=Samples(track);size_t found=0;

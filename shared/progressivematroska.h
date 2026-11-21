@@ -5,6 +5,8 @@
 
 namespace foxicmp { namespace progressive {
 struct MatroskaProfile : MuxedWebmProfile {
+    static bool AllowsOrigin(const std::string&,const std::string&){return false;}
+    static constexpr bool CanEndShortWebmTracks=false;
     struct Pair {std::string_view video,audio;const char* mode;};
     static constexpr Pair pairs[]={
         {"h264","","growing-matroska-h264-video"}, {"hevc","","growing-matroska-hevc-video"},

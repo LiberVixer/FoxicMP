@@ -17,6 +17,8 @@ private:
     std::array<size_t,2> emitted{};
     bool audioRoll=false,tailAllowed=false;
     bool audioOnly=false,videoOnly=false,quickTime=false,hevc=false,mpeg4Visual=false;
+    bool extended=false,av1=false,vp9=false;
+    std::array<int64_t,2> trackEnd{};
     std::vector<std::pair<uint64_t,uint64_t>> confirmed;
     Bytes audioDecoderInit;uint64_t audioTotal=0;
     uint64_t total=0,scanned=0,payloadStart=0,payloadEnd=0;
@@ -67,6 +69,7 @@ private:
         const auto type=entries[0].first;
         Check(k?type==FourCC("mp4a"):
               hevc?(type==FourCC("hvc1") || type==FourCC("hev1")):
+              av1?type==FourCC("av01"):vp9?type==FourCC("vp09"):
               type==FourCC(mpeg4Visual?"mp4v":"avc1"),"Indexed sample entry differs from declared codec");
         Check(entries[0].second.U32(4)==1,"Invalid indexed sample data reference");
         const auto sizes=table.One("stsz");const uint32_t fixed=sizes.U32(4),count=sizes.U32(8);
@@ -91,11 +94,15 @@ private:
         // Edit duration is a presentation boundary, not a decode-clock sum.
         // VFR/B-frame MP4 can legitimately have sum(stts) != mdhd.duration.
         uint64_t mediaEnd=duration;
+        if(extended)trackEnd[k]=Time100ns(int64_t(duration),scale);
         const auto edits=track.One("edts",true);
         if(edits.data){const auto list=edits.One("elst");const auto v=list.U32(0)>>24,n=list.U32(4);const size_t width=v?20:12;
             Check(v<=1 && (list.U32(0)&0xffffff)==0 && n>0 && n<=2 && list.size==8+n*width && movieScale,"Unsupported indexed edit list");bool found=false;
+            if(extended)trackEnd[k]=0;
             for(uint32_t i=0;i<n;++i){const size_t offset=8+i*width;const auto segment=v?list.U64(offset):list.U32(offset);const int64_t time=v?int64_t(list.U64(offset+8)):int32_t(list.U32(offset+4));
-                Check(segment>0 && list.U32(offset+(v?16:8))==0x10000,"Unsupported indexed edit rate/duration");if(time==-1 && !found)continue;
+                Check(segment>0 && segment<=uint64_t(INT64_MAX) && list.U32(offset+(v?16:8))==0x10000,"Unsupported indexed edit rate/duration");
+                if(extended)trackEnd[k]=AddTime(trackEnd[k],Time100ns(int64_t(segment),movieScale));
+                if(time==-1 && !found)continue;
                 Check(time>=0 && !found,"Unsupported indexed media-edit sequence");const auto whole=segment/movieScale,remainder=segment%movieScale;
                 Check(whole<=uint64_t(INT64_MAX)/scale,"Indexed edit range overflow");const auto length=whole*scale+(remainder*uint64_t(scale))/movieScale;
                 Check(length && length<=uint64_t(INT64_MAX) && uint64_t(time)<=uint64_t(INT64_MAX)-length,"Indexed edit end overflow");mediaEnd=uint64_t(time)+length;found=true;}
@@ -173,8 +180,8 @@ private:
             if(at>total || n>total-at)return false;uint64_t cursor=at,end=at+n;
             for(const auto& r:confirmed){if(r.first>cursor)break;if(r.first+r.second>cursor)cursor=(std::min)(end,r.first+r.second);if(cursor==end)return true;}return n==0;};
         harvester::mp4index::Located found;
-        try{found=harvester::mp4index::Locate(read,available,total,tailAllowed,quickTime);}
-        catch(const harvester::mp4index::NeedRange&){if(tailAllowed)throw;return false;}
+        try{found=harvester::mp4index::Locate(read,available,total,tailAllowed,quickTime,extended);}
+        catch(const harvester::mp4index::NeedRange&){if(tailAllowed || extended)throw;return false;}
         const auto& ftyp=found.ftyp;const auto& movie=found.movie;payloadStart=found.payloadStart;payloadEnd=found.payloadEnd;
         ValidateRanges(prefix);
         const BoxData moov{movie.data(),movie.size()};Check(!moov.One("mvex",true).data && !moov.One("pssh",true).data,"Fragmented/encrypted MP4 declared as ordinary indexed MP4");
@@ -208,7 +215,7 @@ private:
             Bytes header;U32(header,uint32_t(bytes+8));U32(header,FourCC("mdat"));Memory(view,std::move(header));
             for(size_t i=first;i<last;++i){const auto& p=all[i];Check(p.size<=uint64_t(INT64_MAX)-view.bytes,"Indexed virtual offset overflow");view.spans.push_back({view.bytes,p.size,p.offset,{}});view.bytes+=p.size;}
             view.index.Update([&](uint64_t at,void* out,size_t n){return ReadAt(read,k,at,out,n);},
-                              view.bytes,int(k),false,0,hevc,false,false,false,false,false,false,false,false,false,false,mpeg4Visual);
+                              view.bytes,int(k),false,0,hevc,av1,vp9,false,false,false,false,false,false,false,false,mpeg4Visual);
             first=last;
         }
     }
@@ -217,9 +224,18 @@ public:
     void SetQuickTime(bool standaloneVideo,const std::string& codec) {
         quickTime=true;videoOnly=standaloneVideo;hevc=codec=="hevc";mpeg4Visual=codec=="mpeg4-part2";
     }
+    void SetExtended(const std::string& codec,const std::vector<std::pair<uint64_t,uint64_t>>& ranges,uint64_t length) {
+        extended=true;hevc=codec=="hevc";av1=codec=="av1";vp9=codec=="vp9";
+        if(!initialized)tailAllowed=length!=0;
+        confirmed=ranges;
+        if(length)SetLength(length);
+    }
     void SetTailRanges(const std::vector<std::pair<uint64_t,uint64_t>>& ranges){tailAllowed=true;confirmed=ranges;}
     void ValidateRanges(uint64_t prefix)const{if(tailAllowed && payloadEnd)for(const auto& r:confirmed)if(r.first>prefix)Check(r.first>=payloadEnd,"Only metadata beyond mdat may be published separately");}
-    void SetLength(uint64_t value){Check(value && value<=uint64_t(INT64_MAX) && (!total || value==total),"Indexed MP4 requires an immutable known source length");total=value;}
+    void SetLength(uint64_t value){Check(value && value<=uint64_t(INT64_MAX) && (!total || value==total) &&
+        (!extended || !initialized || tailAllowed || value==payloadEnd),"Indexed MP4 length disagrees with its media envelope");total=value;}
+    int64_t Duration() const{return (std::max)(trackEnd[0],trackEnd[1]);}
+    bool TrackEnded(unsigned k) const{return initialized && extended && trackEnd[k]<Duration() && emitted[k]==packets[k]->size();}
     bool Initialized() const{return initialized;}
     size_t Fragments() const{return fragments;}
     uint64_t Position() const{return scanned;}
@@ -240,8 +256,9 @@ public:
             if(left<right)std::memcpy(bytes+size_t(left-at),"free"+size_t(left-i->offset-4),size_t(right-left));
         }return true;
     }
-    void Update(const Read& read,uint64_t prefix,bool complete,const Validate& validate){Check(total && prefix>=scanned && prefix<=total && prefix-scanned<=16777216,"Indexed MP4 prefix/append exceeds bounds");scanned=prefix;ValidateRanges(prefix);
+    void Update(const Read& read,uint64_t prefix,bool complete,const Validate& validate){Check((total || extended) && prefix>=scanned && (!total || prefix<=total) && prefix-scanned<=16777216,"Indexed MP4 prefix/append exceeds bounds");scanned=prefix;ValidateRanges(prefix);
         if(!initialized && !Initialize(read,prefix,validate)){Check(!complete,"Completed indexed MP4 lacks initialization");return;}
+        Check(!extended || tailAllowed || prefix<=payloadEnd,"Published bytes exceed the sized mdat envelope");
         for(unsigned k=audioOnly?1:0;k<(videoOnly?1u:2u);++k)Append(k,read,prefix);
         if(complete)Check(prefix==total && (audioOnly || emitted[0]==packets[0]->size()) &&
                           (videoOnly || emitted[1]==packets[1]->size()),"Completed indexed MP4 has unavailable samples");

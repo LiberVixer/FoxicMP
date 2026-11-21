@@ -2070,3 +2070,10 @@ P02.C149.09 проверяет H.264/HEVC с AAC-LC в отдельных fMP4 �
 в отдельных WebM. Для раздельного MPEG-TS добавлена виртуальная проекция
 в fMP4. [Контракт SDK 1.114](ProgressiveSeparateInputs.md) ·
 [Проверка](ProgressiveSeparateInputsValidation-2026-11-20.json)
+
+## 21 ноября 2026. Дополнительные структуры MP4 и WebM
+
+P02.C149.10 охватывает зафиксированные структуры M04 и W03. Состояние
+по редакциям подтверждено на растущих источниках схемы 2 и в декодерах
+libmpv и DirectShow. [Перечень структур](ProgressiveAdditionalMp4WebmLayouts.md) ·
+[Проверка и обновление Linux](ProgressiveAdditionalMp4WebmValidation-2026-11-21.json)

@@ -463,7 +463,15 @@ Window::Window(Profile &p, std::function<void(const QString &)> systemHandler,
     pausedByMinimize = false;
     if (progressive) {
       if (natural) {
-        const bool complete = progressive->status().complete;
+        const auto source = progressive->status();
+        const bool complete = source.complete;
+        if (!complete && source.error.isEmpty() && progressiveTracksReady &&
+            source.duration<=0.125 && source.available>=source.duration &&
+            progressive->playbackDetails().value("mediaMode")=="standalone-webm-opus") {
+          progressiveShortOpusEof = true;
+          state->setText(uiTr("Ожидание подтверждения окончания загрузки…"));
+          return;
+        }
         if (!complete)
           lastError = uiTr("Ошибка: неподтверждённый конец источника");
         releaseProgressive(complete ? "finished" : "error");

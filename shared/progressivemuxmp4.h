@@ -4,6 +4,8 @@
 #include "progressivemuxscalar.h"
 namespace foxicmp { namespace progressive {
 struct MuxedMp4Profile {
+    static bool AllowsOrigin(const std::string&,const std::string&){return false;}
+    static constexpr bool CanEndShortWebmTracks=false;
     using Layout=harvester::muxmp4::Layout;
     static constexpr uint64_t MaxAppend=16777216,Tolerance=0;
     static void CheckResource(const Resource&){}

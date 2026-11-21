@@ -49,6 +49,10 @@ public:
     uint64_t Position() const {return webmIndex?webmIndex->Position():position;}
     const std::vector<Sample>& Samples() const {return webmIndex?webmIndex->Samples():samples;}
     bool Initialized() const {return webmIndex?webmIndex->Initialized():initialized;}
+    bool OpusEndTrimObserved() const{return webmIndex && webmIndex->OpusEndTrimObserved();}
+    bool WebmOpusWindow(size_t packet,int64_t position,uint64_t& begin,uint64_t& end,uint64_t& first) const {
+        return webmIndex && webmIndex->OpusWindow(packet,position,begin,end,first);
+    }
     // Repeated decoder snapshots must reuse geometrically sized storage rather
     // than allocate a new, slightly larger sample array for every publication.
     void ReserveSamplesForCopy(size_t count) {

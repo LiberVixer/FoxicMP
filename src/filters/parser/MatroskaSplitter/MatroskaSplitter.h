@@ -45,10 +45,10 @@ class CMatroskaSplitterOutputPin
     CComPtr<IProgressivePcmControl> m_opusControl;
     CComPtr<IProgressivePacketOpusControl> m_packetOpusControl;
     CComPtr<IProgressiveGrowingOpusControl> m_growingOpusControl;bool m_opusGrowing=false;
-    uint64_t m_opusBegin=0,m_opusEnd=0,m_opusFirst=0;bool m_opusPending=false;
+    uint64_t m_opusBegin=0,m_opusEnd=0,m_opusFirst=0;bool m_opusPending=false,m_indexedWebmOpus=false;
     void ClearOpusWindow();
 public:
-    void SetOpusWindow(IHarvesterReader*,uint64_t,uint64_t,uint64_t,bool growing=false);
+    void SetOpusWindow(IHarvesterReader*,uint64_t,uint64_t,uint64_t,bool growing=false,bool indexedWebm=false);
     HRESULT DeliverPacket(std::unique_ptr<CPacket> p) override;
     HRESULT DeliverEndFlush() override;
 	CMatroskaSplitterOutputPin(std::vector<CMediaType>& mts, LPCWSTR pName, CBaseFilter* pFilter, CCritSec* pLock, HRESULT* phr);

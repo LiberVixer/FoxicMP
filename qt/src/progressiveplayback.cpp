@@ -103,11 +103,14 @@ bool Window::openProgressiveSource(const std::shared_ptr<ProgressiveSource> &nex
 QJsonObject Window::progressivePlaybackStatus() const {
   if (!progressive) return {{"active", false}, {"state", "stopped"}};
   const auto status = progressive->status();
-  const bool heldSparseEnd=progressive->sparseRf64() &&
+  const auto details=progressive->playbackDetails();
+  const bool heldEnd=(progressive->sparseRf64() ||
+      (status.duration<=0.125 && details.value("mediaMode")=="standalone-webm-opus")) &&
       (progressiveUserPause || pausedByMinimize || progressivePendingSeek>=0);
   const QString playback = !status.error.isEmpty() ? "error"
       : status.cancelled ? "cancelled"
-      : status.complete && !heldSparseEnd && player->get("eof-reached").toBool() ? "finished"
+      : status.complete && !heldEnd && player->get("eof-reached").toBool() ? "finished"
+      : progressiveShortOpusEof ? "buffering"
       : !status.connected ? "waiting-downloader"
       : !progressiveStarted || stopped || progressiveBuffering ? "buffering"
       : progressiveUserPause || pausedByMinimize ? "paused" : "playing";
@@ -115,7 +118,8 @@ QJsonObject Window::progressivePlaybackStatus() const {
           {"connected", status.connected}, {"complete", status.complete},
           {"durationSeconds", status.duration}, {"availableSeconds", progressive->availableEnd(pos)},
           {"positionSeconds", pos}, {"error", status.error}};
-  const auto details=progressive->playbackDetails();for(auto it=details.begin();it!=details.end();++it)result[it.key()]=it.value();
+  if(progressiveShortOpusEof)result["waitingForWriterComplete"]=true;
+  for(auto it=details.begin();it!=details.end();++it)result[it.key()]=it.value();
   if (details.value("mediaMode") == "standalone-mp3-gapless") {
     auto index = result.value("mp3Index").toObject();
     index["gaplessTrimApplied"] = progressiveTracksReady && player->pcmWindowActive();
@@ -166,6 +170,7 @@ QJsonObject Window::progressivePlaybackStatus() const {
   result["audioSelection"]=QJsonObject{{"count",count},{"index",index}};return result;
 }
 void Window::releaseProgressive(const QString &state) {
+  progressiveShortOpusEof = false;
   progressiveAttachedAudio.clear();progressiveAudioRequests.clear();progressiveMediaMenuStamp.clear();
   progressiveAttachedSubtitles.clear();
   progressiveSubtitleRequests.clear();
@@ -337,6 +342,10 @@ void Window::updateProgressive() {
     state->setToolTip(lastError);
     return;
   }
+  if(progressiveShortOpusEof) {
+    if(status.complete)emit player->ended(true);
+    return;
+  }
   duration = status.duration;
   const bool m4aSeek=progressive->playbackDetails().contains("m4aWindow");
   const auto seekDelta=pos-progressiveSeekTarget;
@@ -349,8 +358,9 @@ void Window::updateProgressive() {
   timeline->position = progressiveSeekTarget >= 0 ? progressiveSeekTarget : pos;
   timeline->available = status.available;
   timeline->update();
+  const bool fullTimelineReady = status.available > 0 && status.duration > 0 && status.available >= status.duration - 0.0001;
   if (!progressiveStarted) {
-    if (!status.connected || (progressivePendingSeek<0 && !status.complete && status.available < 10))
+    if (!status.connected || (progressivePendingSeek<0 && !status.complete && !fullTimelineReady && status.available < 10))
       return;
     progressiveStarted = true;progressiveTracksReady=false;
     progressiveStreaming = !status.complete;
@@ -370,6 +380,7 @@ void Window::updateProgressive() {
     if(media.size()>2)for(int i=1;i<media.size();++i){const auto track=media[i].toObject();if(!track.value("ready").toBool() || progressiveAudioLoadErrors.contains(track.value("id").toString()))continue;audioFiles.append(url+(i==1?"/audio":"/track/"+QString::number(i)));progressiveAttachedAudio.insert(track.value("id").toString());}
     const bool single=media.size()==1;
     const bool audioOnly=single && media[0].toObject().value("kind")=="audio";
+    const auto mode=details.value("mediaMode").toString();
     QMap<QString,QString> options;
     if(!single)options["audio-files-append"]=url+"/audio";
     else {options["aid"]=audioOnly?QStringLiteral("auto"):QStringLiteral("no");options["vid"]=audioOnly?QStringLiteral("no"):QStringLiteral("auto");}
@@ -380,6 +391,14 @@ void Window::updateProgressive() {
       for(auto file:audioFiles){file.replace("\\","\\\\");file.replace(separator,QString("\\")+separator);escaped.append(file);}
       options.clear();options["audio-files"]=escaped.join(separator);
       options["aid"]=progressiveRestoreAudio=="no"?QStringLiteral("no"):QStringLiteral("1");
+    }
+    if(mode=="standalone-webm-opus" || mode=="growing-muxed-webm-vp9-opus") {
+      // libmpv consumes FFmpeg's frame skip side data itself. Manual skip
+      // keeps both head and tail trim when the same Opus packet carries them.
+      options["ad-lavc-o"]="flags2=+skip_manual";
+      options["audio-demuxer"]="lavf";
+      options["initial-audio-sync"]="no";
+      if(audioOnly && status.duration<=0.125)options["keep-open"]="yes";
     }
     if(progressive->confirmedByteSeek()) {
       // Keep AVIO seekable without MOV scanning the growing tail for an index.
@@ -561,13 +580,15 @@ void Window::updateProgressive() {
   // not that stale clock, so a tail wait stays visible and another seek can
   // retire the blocked readers. positionSeconds remains the real decoder clock.
   const double ahead = progressive->availableEnd(progressiveSeekTarget >= 0 ? progressiveSeekTarget : pos) - (progressiveSeekTarget >= 0 ? progressiveSeekTarget : pos);
-  if (!status.connected || (!status.complete && ahead < 1))
+  if (!status.connected || (!status.complete && !fullTimelineReady && ahead < 1))
     progressiveBuffering = true;
-  else if (status.complete || ahead >= 5)
+  else if (status.complete || fullTimelineReady || ahead >= 5)
     progressiveBuffering = false;
   const bool pause =
       progressiveBuffering || progressiveUserPause || pausedByMinimize;
-  if(progressive->sparseRf64() && status.complete && !pause &&
+  const bool heldDecoderEnd=progressive->sparseRf64() ||
+      (status.duration<=0.125 && mediaDetails.value("mediaMode")=="standalone-webm-opus");
+  if(heldDecoderEnd && status.complete && !pause &&
       progressivePendingSeek<0 && progressiveTracksReady && player->get("eof-reached").toBool()) {
     player->command({"stop"});
     emit player->ended(true);

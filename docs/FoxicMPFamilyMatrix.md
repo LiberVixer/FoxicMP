@@ -2051,3 +2051,13 @@ Windows Classic, Windows Qt и Linux Qt воспроизводят раздел�
 WebM и MPEG-TS из матрицы I01. Для TS оба источника проверяются и
 проецируются независимо, сохраняя общий таймлайн. [Контракт](ProgressiveSeparateInputs.md) ·
 [Протокол](ProgressiveSeparateInputsValidation-2026-11-20.json)
+
+## 21 ноября 2026. Дополнительные структуры MP4 и WebM
+
+Linux Qt, Windows Qt и Windows Classic воспроизводят обычный MP4 с
+частично опубликованным головным индексом или подтверждённым хвостовым
+индексом. Пары H.264, HEVC, VP9 и AV1 с AAC-LC проверены с неизвестной
+длительностью и ранним концом аудиодорожки. Проверены WebM/Opus с
+ненулевой отметкой начала, одним пакетом и одним видеокадром с дальнейшим
+аудио. [Структуры и вызов плеера](ProgressiveAdditionalMp4WebmLayouts.md) ·
+[Проверки по редакциям](ProgressiveAdditionalMp4WebmValidation-2026-11-21.json)

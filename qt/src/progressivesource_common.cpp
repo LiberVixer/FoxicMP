@@ -134,7 +134,13 @@ int64_t ProgressiveSource::read(int track, uint64_t offset, char *buffer,
         }
         return result;
       }
-      if (harvester::EndReady(item))
+      // libavformat must reach the finite file boundary to open a one-packet
+      // audio stream. This is decoder EOF only. The writer still owns session
+      // completion, and the playback window keeps the decoder attached.
+      const bool finiteOpus = v2Bridge && item.audio && item.total &&
+          item.available == item.total && currentStatus.duration <= 0.125 &&
+          v2Bridge->nativeWebmOpusWindow(track);
+      if (harvester::EndReady(item) || finiteOpus)
         return offset == item.total ? 0 : -1;
     }
     if (interrupted) changed.wait_for(lock, std::chrono::milliseconds(50));
@@ -174,7 +180,7 @@ ProgressiveSource::Status ProgressiveSource::indexStatus(const harvester::Snapsh
     result.mediaComplete[i]=harvester::EndReady(track);
     if (!track.required) continue;
     complete=complete && result.mediaComplete[i];
-    if(!(result.mediaComplete[i] && v2Bridge && v2Bridge->hasSeparateTsInputs()))
+    if(!(result.mediaComplete[i] && v2Bridge && v2Bridge->hasIndependentTrackEnd()))
       end=std::min(end,result.mediaAvailable[i]);
   }
   result.duration = double(duration) / 10000000.;

@@ -7,7 +7,8 @@
 #include <string>
 
 int main(int argc, char** argv) {
-    if (argc != 5 && argc != 8) return 2; // input, output, rate, channels[, first, end, decodeStartSeconds]
+    const bool opus = argc == 6 && std::string(argv[5]) == "--webm-opus";
+    if (argc != 5 && argc != 8 && !opus) return 2; // input, output, rate, channels[, first, end, decodeStartSeconds]
     mpv_handle* player = mpv_create();
     if (!player) return 3;
     int result = 1;
@@ -30,6 +31,10 @@ int main(int argc, char** argv) {
         option("audio-display", "no");
         option("ytdl", "no");
         option("terminal", "no");
+        if (opus) {
+            option("demuxer", "lavf");
+            option("ad-lavc-o", "flags2=+skip_manual");
+        }
         if (argc == 8) {
             const auto number = [](const char* value) {
                 const std::string text(value);

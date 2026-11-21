@@ -70,6 +70,7 @@ public:
     size_t ContinuousOpusPacketCount()const;
     bool ContinuousDerivedOpus()const;
     bool ContinuousOpusEnded()const;
+    bool WebmOpusWindow(int track,size_t packet,int64_t position,uint64_t& begin,uint64_t& end,uint64_t& first)const;
     bool AllowsAacPcmWindow(int track=1)const;
     bool AacPcmWindowApplied()const {harvester::pcm::AacWindow plan;return AacPcmPlan(plan) && WaitForSingleObject(m_cancel,0)!=WAIT_OBJECT_0 && m_pcmState.load()==3;}
     bool Mp3PcmPlan(uint64_t& begin,uint64_t& end,uint32_t& rate)const {

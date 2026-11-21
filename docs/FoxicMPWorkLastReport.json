@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "baselineDate": "2026-11-17",
   "nextWork": {
-    "id": "P02.C149.10",
-    "title": "Иные допустимые MP4/WebM layouts за пределами опубликованных строгих профилей; перечень заморозить до реализации"
+    "id": "P15.C146.01",
+    "title": "Свести waiting/replay/replacement/re-arm/failure сценарии всего поддержанного continuous корпуса"
   },
   "levels": {
     "1": {
@@ -16,17 +16,17 @@
     },
     "2": {
       "total": 267,
-      "done": 178,
-      "remaining": 89,
-      "active": 73,
+      "done": 179,
+      "remaining": 88,
+      "active": 72,
       "blocked": 7,
       "deferred": 9
     },
     "3": {
       "total": 353,
-      "done": 152,
-      "remaining": 201,
-      "active": 183,
+      "done": 153,
+      "remaining": 200,
+      "active": 182,
       "blocked": 13,
       "deferred": 5
     }
@@ -826,7 +826,7 @@
     },
     "P02.C149": {
       "level": 2,
-      "status": "partial",
+      "status": "done",
       "title": "Обычные MP4/M4A/MOV, WebM/Matroska, MPEG-TS и их допустимые варианты вне нынешних узких профилей.",
       "terminal": false,
       "additionType": "migration",
@@ -906,11 +906,11 @@
     },
     "P02.C149.10": {
       "level": 3,
-      "status": "todo",
+      "status": "done",
       "title": "Иные допустимые MP4/WebM layouts за пределами опубликованных строгих профилей; перечень заморозить до реализации",
       "terminal": true,
       "additionType": "migration",
-      "changeReason": ""
+      "changeReason": "Реализованы и приняты M04 и W03. 42 прогона плееров, 20 отдельных проверок управления Qt, 24 проверки проекций на Linux и Windows и точный сэмпл Opus в трёх декодерах. Новых ID нет."
     },
     "P02.C150": {
       "level": 2,
@@ -5203,22 +5203,22 @@
   },
   "total": {
     "total": 646,
-    "done": 336,
-    "remaining": 310,
-    "active": 273,
+    "done": 338,
+    "remaining": 308,
+    "active": 271,
     "blocked": 22,
     "deferred": 15
   },
   "leaves": {
     "total": 537,
-    "done": 318,
-    "remaining": 219,
-    "active": 194,
+    "done": 319,
+    "remaining": 218,
+    "active": 193,
     "blocked": 13,
     "deferred": 12
   },
   "sourceCheckboxes": 324,
   "sourceLists": 8,
   "aliases": 8,
-  "reportedAtUtc": "2026-11-20T10:19:03.403622+00:00"
+  "reportedAtUtc": "2026-11-21T02:42:12.009056+00:00"
 }

@@ -1344,9 +1344,16 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 149
+        },
+        {
+          "path": "docs/ProgressiveAdditionalMp4WebmLayouts.md"
+        },
+        {
+          "path": "docs/ProgressiveAdditionalMp4WebmValidation-2026-11-21.json"
         }
       ],
-      "status": "todo"
+      "status": "done",
+      "changeReason": "Реализованы и приняты M04 и W03. 42 прогона плееров, 20 отдельных проверок управления Qt, 24 проверки проекций на Linux и Windows и точный сэмпл Opus в трёх декодерах. Новых ID нет."
     },
     {
       "id": "P02.C150",

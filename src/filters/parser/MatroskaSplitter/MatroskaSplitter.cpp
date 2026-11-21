@@ -3068,11 +3068,10 @@ HRESULT CMatroskaSplitterOutputPin::DeliverNewSegment(REFERENCE_TIME tStart, REF
 	return __super::DeliverNewSegment(tStart, tStop, dRate);
 }
 
-// Version 2 of the internal PCM control is reserved for this validated Opus
-// profile. Ordinary WebM and MP3/AAC callers retain their existing behavior.
-void CMatroskaSplitterOutputPin::ClearOpusWindow(){if(m_opusReader)m_opusReader->GetSession()->ReportPcmState(0);m_opusReader.Release();m_opusControl.Release();m_growingOpusControl.Release();m_packetOpusControl.Release();m_opusGrowing=false;m_opusPending=false;}
+// The PCM window consumes the validated raw Opus sample clock.
+void CMatroskaSplitterOutputPin::ClearOpusWindow(){if(m_opusReader)m_opusReader->GetSession()->ReportPcmState(0);m_opusReader.Release();m_opusControl.Release();m_growingOpusControl.Release();m_packetOpusControl.Release();m_opusGrowing=false;m_opusPending=false;m_indexedWebmOpus=false;}
 HRESULT CMatroskaSplitterOutputPin::DeliverEndFlush(){CAutoLock lock(&m_opusLock);ClearOpusWindow();return __super::DeliverEndFlush();}
-void CMatroskaSplitterOutputPin::SetOpusWindow(IHarvesterReader* reader,uint64_t begin,uint64_t end,uint64_t first,bool growing){CAutoLock lock(&m_opusLock);m_opusReader=reader;m_opusBegin=begin;m_opusEnd=end;m_opusFirst=first;m_opusGrowing=growing;m_opusPending=true;}
+void CMatroskaSplitterOutputPin::SetOpusWindow(IHarvesterReader* reader,uint64_t begin,uint64_t end,uint64_t first,bool growing,bool indexedWebm){CAutoLock lock(&m_opusLock);m_opusReader=reader;m_opusBegin=begin;m_opusEnd=end;m_opusFirst=first;m_opusGrowing=growing;m_opusPending=true;m_indexedWebmOpus=indexedWebm;}
 HRESULT CMatroskaSplitterOutputPin::DeliverPacket(std::unique_ptr<CPacket> packet){
     CAutoLock lock(&m_opusLock);
     if(m_opusPending){
@@ -3081,11 +3080,16 @@ HRESULT CMatroskaSplitterOutputPin::DeliverPacket(std::unique_ptr<CPacket> packe
         m_opusControl=CComQIPtr<IProgressivePcmControl>(owner);
         if(m_opusReader->GetSession()->ContinuousPacketOpus())m_packetOpusControl=CComQIPtr<IProgressivePacketOpusControl>(owner);
         if(m_opusGrowing)m_growingOpusControl=CComQIPtr<IProgressiveGrowingOpusControl>(owner);
-        if(!m_opusControl || (m_opusReader->GetSession()->ContinuousPacketOpus()?(!m_packetOpusControl || FAILED(m_packetOpusControl->ArmPacketOpus(m_opusReader->GetSession()->ContinuousOpusPreSkip(),m_opusBegin,m_opusEnd,m_opusFirst))):m_opusGrowing?(!m_growingOpusControl || FAILED(m_growingOpusControl->ArmGrowingOpus(m_opusBegin,m_opusEnd,m_opusFirst))):FAILED(m_opusControl->ArmPcmWindow(2,m_opusBegin,m_opusEnd,48000,m_opusFirst)))){m_opusReader->GetSession()->Fail("Decoder has no compatible Opus PCM window");m_pSplitter->NotifyEvent(EC_ERRORABORT,VFW_E_UNSUPPORTED_AUDIO,0);return VFW_E_UNSUPPORTED_AUDIO;}
+        if(!m_opusControl || (m_indexedWebmOpus?(!m_growingOpusControl || FAILED(m_opusControl->ArmPcmWindow(3,m_opusBegin,m_opusEnd,48000,m_opusFirst))):m_opusReader->GetSession()->ContinuousPacketOpus()?(!m_packetOpusControl || FAILED(m_packetOpusControl->ArmPacketOpus(m_opusReader->GetSession()->ContinuousOpusPreSkip(),m_opusBegin,m_opusEnd,m_opusFirst))):m_opusGrowing?(!m_growingOpusControl || FAILED(m_growingOpusControl->ArmGrowingOpus(m_opusBegin,m_opusEnd,m_opusFirst))):FAILED(m_opusControl->ArmPcmWindow(2,m_opusBegin,m_opusEnd,48000,m_opusFirst)))){m_opusReader->GetSession()->Fail("Decoder has no compatible Opus PCM window");m_pSplitter->NotifyEvent(EC_ERRORABORT,VFW_E_UNSUPPORTED_AUDIO,0);return VFW_E_UNSUPPORTED_AUDIO;}
         m_opusPending=false;m_opusReader->GetSession()->ReportPcmState(1);
     }
     if(m_opusGrowing && m_opusReader){
-        const auto end=m_opusReader->GetSession()->ContinuousOpusPreSkip()+m_opusReader->GetSession()->ContinuousOpusSamples();
+        const auto session=m_opusReader->GetSession();
+        auto end=session->ContinuousOpusPreSkip()+session->ContinuousOpusSamples();
+        if(m_indexedWebmOpus){
+            uint64_t begin=0,first=0;
+            if(!session->WebmOpusWindow(m_opusReader->GetTrack(),0,0,begin,end,first))return E_INVALIDARG;
+        }
         if(m_opusReader->GetSession()->ContinuousPacketOpus()?(!m_packetOpusControl || FAILED(m_packetOpusControl->AdvancePacketOpus((std::max)(m_opusEnd,end)))):(!m_growingOpusControl || FAILED(m_growingOpusControl->AdvanceGrowingOpus((std::max)(m_opusEnd,end))))){m_opusReader->GetSession()->Fail("Growing Opus PCM window failed");m_pSplitter->NotifyEvent(EC_ERRORABORT,E_INVALIDARG,0);return E_INVALIDARG;}
     }
     const auto result=__super::DeliverPacket(std::move(packet));
@@ -3152,6 +3156,11 @@ bool CMatroskaSplitterFilter::ProgressiveWebmLoop(IHarvesterReader* reader) {
     if(m_pTrackEntryMap.size()!=1)return false;
     const auto id=m_pTrackEntryMap.begin()->first;CComQIPtr<IAsyncReader> bytes=reader;
     const auto samples=reader->GetTrack()==1?reader->GetSession()->ContinuousOpusSamples():0;
+    uint64_t begin=0,end=0,first=0;
+    if(reader->GetSession()->WebmOpusWindow(reader->GetTrack(),m_progressiveSample,m_rtStart,begin,end,first)){
+        auto pin=GetOutputPin(id);if(!pin)return false;
+        static_cast<CMatroskaSplitterOutputPin*>(pin)->SetOpusWindow(reader,begin,(std::max)(end,begin+1),first,true,true);
+    }
     if(samples){
         const auto time=uint64_t((std::max)(REFERENCE_TIME(0),m_rtStart));const auto target=time/10000000*48000+((time%10000000)*48000+5000000)/10000000;
         if(target>=samples && (!reader->GetSession()->ContinuousDerivedOpus() || reader->GetSession()->ContinuousOpusEnded()))m_progressiveSample=reader->GetSession()->ContinuousPacketOpus()?reader->GetSession()->ContinuousOpusPacketCount():size_t((samples+1271)/960);

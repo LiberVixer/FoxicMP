@@ -187,7 +187,7 @@ def rejection_cases(args):
     return names
 
 
-def ordinary(args, media=corpus, label='MOV'):
+def ordinary(args, media=corpus, label='MOV', short_cases=()):
     rows = []
     registration = None
     if args.edition == 'classic':
@@ -202,7 +202,9 @@ def ordinary(args, media=corpus, label='MOV'):
             for name, _, raw, model, groups, scales, publisher in media(args.corpus, args.case):
                 folder = root/name
                 folder.mkdir()
-                cut = prefix_at(groups, scales, 13)
+                short = name in short_cases
+                origin = Fraction(int(model['timeline']['timestampOffset']),10000000)
+                cut = len(raw) if short else prefix_at(groups, scales, 13+origin)
                 value = publisher(model, raw, folder, cut)
                 preview = V2PreviewSession(peer.client, str(folder), title=f'Private {label} {name}')
                 try:
@@ -214,14 +216,17 @@ def ordinary(args, media=corpus, label='MOV'):
                         return state
                     def progressed():
                         state = status()
-                        if state['state']=='playing' and state['positionSeconds']>=10.1:
+                        started = state['state']=='playing' or short and state.get('waitingForWriterComplete')
+                        if started and (short or state['positionSeconds']>=10.1):
+                            if not any(int(value)>0 for value in state['decoderIoBytes'].values()):
+                                return None
                             return state
                     viewed = wait(progressed, name+' before complete', 24)
                     peak = metrics(peer.process.pid)
-                    assert not viewed['complete'] and int(viewed['decoderIoBytes']['video'])>0, viewed
-                    if len(model['tracks'])==2:
-                        assert int(viewed['decoderIoBytes']['audio'])>0, viewed
-                    if args.edition == 'classic':
+                    assert not viewed['complete'], viewed
+                    for track in model['tracks']:
+                        assert int(viewed['decoderIoBytes'][track['kind']])>0, viewed
+                    if args.edition == 'classic' and not short:
                         post_command(peer.process.pid, 888)  # ID_PLAY_PAUSE
                         paused = {}
                         def capture_pause():
@@ -246,7 +251,7 @@ def ordinary(args, media=corpus, label='MOV'):
                     wait(lambda: status()['state']=='finished', name+' natural EOF', 18)
                     assert (folder/'source.part').read_bytes()==raw
                     rows.append(dict(case=name, beforeCompleteSeconds=viewed['positionSeconds'],
-                                     naturalEof=True, classicPauseSeek=args.edition=='classic', processAtTenSeconds=peak))
+                                     naturalEof=True, classicPauseSeek=args.edition=='classic' and not short, processAtTenSeconds=peak))
                 finally:
                     receipt=preview.close(timeout=2)
                     assert receipt['released'], receipt

@@ -4,6 +4,8 @@
 #include "progressivemuxscalar.h"
 namespace foxicmp { namespace progressive {
 struct MuxedWebmProfile {
+    static bool AllowsOrigin(const std::string& video,const std::string& audio){return video=="vp9" && audio=="opus";}
+    static constexpr bool CanEndShortWebmTracks=true;
     using Layout=harvester::muxwebm::Layout;
     static constexpr uint64_t MaxAppend=16777216,Tolerance=10000;
     static void CheckResource(const Resource&){}
