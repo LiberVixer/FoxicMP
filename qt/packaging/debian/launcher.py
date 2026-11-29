@@ -18,16 +18,18 @@ def stage_payload(source, destination):
     with (destination / '.package-update.lock').open('a+b') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         marker = destination / '.payload-id'
-        if marker.exists() and marker.read_bytes() == stamp:
-            return
+        same_payload = marker.is_file() and marker.read_bytes() == stamp
+        files = [p for p in source.rglob('*') if p.is_file() and p != source / '.payload-id']
+        if any(p.name == 'FoxicMPQt.ini' for p in files):
+            raise RuntimeError('A Debian payload must not contain a personal profile')
+        if same_payload:
+            files = [p for p in files if not (destination / p.relative_to(source)).is_file()]
+            if not files:
+                return
         # Publish dependencies/helpers before the new capability-bearing EXE.
         # Existing viewers keep their old inode; no process is stopped here.
-        for original in sorted(source.rglob('*'), key=lambda p: (p == source/'foxicmp-qt', p.as_posix())):
-            if not original.is_file() or original.name == '.payload-id':
-                continue
+        for original in sorted(files, key=lambda p: (p == source/'foxicmp-qt', p.as_posix())):
             relative = original.relative_to(source)
-            if original.name == 'FoxicMPQt.ini':
-                raise RuntimeError('A Debian payload must not contain a personal profile')
             target = destination / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             fd, temp = tempfile.mkstemp(prefix='.package-', dir=target.parent)

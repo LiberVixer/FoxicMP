@@ -156,6 +156,7 @@ void Window::closePlaybackFile() {
   currentItem = nullptr;
   currentId.clear();
   current.clear();
+  localMp4Chapters.clear();
   currentIndex = -1;
   pendingResume = -1;
   stopped = true;

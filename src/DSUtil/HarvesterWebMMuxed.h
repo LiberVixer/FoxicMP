@@ -34,6 +34,7 @@ private:
     bool explicitVideoDuration=false;
     bool singleVideo=false;
     bool matroskaProfile=false;
+    bool reuseVerifiedCluster=false;
     Bytes ebml,info;std::array<Bytes,2> entries;
     uint64_t position=0,scanned=0,segmentData=0,segmentEnd=UINT64_MAX;
     uint64_t matroskaLength=0;
@@ -240,6 +241,16 @@ private:
             at+=size_t(child.end);
         }
         Check(!clock.empty() && (!selected[0].empty() || !selected[1].empty()),"Cluster lacks timestamp/media blocks");
+        // Both projected indexes parse this cluster before publication. Use
+        // the bytes already read and verified above. The decoder still reads
+        // through the integrity-checked source after the index is committed.
+        const Read indexRead=[&](uint64_t at,void* out,size_t count) {
+            if(reuseVerifiedCluster && at>=e.data && RangeReady(at-e.data,count,raw.size())){
+                std::memcpy(out,raw.data()+size_t(at-e.data),count);
+                return true;
+            }
+            return read(at,out,count);
+        };
         for(unsigned k=0;k<2;++k){
             if(selected[k].empty())continue;
             Check(clock.size()+sizes[k]<=MaxCluster,"Projected Cluster exceeds 16 MiB");
@@ -249,7 +260,7 @@ private:
                 Check(span.length<=uint64_t(INT64_MAX)-view.bytes,"Virtual EBML overflow");
                 span.offset=view.bytes;view.bytes+=span.length;view.spans.push_back(std::move(span));
             }
-            view.index.Update([&](uint64_t at,void* out,size_t n){return ReadAt(read,k,at,out,n);},
+            view.index.Update([&](uint64_t at,void* out,size_t n){return ReadAt(indexRead,k,at,out,n);},
                 view.bytes,int(k),false,0,explicitVideoDuration,matroskaProfile);
         }
     }
@@ -274,6 +285,7 @@ private:
         unknownScan=0;unknownChildren=0;return true;
     }
 public:
+    void ReuseVerifiedClustersForIndex(){reuseVerifiedCluster=true;}
     void ConfigureMatroska(bool videoOnly,uint64_t length){
         Check(!started || (matroskaProfile && singleVideo==videoOnly),"Matroska track layout changed");
         matroskaProfile=true;singleVideo=videoOnly;matroskaLength=length;

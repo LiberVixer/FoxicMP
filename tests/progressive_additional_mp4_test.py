@@ -1,5 +1,6 @@
 """Additional ordinary MP4 layouts under the confirmed-byte playback contract."""
 import argparse
+import copy
 from fractions import Fraction
 import json
 from pathlib import Path
@@ -110,6 +111,39 @@ def bounds(args):
     return results
 
 
+def index_metadata_limits(runner, raw, model, groups):
+    start, size, _, header = next(box for box in boxes(raw) if box[2] == b'moov')
+    assert start + size == len(raw) and header == 8
+    cut = max(int(group[0]['pos']) + int(group[0]['size']) for group in groups)
+    checks = []
+    for extra, expected in ((2*1024*1024, 'waiting-index'), (4*1024*1024, 'unsupported_media')):
+        padding = extra.to_bytes(4, 'big') + b'free' + bytes(extra-8)
+        padded = raw[:start] + (size+extra).to_bytes(4, 'big') + raw[start+4:] + padding
+        plan = copy.deepcopy(model)
+        plan['resources'][0]['length'] = str(len(padded))
+        with tempfile.TemporaryDirectory(prefix='foxicmp-large-mp4-index-') as directory:
+            root = Path(directory)
+            data = root/'data'
+            data.mkdir()
+            rpc = Rpc([runner, '--registry', str(root/'readers')])
+            try:
+                partial = publish_tail(plan, padded, data, cut, tail_bytes=size+extra-1)
+                answer = rpc('open', directory=str(data), session=partial)
+                assert answer['code'] == expected, answer
+                readers = lambda: rpc('readers', version=1, sessionId=plan['sessionId'], generation='1')['readers']
+                assert not readers()
+                if expected == 'waiting-index':
+                    value = publish_tail(plan, padded, data, cut, previous=partial)
+                    assert rpc('open', directory=str(data), session=value)['ok']
+                    assert len(readers()) == 1
+                    rpc('release')
+                    assert not readers()
+                checks.append(expected)
+            finally:
+                rpc.close()
+    return checks
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--prepare', action='store_true')
@@ -132,4 +166,7 @@ if __name__ == '__main__':
             result = dict(rows=controls(args, corpus))
         else:
             result = dict(rows=native(args, corpus), bounds=bounds(args))
+            for name, _, raw, plan, groups, _, _ in corpus(args.corpus, args.case):
+                if name == 'h264-tail':
+                    result['indexMetadataLimits'] = index_metadata_limits(args.runner, raw, plan, groups)
         args.report.write_text(json.dumps(dict(result='PASS', **result), indent=2)+'\n')

@@ -31,6 +31,7 @@ class QListWidget;
 class QDockWidget;
 class QMenu;
 class QToolButton;
+class QWheelEvent;
 class QProcess;
 class QProgressDialog;
 class QSystemTrayIcon;
@@ -167,13 +168,21 @@ private:
   void openOnlinePlaylistDialog();
   void goToTime();
   void resizeVideo(double scale);
-  void showFullscreenControls();
+  void fullscreenPointerMoved(const QPoint &global);
+  void hideFullscreenPanel();
   void applyShortcuts();
   void buildInputActions();
   void setupMediaRemote();
   MediaRemote *mediaRemote = nullptr;
   void attachInputPreferences(QTabWidget *, QList<std::function<void()>> *);
   bool inputEvent(QObject *, QEvent *);
+  bool inputWheel(QWheelEvent *, bool overVideo);
+  void dispatchWheel(int delta, bool vertical, Qt::KeyboardModifiers,
+                     bool volumeOnly);
+  void configureOutsideWheel();
+  bool receivesOutsideWheel() const;
+  void outsideWheel(int delta, Qt::KeyboardModifiers);
+  QObject *outsideWheelMonitor = nullptr;
   QString mouseCommand(const QString &gesture,
                        Qt::KeyboardModifiers modifiers = Qt::NoModifier) const;
   void dispatchInputCommand(const QString &id);
@@ -296,7 +305,13 @@ private:
   QString chapterStatus() const;
   void attachTitlePreferences(QTabWidget *, QList<std::function<void()>> *);
   QString titleMetadata;
-  void applyPanelVisibility(bool reveal = true);
+  void applyPanelVisibility();
+  void positionBottomPanel();
+  bool fullscreenPanelContains(const QPoint &global) const;
+  QWidget *bottomPanel = nullptr;
+  bool bottomPanelOverVideo = false;
+  bool fullscreenPanelHovered = false;
+  QPoint lastFullscreenPointer;
   void attachWindowPreferences(QTabWidget *, QList<std::function<void()>> *);
   void setupWindowPresentation();
   void keepWindowOnScreen();
@@ -384,7 +399,7 @@ private:
   int horizontalWheelRemainder = 0;
   bool wheelWasFullscreen = false;
   Qt::KeyboardModifiers lastWheelModifiers = Qt::NoModifier;
-  QTimer *hideControls = nullptr, *clickTimer = nullptr,
+  QTimer *hideCursor = nullptr, *clickTimer = nullptr,
          *mouseHoldTimer = nullptr;
   bool mouseHoldActive = false, mouseHoldConsumed = false;
   double mouseHoldPreviousSpeed = 1;
@@ -423,9 +438,14 @@ private:
   QStringList shuffleTrail;
   int shuffleCursor = -1;
   QString current, currentId, lastError, expectedPlaybackSource;
+  QVariantList localMp4Chapters;
   int currentIndex = -1;
   bool paused = false, stopped = true, wasMaximized = false;
   double pos = 0, duration = 0;
+#ifdef Q_OS_LINUX
+  double pausedChapterSeek = -1;
+#endif
+  double seekClockPosition(double decoderPosition) const;
   double loopA = -1, loopB = -1, sessionSpeed = 1;
   int filePlays = 0, playlistPlays = 0;
   bool pausedByMinimize = false, holdAfterLoad = false,

@@ -1,4 +1,5 @@
 // Asynchronous diagnostic bridge for the v2 I/O adapter. GPL-3.0-or-later.
+// Explicit production packet preparation is retained for decoder adapters.
 // Does NOT activate playback or expose media bytes through IPC.
 #pragma once
 #include "progressivesegmentstager.h"
@@ -19,6 +20,8 @@ class ResourceProbeManager {
         std::deque<std::string> updates;
         uint64_t appliedRevision=0;unsigned waitMs=0;
         std::shared_ptr<const std::vector<char>> remuxArtifact;
+        std::shared_ptr<const BackendPacketArtifact> packetArtifact;
+        std::shared_ptr<const BackendDecoderArtifact> decoderArtifact;
         bool indexMode=false;std::string indexResource,indexResult;
         bool mediaMode=false;BackendProbeQuery mediaQuery;std::string mediaResult;
         bool segmentMode=false,segmentDemux=true;std::string segmentTrack,segmentCode,segmentReason,segmentInit,segmentResource,segmentSha;
@@ -33,7 +36,7 @@ class ResourceProbeManager {
         ~Job(){stop.store(true);requestCancel();if(worker.joinable())worker.join();}
         void requestCancel() {
             cancel.store(true);
-            std::shared_ptr<ResourceSource> active;{std::lock_guard<std::mutex> lock(mutex);active=source.lock();if(finished && remuxArtifact){remuxArtifact.reset();mediaResult=BackendResult("cancelled",mediaQuery,0);if(phase=="finished")phase="cancelled";}}
+            std::shared_ptr<ResourceSource> active;{std::lock_guard<std::mutex> lock(mutex);active=source.lock();if(finished && (remuxArtifact || packetArtifact || decoderArtifact)){remuxArtifact.reset();packetArtifact.reset();decoderArtifact.reset();mediaResult=BackendResult("cancelled",mediaQuery,0);if(phase=="finished")phase="cancelled";}}
             if(active)active->cancel();changed.notify_all();
         }
         void apply(ResourceSource& active,SegmentStager* stager=nullptr) {
@@ -77,10 +80,17 @@ class ResourceProbeManager {
                 }
                 if(mediaMode) {
                     for(;;) {
-                        apply(*active);std::vector<char> staged;auto result=ProbeBackend(*active,mediaQuery,cancel,&staged);
-                        if(cancel.load() || stop.load()){result=BackendResult("cancelled",mediaQuery,0);staged.clear();}
+                        apply(*active);std::vector<char> staged;std::shared_ptr<BackendPacketArtifact> packets;std::string result;
+                        if(mediaQuery.packets){
+                            packets=std::make_shared<BackendPacketArtifact>();std::vector<char> decoderBytes;
+                            auto decoderStage=std::make_shared<BackendDecoderArtifact>();
+                            auto decoded=DemuxBackendPackets(*active,mediaQuery.resource,mediaQuery.format,mediaQuery.packetLimit,cancel,[&](BackendDemuxEvent&& event){packets->append(std::move(event));},[&]{apply(*active);},mediaQuery.decoder?&decoderBytes:nullptr);
+                            if(decoded.code=="data" && mediaQuery.decoder){rapidjson::Document adapter;adapter.Parse(decoded.decoderJson.c_str());decoderStage->container=adapter["container"].GetString();decoderStage->sourceEof=decoded.eof;decoderStage->bytes=std::make_shared<const std::vector<char>>(std::move(decoderBytes));{std::lock_guard<std::mutex> lock(mutex);decoderArtifact=decoderStage;}}
+                            result=decoded.json();if(decoded.code!="data")packets.reset();else{Sha256 hash;for(const auto& event:packets->events)if(event.kind=="packet")hash.update(event.blobs[0].data(),event.blobs[0].size());rapidjson::Document summary;summary.Parse(result.c_str());summary.AddMember("packetPayloadSha256",Value(hash.hex().c_str(),summary.GetAllocator()),summary.GetAllocator());result=lease_detail::Encode(summary);}
+                        }else result=ProbeBackend(*active,mediaQuery,cancel,&staged);
+                        if(cancel.load() || stop.load()){result=BackendResult("cancelled",mediaQuery,0);staged.clear();packets.reset();std::lock_guard<std::mutex> lock(mutex);decoderArtifact.reset();}
                         rapidjson::Document value;value.Parse(result.c_str());const std::string code=value["code"].GetString();
-                        {std::lock_guard<std::mutex> lock(mutex);mediaResult=std::move(result);remuxArtifact=staged.empty()?nullptr:std::make_shared<const std::vector<char>>(std::move(staged));}
+                        {std::lock_guard<std::mutex> lock(mutex);mediaResult=std::move(result);packetArtifact=std::move(packets);remuxArtifact=staged.empty()?nullptr:std::make_shared<const std::vector<char>>(std::move(staged));}
                         if(code=="cancelled"){terminal="cancelled";break;}
                         if(!BackendWaiting(code)){if(code!="data"){terminal="error";failure=code;}break;}
                         if(std::chrono::steady_clock::now()>=deadline)break;
@@ -116,6 +126,7 @@ class ResourceProbeManager {
             {
                 std::lock_guard<std::mutex> lock(mutex);
                 if(source.expired() && readers.empty())released->store(true);
+                if(cancel.load() || stop.load()){terminal="cancelled";failure.clear();remuxArtifact.reset();packetArtifact.reset();decoderArtifact.reset();if(mediaMode)mediaResult=BackendResult("cancelled",mediaQuery,0);}
                 finished=true;phase=terminal;error=failure;
             }
             changed.notify_all();
@@ -131,7 +142,7 @@ class ResourceProbeManager {
                         resource_detail::Check(reply.IsObject() && reply.HasMember("ok") && reply["ok"].IsBool() && reply["ok"].GetBool(),"receipt-cleanup-failed","Cannot acknowledge a closed resource receipt");
                         forgotten.insert(reader);
                     }
-                    std::lock_guard<std::mutex> lock(mutex);remuxArtifact.reset();phase="forgotten";error.clear();done.store(true);break;
+                    std::lock_guard<std::mutex> lock(mutex);remuxArtifact.reset();packetArtifact.reset();decoderArtifact.reset();phase="forgotten";error.clear();done.store(true);break;
                 }catch(const Error& e){std::lock_guard<std::mutex> lock(mutex);phase="error";error=e.code;}
                 catch(const std::exception&){std::lock_guard<std::mutex> lock(mutex);phase="error";error="receipt-cleanup-failed";}
             }
@@ -164,7 +175,7 @@ class ResourceProbeManager {
                 allReadable=finished && segmentCode=="data" && error.empty();
             }
             if(indexMode){rapidjson::Document value;value.Parse(indexResult.empty()?"{}":indexResult.c_str());if(cancel.load()){value.SetObject();auto& ia=value.GetAllocator();value.AddMember("code","cancelled",ia);value.AddMember("priorityRanges",Value(rapidjson::kArrayType),ia);}if(!value.HasMember("code"))value.AddMember("code",Value((error.empty()?phase:error).c_str(),value.GetAllocator()),value.GetAllocator());allReadable=finished && value["code"].IsString() && std::string(value["code"].GetString())=="data" && error.empty() && phase!="cancelled";out.AddMember("index",Value(value,a),a);}
-            if(mediaMode){rapidjson::Document value;value.Parse(mediaResult.empty()?"{}":mediaResult.c_str());if(!value.HasMember("code"))value.AddMember("code",Value((error.empty()?phase:error).c_str(),value.GetAllocator()),value.GetAllocator());allReadable=finished && value["code"].IsString() && std::string(value["code"].GetString())=="data" && error.empty() && (!mediaQuery.remux || bool(remuxArtifact));if(value.HasMember("remux") && value["remux"].IsObject())value["remux"].AddMember("retained",bool(remuxArtifact),value.GetAllocator());out.AddMember("media",Value(value,a),a);}
+            if(mediaMode){rapidjson::Document value;value.Parse(mediaResult.empty()?"{}":mediaResult.c_str());if(!value.HasMember("code"))value.AddMember("code",Value((error.empty()?phase:error).c_str(),value.GetAllocator()),value.GetAllocator());allReadable=finished && value["code"].IsString() && std::string(value["code"].GetString())=="data" && error.empty() && (!mediaQuery.remux || bool(remuxArtifact)) && (!mediaQuery.packets || bool(packetArtifact)) && !cancel.load();if(value.HasMember("remux") && value["remux"].IsObject())value["remux"].AddMember("retained",bool(remuxArtifact),value.GetAllocator());if(mediaQuery.packets){value.AddMember("retained",bool(packetArtifact),value.GetAllocator());}out.AddMember("media",Value(value,a),a);}
             out.AddMember("reads",reads,a);out.AddMember("allReadable",allReadable,a);return lease_detail::Encode(out);
         }
     };
@@ -178,6 +189,14 @@ public:
         std::lock_guard<std::mutex> serialized(dispatch);if(!job || job->id!=id)return nullptr;
         std::lock_guard<std::mutex> lock(job->mutex);return job->finished && job->phase=="finished"?job->remuxArtifact:nullptr;
     }
+    std::shared_ptr<const BackendPacketArtifact> stagedPackets(const std::string& id) {
+        std::lock_guard<std::mutex> serialized(dispatch);if(!job || job->id!=id)return nullptr;
+        std::lock_guard<std::mutex> lock(job->mutex);return job->finished && job->phase=="finished" && !job->cancel.load()?job->packetArtifact:nullptr;
+    }
+    std::shared_ptr<const BackendDecoderArtifact> stagedDecoder(const std::string& id){
+        std::lock_guard<std::mutex> serialized(dispatch);if(!job || job->id!=id)return nullptr;
+        std::lock_guard<std::mutex> lock(job->mutex);return job->finished && job->phase=="finished" && !job->cancel.load()?job->decoderArtifact:nullptr;
+    }
     std::string request(const std::filesystem::path& registry,const std::string& json) {
         std::lock_guard<std::mutex> serialized(dispatch);
         try {
@@ -187,6 +206,11 @@ public:
             resource_detail::Check(d.HasMember("version") && d["version"].IsUint() && d["version"].GetUint()==1 && d.HasMember("action"),"invalid_request","Expected API version 1");
             const auto action=Text(d["action"],"action",32);
             if(action=="resourceProbe") {
+                if(d.HasMember("capabilities")){
+                    Keys(d,"request",{"version","action","capabilities"});
+                    const auto mode=Text(d["capabilities"],"capabilities");Require(mode=="packet-demux-v1" || mode=="packet-copy-v1","capabilities","Unknown preparation capability","invalid_request");
+                    rapidjson::Document caps;caps.Parse(mode=="packet-copy-v1"?BackendPacketDecoderCapabilities():BackendPacketDemuxCapabilities());caps.AddMember("ok",true,caps.GetAllocator());return lease_detail::Encode(caps);
+                }
                 Keys(d,"request",{"version","action","session","sessionDirectory","reads"},{"waitMilliseconds","requestId","segment","media","index"});
                 const auto requestId=d.HasMember("requestId")?Id(d["requestId"],"requestId",true):lease_detail::RandomId();
                 rapidjson::StringBuffer canonical;rapidjson::Writer<rapidjson::StringBuffer> writer(canonical);Canonical(d,writer);

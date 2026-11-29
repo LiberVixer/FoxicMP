@@ -95,8 +95,9 @@ public:
     static bool ExtendedDeclared(const std::string& json){return ExtendedIndex && HasHint(json,"mp4-indexed");}
     static bool Declared(const std::string& json){return HasHint(json,Profile::Hint()) || ExtendedDeclared(json);}
     static void CheckProfile(const std::string& json){Plan(json);}
-    SharedMuxedBridge(const std::filesystem::path& root,const std::filesystem::path& receipts,const std::string& json,typename Layout::Validate validation):registry(receipts),validate(std::move(validation)) {
-        auto next=Plan(json);supported(next->prefix<=Profile::MaxAppend,"Initial muxed prefix exceeds 16 MiB");source=std::make_shared<ResourceSource>(root,receipts,json);
+    SharedMuxedBridge(const std::filesystem::path& root,const std::filesystem::path& receipts,const std::string& json,typename Layout::Validate validation,Layout layout=Layout()):registry(receipts),validate(std::move(validation)) {
+        auto next=Plan(json);next->layout=std::move(layout);
+        supported(next->prefix<=Profile::MaxAppend,"Initial muxed prefix exceeds 16 MiB");source=std::make_shared<ResourceSource>(root,receipts,json);
         try {materialize(*next,nullptr);Require(next->layout.Initialized() && !next->layout.tracks[0].index.Samples().empty() && (next->audio.empty() || !next->layout.tracks[1].index.Samples().empty()),Profile::Tag(),"Wait for initialization and complete media on required tracks","waiting_initialization");current=std::move(next);}
         catch(const Error&){cleanup();throw;}catch(const std::exception& e){cleanup();throw Error("unsupported_media",Profile::Tag(),e.what());}
     }
@@ -105,6 +106,23 @@ public:
     std::string videoCodec() const{return std::atomic_load(&current)->video;}
     std::string audioCodec() const{return std::atomic_load(&current)->audio;}
     bool extendedIndex() const{return std::atomic_load(&current)->extended;}
+    uint64_t completeIndexedSize() const {
+        const auto p=std::atomic_load(&current);
+        return p->extended && p->complete ? p->prefix : 0;
+    }
+    int64_t readCompleteIndexed(uint64_t at,void* data,size_t count) {
+        try {
+            check();
+            const auto p=std::atomic_load(&current);
+            if(!p->extended || !p->complete || !data || at>p->prefix)return -1;
+            const auto length=size_t((std::min)({uint64_t(count),p->prefix-at,uint64_t(65536)}));
+            if(!length)return 0;
+            exact(p->resource,at,data,length);
+            decoderBytes[0].fetch_add(length);
+            return int64_t(length);
+        }catch(const Error& e){if(e.code!="cancelled")fail(e.code);return -1;}
+        catch(...){fail("muxed-read-error");return -1;}
+    }
     harvester::Snapshot snapshot() const{return std::atomic_load(&current)->legacy;}
     bool readIndex(unsigned k,uint64_t at,void* data,size_t count){try{const auto p=std::atomic_load(&current);return read(*p,k,at,data,count);}catch(const Error& e){if(e.code!="cancelled")fail(e.code);return false;}catch(...){fail("muxed-index-error");return false;}}
     int64_t readPayload(unsigned k,uint64_t at,void* data,size_t count,bool decoder=false) {

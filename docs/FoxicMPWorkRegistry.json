@@ -1,7 +1,23 @@
 {
   "schemaVersion": 1,
   "baselineDate": "2026-11-17",
-  "scope": "Known documented FoxicMP family work and progressive specification through SDK1.106; no Harvester edits",
+  "scope": "Known FoxicMP family work including expansion specification 2026-11-22 (FX-01..14/AT-01..16); no Harvester edits",
+  "harvesterIntegrationScope": {
+    "date": "2026-11-23",
+    "document": "docs/foxicmp-expansion-spec-20261123-ru.md",
+    "definition": "docs/foxicmp-integration-scope-20261123.json",
+    "requiredEditions": [
+      "linux-qt",
+      "windows-classic"
+    ],
+    "excludedEditions": [
+      "windows-qt"
+    ],
+    "otherStandaloneFamilyRequirementsPreserved": true
+  },
+  "retired": {
+    "P16.C350.02": "23.11.2026: explicit user rule removes Windows Qt from Harvester download/progressive integration; Linux Qt and Windows Classic remain required. Requirement withdrawn, not completed. Historical frozen owners and evidence are retained; see docs/foxicmp-integration-scope-20261123.json."
+  },
   "nodes": [
     {
       "id": "P00",
@@ -10,6 +26,10 @@
       "sources": [
         {
           "path": "docs/ProgressiveCompletionChecklist.md"
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 426
         }
       ]
     },
@@ -100,6 +120,10 @@
       "sources": [
         {
           "path": "docs/ProgressiveCompletionChecklist.md"
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 288
         }
       ]
     },
@@ -215,7 +239,13 @@
           "line": 29
         }
       ],
-      "status": "done"
+      "status": "done",
+      "linuxAuditFixValidation": {
+        "date": "2026-11-27",
+        "scope": "Qt Linux headless discovery, local release and retry",
+        "document": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md",
+        "evidence": "_bin/linux-audit-fix-20261127/validation.json"
+      }
     },
     {
       "id": "P00.C030",
@@ -657,6 +687,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 117
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 247
         }
       ],
       "status": "done"
@@ -1056,6 +1090,14 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 146
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 366
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 497
         }
       ]
     },
@@ -1067,9 +1109,47 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 146
+        },
+        {
+          "path": "docs/ProgressiveContinuousCorpusResilience-2026-11-22.md"
+        },
+        {
+          "path": "docs/ProgressiveContinuousCorpusResilienceValidation-2026-11-22.json"
+        },
+        {
+          "path": "tests/progressive_continuous_corpus_resilience.py"
+        },
+        {
+          "path": "tests/progressive_stream_completion_race.py"
+        },
+        {
+          "path": "tools/verify_continuous_corpus_resilience.py"
         }
       ],
-      "status": "todo"
+      "status": "done",
+      "changeReason": "22.11.2026: 29 существующих public continuous modes ×6 canonical lifecycle scenarios ×3 editions,522 принятых сценария. Реальное partial-file waiting/resume/manual pause, same-writer re-arm/lost replies/replay, replacement и track/resource/worker failure с реальными filesClosed. Исправлены EOF/complete race и bounded OS-exit observation после pipe failure. Один Windows Qt сценарий повторён после уточнения quiescence в стенде на тех же бинарниках; исходный combined driver exit1 и targeted exit0 не скрыты. Linux EXE/worker обновлены атомарно с backup;727 прочих файлов сохранены и installed smoke6/6. Это mode-level canonical regression; полная media/shutdown/crash/soak/physical/E2E приёмка не закрывается.",
+      "boundedResult": {
+        "date": "2026-11-22",
+        "modes": 29,
+        "editions": [
+          "linux-qt",
+          "windows-qt",
+          "windows-classic"
+        ],
+        "scenariosPerMode": 6,
+        "acceptedScenarios": 522,
+        "acceptedProfileProcesses": 87,
+        "profileProcessAttempts": 88,
+        "originalWindowsCombinedDriverExit": 1,
+        "targetedWindowsQtExit": 0,
+        "newCapabilities": false,
+        "newWorkIds": false,
+        "harvesterChanged": false,
+        "linuxInstalled": true,
+        "fullExpandedMediaAcceptance": false,
+        "physicalAvMeasured": false,
+        "shutdownAndSoakAccepted": false
+      }
     },
     {
       "id": "P15.C146.02",
@@ -1115,6 +1195,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 148
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 135
         }
       ]
     },
@@ -1126,9 +1210,55 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 148
+        },
+        {
+          "path": "docs/ProgressivePacketDemux-2026-11-22.md"
+        },
+        {
+          "path": "docs/ProgressivePacketDemuxValidation-2026-11-22.json"
+        },
+        {
+          "path": "shared/progressivepacketdemux.h"
+        },
+        {
+          "path": "tools/progressive_packet_demux.h"
+        },
+        {
+          "path": "tests/progressive_packet_demux_conformance.py"
+        },
+        {
+          "path": "tests/progressive_packet_demux_player.py"
+        },
+        {
+          "path": "tools/verify_packet_demux.py"
         }
       ],
-      "status": "todo"
+      "status": "done",
+      "changeReason": "22.11.2026: общий production packet demux через parent-owned confirmed ResourceSource подключён к asynchronous preparation в настоящих LQ/WQ/WC.17 hints/19 inputs, extradata/payload/PTS/DTS/flags/side data, bounded pipes/consumer, waiting update и cancel/release.7512 Linux и7230 Windows native packets сверены со своими bounded ffprobe; actual apps19cases each, normal exits0. Первые duration/discovery/transport отказы1/8/1 и Xvfb PATH2 сохранены, лимиты не повышены. Linux EXE+demux worker обновлены атомарно,727 остальных файлов неизменны, Windows installed trees/HKCU1772keys сохранены, задача удалена. Закрыта demux foundation, не decoder adapters C148.02, path matrix C148.03 или619-row playback. Harvester не менялся, новых IDs/профилей нет.",
+      "boundedResult": {
+        "date": "2026-11-22",
+        "editions": [
+          "linux-qt",
+          "windows-qt",
+          "windows-classic"
+        ],
+        "demuxHints": 17,
+        "inputsPerEdition": 19,
+        "nativePacketsLinux": 7512,
+        "nativePacketsWindows": 7230,
+        "playerNormalExitCodes": [
+          0,
+          0,
+          0
+        ],
+        "decoderConnected": false,
+        "newPlaybackProfiles": false,
+        "mediaMatrixAcceptance": false,
+        "productionChanged": true,
+        "harvesterChanged": false,
+        "newWorkIds": false,
+        "linuxProtectedFiles": 727
+      }
     },
     {
       "id": "P02.C148.02",
@@ -1138,9 +1268,58 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 148
+        },
+        {
+          "path": "docs/ProgressivePacketDecoderAdapters-2026-11-22.md"
+        },
+        {
+          "path": "docs/ProgressivePacketDecoderAdaptersValidation-2026-11-22.json"
+        },
+        {
+          "path": "tools/progressive_packet_decoder.h"
+        },
+        {
+          "path": "shared/preparedclip.h"
+        },
+        {
+          "path": "tests/progressive_packet_decoder_conformance.py"
+        },
+        {
+          "path": "tests/progressive_packet_decoder_playback.py"
+        },
+        {
+          "path": "tests/progressive_packet_decoder_player.py"
+        },
+        {
+          "path": "tools/verify_packet_decoder_adapters.py"
         }
       ],
-      "status": "todo"
+      "status": "done",
+      "changeReason": "22.11.2026: packet-copy-v1 подключает confirmed production packets к штатным libmpv и DirectShow decoder adapters через bounded memory MP4/Matroska/MP3. 19 полных входов и один физически неполный MP4 проверены в LQ/WQ/WC: play/pause/seek/resume/cancel, normal exits0; native Linux/MinGW точный PCM и1800 video frames, Qt host changing frames/audio clocks. Исправлены shared presentation origin и Classic memory CMD_SEEK. Linux EXE+2workers установлены атомарно с backup,726 остальных файлов сохранены; Windows private copies/HKCU сохранены. Закрыто подключение bounded adapters, не generic continuous append,619-row acceptance или C148.03. Harvester не менялся, новых IDs/профилей нет.",
+      "boundedResult": {
+        "date": "2026-11-22",
+        "editions": [
+          "linux-qt",
+          "windows-qt",
+          "windows-classic"
+        ],
+        "fullInputsPerEdition": 19,
+        "partialInputsPerEdition": 1,
+        "playerNormalExitCodes": [
+          0,
+          0,
+          0
+        ],
+        "decoderAdaptersConnected": true,
+        "boundedClip": true,
+        "genericContinuousPlayback": false,
+        "newNamedPlaybackProfiles": false,
+        "mediaMatrixAcceptance": false,
+        "productionChanged": true,
+        "harvesterChanged": false,
+        "newWorkIds": false,
+        "linuxProtectedFiles": 726
+      }
     },
     {
       "id": "P02.C148.03",
@@ -1150,6 +1329,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 148
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 398
         }
       ],
       "status": "todo"
@@ -1162,6 +1345,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 149
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 162
         }
       ]
     },
@@ -1293,6 +1480,10 @@
         },
         {
           "path": "docs/ProgressiveMatroskaStructuresValidation-2026-11-19.json"
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 204
         }
       ],
       "status": "done",
@@ -1312,6 +1503,10 @@
         },
         {
           "path": "docs/ProgressiveGrowingTsExtendedValidation-2026-11-19.json"
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 204
         }
       ],
       "status": "done",
@@ -1350,6 +1545,10 @@
         },
         {
           "path": "docs/ProgressiveAdditionalMp4WebmValidation-2026-11-21.json"
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 204
         }
       ],
       "status": "done",
@@ -1363,6 +1562,14 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 150
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 135
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 426
         }
       ]
     },
@@ -1410,6 +1617,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 151
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 135
         }
       ]
     },
@@ -1626,6 +1837,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 165
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 267
         }
       ],
       "status": "done"
@@ -1638,6 +1853,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 166
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 267
         }
       ],
       "status": "done"
@@ -1650,6 +1869,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 167
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 267
         }
       ],
       "status": "done"
@@ -1782,6 +2005,14 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 178
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 135
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 267
         }
       ]
     },
@@ -1841,6 +2072,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 178
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 366
         }
       ],
       "status": "todo"
@@ -1903,7 +2138,14 @@
           "line": 183
         }
       ],
-      "status": "done"
+      "status": "done",
+      "linuxTsMemoryValidation": {
+        "date": "2026-11-27",
+        "scope": "Linux Qt: общие блоки TS-индекса при пополнении; диагноз на паузе и итоговый 600-секундный прогон",
+        "edition": "linux-qt",
+        "evidence": "_bin/linux-ts-memory-20261127/validation.json",
+        "report": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md"
+      }
     },
     {
       "id": "P02.C186",
@@ -1925,6 +2167,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 203
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 204
         }
       ],
       "status": "done"
@@ -1936,6 +2182,10 @@
       "sources": [
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
+          "line": 204
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
           "line": 204
         }
       ],
@@ -1973,6 +2223,14 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 210
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 162
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 288
         }
       ]
     },
@@ -2525,6 +2783,14 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 248
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 135
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 204
         }
       ]
     },
@@ -2560,6 +2826,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 248
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 267
         }
       ],
       "status": "todo"
@@ -2572,6 +2842,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 249
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 135
         }
       ]
     },
@@ -2607,6 +2881,14 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 250
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 204
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 398
         }
       ]
     },
@@ -2654,6 +2936,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 251
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 398
         }
       ]
     },
@@ -2689,6 +2975,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 255
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 288
         }
       ]
     },
@@ -2748,6 +3038,14 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 256
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 204
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 288
         }
       ]
     },
@@ -2795,6 +3093,18 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 257
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 247
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 288
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 351
         }
       ]
     },
@@ -2830,6 +3140,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 258
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 247
         }
       ]
     },
@@ -2865,6 +3179,14 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 258
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 288
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 351
         }
       ],
       "status": "todo"
@@ -2877,6 +3199,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 262
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 222
         }
       ]
     },
@@ -2924,6 +3250,14 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 263
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 162
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 222
         }
       ]
     },
@@ -2971,6 +3305,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 264
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 222
         }
       ]
     },
@@ -3018,6 +3356,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 265
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 222
         }
       ]
     },
@@ -3065,6 +3407,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 269
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 222
         }
       ]
     },
@@ -3100,6 +3446,14 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 270
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 222
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 288
         }
       ]
     },
@@ -3135,6 +3489,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 271
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 222
         }
       ]
     },
@@ -3170,6 +3528,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 275
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 351
         }
       ]
     },
@@ -3217,6 +3579,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 276
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 351
         }
       ]
     },
@@ -3252,6 +3618,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 277
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 351
         }
       ]
     },
@@ -3287,6 +3657,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 278
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 351
         }
       ]
     },
@@ -3322,6 +3696,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 282
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 304
         }
       ]
     },
@@ -3393,6 +3771,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 283
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 304
         }
       ]
     },
@@ -3440,6 +3822,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 284
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 304
         }
       ]
     },
@@ -3499,6 +3885,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 285
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 304
         }
       ]
     },
@@ -3546,6 +3936,14 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 286
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 327
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 398
         }
       ]
     },
@@ -3593,6 +3991,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 290
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 327
         }
       ]
     },
@@ -3628,6 +4030,14 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 291
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 267
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 327
         }
       ]
     },
@@ -3663,6 +4073,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 292
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 327
         }
       ]
     },
@@ -3674,9 +4088,39 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 292
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 327
+        },
+        {
+          "path": "docs/ProgressiveOptionalCover.md"
+        },
+        {
+          "path": "docs/ProgressiveOptionalCoverValidation-2026-11-22.json"
         }
       ],
-      "status": "todo"
+      "status": "done",
+      "expansionAcceptance": [
+        "Раздельные H.264/AV1+AAC required tracks плюс отдельная optional обложка принимаются без фиктивной media track.",
+        "Предел encoded bytes/decoded pixels, формат и readiness проверены до decode/allocation; malformed/oversize/partial cover не останавливает required A/V.",
+        "Image/attachment path, ownership и identity не обходят общий validator; опубликованные immutable bytes остаются защищены.",
+        "LQ/WQ/WC: ≥10 s до complete, cover warning/update/clear, главы/title, optional SRT, pause/reopen/release, прежние negative профили."
+      ],
+      "changeReason": "22.11.2026: общий separate-track bridge допускает один declared metadata-only cover; optional ресурс исключён из reader I/O без ослабления required A/V. LQ/WQ/WC: по 6 runtime сценариев, всего 28 native проверок, 469 прежних native сценариев и 68 SDK tests. Изображения не открываются/не декодируются; весь FX-09 не закрывается.",
+      "boundedResult": {
+        "date": "2026-11-22",
+        "editions": [
+          "linux-qt",
+          "windows-qt",
+          "windows-classic"
+        ],
+        "scope": "one declared metadata-only cover in existing separate fMP4/WebM/mixed profiles",
+        "imageRendering": false,
+        "newMediaProfiles": false,
+        "linuxInstalled": true,
+        "harvesterChanged": false
+      }
     },
     {
       "id": "P11.C292.02",
@@ -3722,6 +4166,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 296
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 222
         }
       ]
     },
@@ -3757,6 +4205,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 297
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 222
         }
       ]
     },
@@ -3792,6 +4244,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 298
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 222
         }
       ]
     },
@@ -3827,6 +4283,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 299
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 222
         }
       ]
     },
@@ -3862,6 +4322,14 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 303
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 135
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 398
         }
       ]
     },
@@ -3909,6 +4377,18 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 304
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 135
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 366
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 398
         }
       ]
     },
@@ -3944,9 +4424,16 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 304
+        },
+        {
+          "path": "docs/FoxicMPLinuxPreviewPlan-2026-11-23.md"
+        },
+        {
+          "path": "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
         }
       ],
-      "status": "todo"
+      "status": "todo",
+      "linuxSubsetEvidence": "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
     },
     {
       "id": "P13.C304.04",
@@ -4004,6 +4491,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 308
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 366
         }
       ]
     },
@@ -4053,7 +4544,10 @@
           "line": 308
         }
       ],
-      "status": "todo"
+      "status": "todo",
+      "expansionAcceptance": [
+        "Final path + проверенная media identity; сохранить позицию/pause/speed/выбранные tracks; старые ресурсы released только после фактического закрытия descriptors."
+      ]
     },
     {
       "id": "P13.C309",
@@ -4063,6 +4557,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 309
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 366
         }
       ]
     },
@@ -4254,6 +4752,14 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 321
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 204
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 398
         }
       ]
     },
@@ -4313,6 +4819,18 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 322
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 204
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 327
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 398
         }
       ]
     },
@@ -4360,6 +4878,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 323
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 398
         }
       ]
     },
@@ -4397,6 +4919,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 327
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 426
         }
       ]
     },
@@ -4432,6 +4958,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 328
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 426
         }
       ]
     },
@@ -4467,6 +4997,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 329
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 426
         }
       ]
     },
@@ -4502,6 +5036,14 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 330
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 135
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 426
         }
       ]
     },
@@ -4513,9 +5055,16 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 330
+        },
+        {
+          "path": "docs/FoxicMPLinuxPreviewPlan-2026-11-23.md"
+        },
+        {
+          "path": "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
         }
       ],
-      "status": "todo"
+      "status": "todo",
+      "linuxSubsetEvidence": "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
     },
     {
       "id": "P14.C330.02",
@@ -4537,6 +5086,18 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 334
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 162
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 288
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 497
         }
       ]
     },
@@ -4548,9 +5109,35 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 334
+        },
+        {
+          "path": "docs/ProgressiveAcceptanceScenarios-2026-11-22.json"
+        },
+        {
+          "path": "docs/ProgressiveAcceptanceScenarios-2026-11-22.md"
+        },
+        {
+          "path": "docs/ProgressiveAcceptanceScenariosValidation-2026-11-22.json"
         }
       ],
-      "status": "todo"
+      "status": "done",
+      "changeReason": "22.11.2026: зафиксированы 106 обязательных сценариев / 369 вариантов условий обоих ТЗ, expected results и виды доказательств LQ/WQ/WC. Все FX/AT, F-01…04, 27 нормативных разделов и 20 итоговых критериев связаны с existing terminal IDs. Закрыта только фиксация сценариев: нового runtime, capabilities или задач нет; P15.C334.02…04 и E0 baseline открыты.",
+      "boundedResult": {
+        "revision": 1,
+        "scenarios": 106,
+        "variants": 369,
+        "scenarioEditionCells": 318,
+        "variantEditionCells": 1093,
+        "requirements": 14,
+        "acceptanceGroups": 16,
+        "normativeSections": 27,
+        "finalCriteria": 20,
+        "referencedMediaRows": 619,
+        "newRuntimeTests": false,
+        "newCapabilities": false,
+        "newWorkIds": false,
+        "harvesterChanged": false
+      }
     },
     {
       "id": "P15.C334.02",
@@ -4560,9 +5147,20 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 334
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 304
+        },
+        {
+          "path": "docs/FoxicMPLinuxPreviewPlan-2026-11-23.md"
+        },
+        {
+          "path": "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
         }
       ],
-      "status": "todo"
+      "status": "todo",
+      "linuxSubsetEvidence": "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
     },
     {
       "id": "P15.C334.03",
@@ -4596,6 +5194,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 335
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 497
         }
       ]
     },
@@ -4607,6 +5209,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 335
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 247
         }
       ],
       "status": "todo"
@@ -4619,6 +5225,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 335
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 247
         }
       ],
       "status": "todo"
@@ -4655,6 +5265,13 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 336
+        },
+        {
+          "path": "docs/ProgressivePublicServices-2026-11-21.md"
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 497
         }
       ]
     },
@@ -4666,6 +5283,9 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 336
+        },
+        {
+          "path": "docs/ProgressivePublicServices-2026-11-21.md"
         }
       ],
       "status": "todo"
@@ -4678,6 +5298,12 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 336
+        },
+        {
+          "path": "docs/ProgressivePublicServices-2026-11-21.md"
+        },
+        {
+          "path": "docs/HarvesterPublicIntegration-2026-11-21.md"
         }
       ],
       "status": "todo"
@@ -4690,6 +5316,12 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 336
+        },
+        {
+          "path": "docs/ProgressivePublicServices-2026-11-21.md"
+        },
+        {
+          "path": "docs/HarvesterPublicIntegration-2026-11-21.md"
         }
       ],
       "status": "todo"
@@ -4702,6 +5334,9 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 336
+        },
+        {
+          "path": "docs/ProgressivePublicServices-2026-11-21.md"
         }
       ],
       "status": "todo"
@@ -4786,6 +5421,18 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 344
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 366
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 398
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 497
         }
       ]
     },
@@ -4799,7 +5446,45 @@
           "line": 344
         }
       ],
-      "status": "todo"
+      "status": "todo",
+      "expansionAcceptance": [
+        "Не менее 2 h просмотра на заявленных профилях каждой редакции; RAM/CPU/cache/stalls/dropped frames; Stop peak и delayed idle отдельно."
+      ],
+      "linuxQueueAndLoadValidation": {
+        "date": "2026-11-27",
+        "scope": "Два 600-секундных Linux-прогона fMP4, MPEG-TS и RF64",
+        "edition": "linux-qt",
+        "evidence": "_bin/linux-load-20261127/summary.json",
+        "report": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md"
+      },
+      "linuxTwoHourFormatValidation": {
+        "date": "2026-11-27",
+        "scope": "Восемь Linux-профилей, 24 сеанса с естественным завершением, более 7 200 с воспроизведения в каждом из двух процессов",
+        "edition": "linux-qt",
+        "evidence": "_bin/linux-two-hour-20261127/validation.json",
+        "report": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md"
+      },
+      "linuxTsReopenValidation": {
+        "date": "2026-11-28",
+        "scope": "Повторён двухчасовой Linux-прогон восьми профилей после исправления накопления памяти MPEG-TS. Все 24 сеанса дошли до конца",
+        "edition": "linux-qt",
+        "evidence": "_bin/linux-ts-reopen-20261128/validation.json",
+        "report": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md"
+      },
+      "classicTwoHourFormatValidation": {
+        "date": "2026-11-28",
+        "scope": "Classic, семь профилей, 12 естественных завершений в одном процессе и 7497,68 с зачтённого воспроизведения. VP9/Opus остановился на предварительном этапе. Один повтор VP8/Vorbis прервался на записи диагностического файла и был заменён резервным MPEG-TS",
+        "edition": "windows-classic",
+        "evidence": "_bin/classic-two-hour-20261128/measurements-summary.json",
+        "report": "docs/FoxicMPClassicAudit-2026-11-28.ru.md"
+      },
+      "classicWebmFollowupValidation": {
+        "date": "2026-11-28",
+        "scope": "Дополнительный прогон Classic после исправлений WebM и журнала стенда. VP9/Opus 8 и 10 бит и VP8/Vorbis дважды доиграли до конца в одном процессе, 3748,83 с зачтённого воспроизведения и шесть закрытых файлов",
+        "edition": "windows-classic",
+        "evidence": "_bin/classic-webm-20261128/measurements-recomputed.json",
+        "report": "docs/FoxicMPClassicAudit-2026-11-28.ru.md"
+      }
     },
     {
       "id": "P15.C344.02",
@@ -4811,7 +5496,14 @@
           "line": 344
         }
       ],
-      "status": "todo"
+      "status": "todo",
+      "linuxQueueAndLoadValidation": {
+        "date": "2026-11-27",
+        "scope": "Linux: 100 циклов жизненного цикла continuous-h264-video-v1, 12 проверок heartbeat",
+        "edition": "linux-qt",
+        "evidence": "_bin/linux-load-20261127/summary.json",
+        "report": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md"
+      }
     },
     {
       "id": "P15.C344.03",
@@ -4823,7 +5515,28 @@
           "line": 344
         }
       ],
-      "status": "todo"
+      "status": "todo",
+      "linuxQueueAndLoadValidation": {
+        "date": "2026-11-27",
+        "scope": "Два одновременных Linux-читателя в нагрузочных прогонах и сценарии RF64",
+        "edition": "linux-qt",
+        "evidence": "_bin/linux-load-20261127/summary.json",
+        "report": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md"
+      },
+      "linuxTwoHourFormatValidation": {
+        "date": "2026-11-27",
+        "scope": "Два процесса Linux Qt с временными профилями, 7 403,80 с одновременного воспроизведения по парным замерам",
+        "edition": "linux-qt",
+        "evidence": "_bin/linux-two-hour-20261127/validation.json",
+        "report": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md"
+      },
+      "linuxTsReopenValidation": {
+        "date": "2026-11-28",
+        "scope": "Два независимых процесса Linux Qt, 7 398,07 с одновременного воспроизведения по парным замерам и 24 подтверждения закрытия файлов",
+        "edition": "linux-qt",
+        "evidence": "_bin/linux-ts-reopen-20261128/validation.json",
+        "report": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md"
+      }
     },
     {
       "id": "P15.C344.04",
@@ -4833,9 +5546,79 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 344
+        },
+        {
+          "path": "docs/FoxicMPLinuxPreviewPlan-2026-11-23.md"
+        },
+        {
+          "path": "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
         }
       ],
-      "status": "todo"
+      "status": "todo",
+      "linuxSubsetEvidence": "docs/ProgressivePracticalLinuxValidation-2026-11-23.json",
+      "linuxQueueAndLoadValidation": {
+        "date": "2026-11-27",
+        "scope": "Замеры Linux. На MPEG-TS диагностическое сравнение выявило превышение ориентира 32 МиБ по RSS и RssAnon",
+        "edition": "linux-qt",
+        "evidence": "_bin/linux-load-20261127/summary.json",
+        "report": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md"
+      },
+      "linuxTsMemoryValidation": {
+        "date": "2026-11-27",
+        "scope": "Повторный Linux-прогон растущих MPEG-TS и fMP4 прошёл порог роста RSS/RssAnon 32 МиБ; расширенная приёмка остаётся открытой",
+        "edition": "linux-qt",
+        "evidence": "_bin/linux-ts-memory-20261127/validation.json",
+        "report": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md"
+      },
+      "linuxTwoHourFormatValidation": {
+        "date": "2026-11-27",
+        "scope": "Семь профилей Linux прошли порог 32 МиБ. В третьем сеансе MPEG-TS RSS/RssAnon выросли на 54,73/51,52 МиБ относительно первого. Все 24 сеанса завершились",
+        "edition": "linux-qt",
+        "evidence": "_bin/linux-two-hour-20261127/validation.json",
+        "report": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md"
+      },
+      "linuxTsReopenValidation": {
+        "date": "2026-11-28",
+        "scope": "Все восемь Linux-профилей прошли порог 32 МиБ. Максимальный рост MPEG-TS относительно первого сеанса составил 23,30 МиБ RSS и 20,33 МиБ RssAnon",
+        "edition": "linux-qt",
+        "evidence": "_bin/linux-ts-reopen-20261128/validation.json",
+        "report": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md"
+      },
+      "classicAuditValidation": {
+        "date": "2026-11-28",
+        "scope": "Два параллельных сеанса на установленном Windows Classic EXE. fMP4 и MPEG-TS уложились в 32 МиБ на 600-секундном прогоне. Расширенная приёмка остаётся открытой",
+        "edition": "windows-classic",
+        "evidence": "_bin/classic-audit-20261128/additional/video-soak-report/result.json",
+        "report": "docs/FoxicMPClassicAudit-2026-11-28.ru.md"
+      },
+      "classicTsReopenValidation": {
+        "date": "2026-11-28",
+        "scope": "Classic, один процесс, три MPEG-TS по 625 с с двумя переходами через fMP4. Все пять сеансов завершились с filesClosed. Рост PrivateUsage до 34,65 МиБ относительно первого раннего окна превысил порог 32 МиБ. После закрытия сеансов PrivateUsage возвращался к 15,79–15,99 МиБ",
+        "edition": "windows-classic",
+        "evidence": "_bin/classic-ts-reopen-20261128/validation.json",
+        "report": "docs/FoxicMPClassicAudit-2026-11-28.ru.md"
+      },
+      "classicTsMemoryFixValidation": {
+        "date": "2026-11-28",
+        "scope": "Classic переиспользует заполненные блоки индекса растущего MPEG-TS. Повтор на тех же пяти сеансах прошёл порог 32 МиБ: максимум Working Set 17,95 МиБ, PrivateUsage 22,24 МиБ. Повтор в окнах 60–120 с прошёл порог 8 МиБ; дополнительное сравнение поздних окон дало 8,63 МиБ PrivateUsage и код стенда 1. Двухчасовая расширенная приёмка остаётся открытой",
+        "edition": "windows-classic",
+        "evidence": "_bin/classic-ts-memory-20261128/validation.json",
+        "report": "docs/FoxicMPClassicAudit-2026-11-28.ru.md"
+      },
+      "classicTwoHourFormatValidation": {
+        "date": "2026-11-28",
+        "scope": "Classic, семь профилей прошли порог роста 32 МиБ. Максимумы 19,41 МиБ Working Set и 23,44 МиБ PrivateUsage. В ранних окнах повторного MPEG-TS оба показателя уложились в 8 МиБ. WebM VP8/Vorbis превысил цели старта и IPC; ошибка мониторинга одного повтора дала код стенда 1. Плеер завершился с кодом 0",
+        "edition": "windows-classic",
+        "evidence": "_bin/classic-two-hour-20261128/measurements-summary.json",
+        "report": "docs/FoxicMPClassicAudit-2026-11-28.ru.md"
+      },
+      "classicWebmFollowupValidation": {
+        "date": "2026-11-28",
+        "scope": "Шесть сеансов WebM Classic прошли порог 32 МиБ: до 17,73 МиБ Working Set и 22,30 МиБ PrivateUsage. Максимум старта 2,38 с и IPC 1,36 с. Стенд завершился с кодом 0. Измерения аппаратного вывода и общая приёмка бюджета остаются открытыми",
+        "edition": "windows-classic",
+        "evidence": "_bin/classic-webm-20261128/measurements-recomputed.json",
+        "report": "docs/FoxicMPClassicAudit-2026-11-28.ru.md"
+      }
     },
     {
       "id": "P15.C345",
@@ -4845,6 +5628,14 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 345
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 288
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 497
         }
       ]
     },
@@ -4856,9 +5647,73 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 345
+        },
+        {
+          "path": "docs/ProgressiveCompletedFiles-2026-11-22.md"
+        },
+        {
+          "path": "docs/ProgressiveCompletedFilesValidation-2026-11-22.json"
+        },
+        {
+          "path": "qt/tests/media_matrix_test.cpp"
+        },
+        {
+          "path": "tests/windows/completed_files_regression.py"
+        },
+        {
+          "path": "tests/completed_qt_cli.py"
+        },
+        {
+          "path": "tools/verify_completed_file_regression.py"
         }
       ],
-      "status": "todo"
+      "status": "done",
+      "changeReason": "28.11.2026: новая сборка Windows Classic с исправленным OggSplitter прошла три повтора Theora и обычную матрицу 29/29. Проверенный EXE установлен атомарно с резервной копией. INI и регистрация HKCU сохранены. Результат аудита прежнего EXE сохранён в classicAuditValidation.",
+      "classicAuditValidation": {
+        "date": "2026-11-28",
+        "scope": "Установленный Windows Classic воспроизводит 25 из 26 корректных файлов и штатно отклоняет все 3 повреждённых. Theora/OGV зависает на перемотке. При запуске архивной сборки с исправлением три повтора прошли",
+        "edition": "windows-classic",
+        "evidence": "_bin/classic-audit-20261128/completed-files.json",
+        "report": "docs/FoxicMPClassicAudit-2026-11-28.ru.md"
+      },
+      "classicAuditFixValidation": {
+        "date": "2026-11-28",
+        "scope": "Theora 3/3 и полная матрица завершённых файлов 29/29. Проверенная сборка обновила установленный Classic",
+        "edition": "windows-classic",
+        "evidence": "_bin/classic-audit-fix-20261128/completed-files.json",
+        "installation": "_bin/classic-audit-fix-20261128/installation.json",
+        "report": "docs/FoxicMPClassicAudit-2026-11-28.ru.md"
+      },
+      "boundedResult": {
+        "date": "2026-11-22",
+        "corpusFiles": 29,
+        "validFiles": 26,
+        "invalidInputs": 3,
+        "editions": [
+          "linux-qt",
+          "windows-qt",
+          "windows-classic"
+        ],
+        "acceptedRouteResults": 145,
+        "ordinaryQtExeSmokes": 4,
+        "finalNativeExitCodes": {
+          "linux-qt": 0,
+          "windows-qt": 0,
+          "windows-classic": 0
+        },
+        "previousFailedAndInterruptedAttemptsPreserved": true,
+        "classicOggSeekFixed": true,
+        "progressiveApiUsed": false,
+        "newCapabilities": false,
+        "newWorkIds": false,
+        "harvesterChanged": false,
+        "linuxProductionChanged": false,
+        "linuxInstalledSmokePassed": true,
+        "linuxInstalledFilesUnchanged": 729,
+        "physicalAvMeasured": false,
+        "fullExpandedMediaAcceptance": false,
+        "oldProfileAndShellAcceptanceClosed": false
+      }
     },
     {
       "id": "P15.C345.02",
@@ -4868,9 +5723,79 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 345
+        },
+        {
+          "path": "docs/ProgressiveProfilePreservation-2026-11-22.md"
+        },
+        {
+          "path": "docs/ProgressiveProfilePreservationValidation-2026-11-22.json"
+        },
+        {
+          "path": "qt/tests/profilepreservation_test.cpp"
+        },
+        {
+          "path": "tests/profile_preservation_test.py"
+        },
+        {
+          "path": "tools/verify_profile_preservation.py"
         }
       ],
-      "status": "todo"
+      "status": "done",
+      "classicAuditValidation": {
+        "date": "2026-11-28",
+        "scope": "Текущая копия INI и старый UTF-16 профиль выдержали по два запуска. Установленный профиль и HKCU совпали при сверке. В пользовательском INI уже присутствовали три повреждённые подписи предустановок кадра",
+        "edition": "windows-classic",
+        "evidence": "_bin/classic-audit-20261128/profiles.json",
+        "report": "docs/FoxicMPClassicAudit-2026-11-28.ru.md"
+      },
+      "classicAuditFixValidation": {
+        "date": "2026-11-28",
+        "scope": "На копии профиля восстановились три штатные подписи предустановок кадра с сохранением числовых полей и пользовательского пресета. Установка сохранила исходный INI побайтно",
+        "edition": "windows-classic",
+        "evidence": "_bin/classic-audit-fix-20261128/menu-validation.json",
+        "installation": "_bin/classic-audit-fix-20261128/installation.json",
+        "report": "docs/FoxicMPClassicAudit-2026-11-28.ru.md"
+      },
+      "changeReason": "22.11.2026: сохранность user settings проверена отдельно LQ/WQ/WC на копиях текущих INI и поддержанных старых форматов:8 вариантов,16 фактических EXE-циклов, все итоговые child/native exits0. Сравниваются все789/640/550 существовавших ключей текущих guarded copies; нормальные geometry/history/current-queue/test-file-position записи отделены. Native Qt проверяет применение пользовательских значений/клавиш, opaque data, избранное и неактивный список через два окна. 729 файлов Linux и1059 файлов Windows Classic/Qt/MPC-FB/MPC-BE неизменны, MPMY осталась отсутствующей, HKCU совпал, одноразовая задача удалена. Только тесты/доказательства; production и Harvester не менялись. Исходный Windows native/driver1 из-за разделителей пути сохранён вместе с финальным повтором0. Не закрывает C345.03/полную143-profile media regression/расширенную приёмку.",
+      "boundedResult": {
+        "date": "2026-11-22",
+        "editions": [
+          "linux-qt",
+          "windows-qt",
+          "windows-classic"
+        ],
+        "profileVariants": 8,
+        "actualPlayerCycles": 16,
+        "currentCopyKeys": {
+          "linux-qt": 789,
+          "windows-qt": 640,
+          "windows-classic": 550
+        },
+        "nativeQtLibraryAndPreferencesEditions": 2,
+        "finalProcessExitCodes": {
+          "linux-qt": 0,
+          "windows-qt": 0,
+          "windows-classic": 0
+        },
+        "originalWindowsPathComparisonExitCode": 1,
+        "linuxInstalledFilesUnchanged": 729,
+        "windowsInstalledFilesUnchanged": 1059,
+        "missingMpmyPreserved": true,
+        "hkcuUnchanged": true,
+        "temporaryWindowsTaskRemoved": true,
+        "productionChanged": false,
+        "harvesterChanged": false,
+        "newWorkIds": false,
+        "full143MediaProfileAcceptance": false,
+        "fullShellIpcAcceptance": false
+      },
+      "linuxAuditFollowupValidation": {
+        "date": "2026-11-27",
+        "scope": "Сохранность профиля и остальных файлов в установленной Linux Qt при атомарной замене EXE",
+        "edition": "linux-qt",
+        "document": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md",
+        "evidence": "_bin/linux-audit-followup-20261127/validation.json"
+      }
     },
     {
       "id": "P15.C345.03",
@@ -4880,9 +5805,62 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 345
+        },
+        {
+          "path": "docs/ProgressiveShellIpcIsolation-2026-11-22.md"
+        },
+        {
+          "path": "docs/ProgressiveShellIpcIsolationValidation-2026-11-22.json"
+        },
+        {
+          "path": "tests/shell_ipc_isolation_test.py"
+        },
+        {
+          "path": "tests/windows/installed_shell_snapshot.py"
+        },
+        {
+          "path": "tests/windows/prepare_classic_shell_test.py"
+        },
+        {
+          "path": "qt/tests/shellisolation_win_test.cpp"
+        },
+        {
+          "path": "tools/verify_shell_ipc_isolation.py"
         }
       ],
-      "status": "todo"
+      "status": "done",
+      "changeReason": "22.11.2026: раздельные настоящие приложения LQ2/WQ2+WC2, уникальные PID/endpoints/profiles/readers,14 cross-reader rejects, адресная pause/play и последовательные release/штатные exit0 при продолжающихся других плеерах. Расширенный read-only HKCU snapshot1772 keys включает обе редакции/MPC/UserChoice,125 существующих команд верны. Реальные Qt integration functions и точный Classic registration source fragment проверены в process-local redirected HKCU с удалением приватных корней; Classic profile/format inputs helper являются тестовыми, Formats Apply живого приложения не выполнялся. Linux associations/GIO/Nemo и Qt forwarding прошли.729 Linux files и1059 Windows files сохранены, MPMY отсутствует, одноразовая задача удалена. Bootstrap1 из-за JSON binary snapshot сохранён отдельно, итоговые непосредственные процессы0. Production/Harvester не менялись; не расширяет media/physical/multi-user acceptance.",
+      "boundedResult": {
+        "date": "2026-11-22",
+        "editions": [
+          "linux-qt",
+          "windows-qt",
+          "windows-classic"
+        ],
+        "simultaneousLinuxPlayers": 2,
+        "simultaneousWindowsPlayers": 4,
+        "normalPlayerExitCodes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "crossReaderRejections": 14,
+        "liveCommandsChecked": 125,
+        "hkcuKeysCompared": 1772,
+        "liveRegistryUnchanged": true,
+        "privateRegistryRootsRemoved": true,
+        "classicRegistryScope": "exact-source-with-private-profile-format-inputs",
+        "linuxInstalledFilesUnchanged": 729,
+        "windowsInstalledFilesUnchanged": 1059,
+        "productionChanged": false,
+        "harvesterChanged": false,
+        "newWorkIds": false,
+        "physicalAvMeasured": false,
+        "multipleWindowsSidsTested": false
+      }
     },
     {
       "id": "P16.C349",
@@ -4892,6 +5870,9 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 349
+        },
+        {
+          "path": "docs/HarvesterPublicIntegration-2026-11-21.md"
         }
       ]
     },
@@ -4903,19 +5884,33 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 349
+        },
+        {
+          "path": "docs/HarvesterPublicIntegration-2026-11-21.md"
+        },
+        {
+          "path": "docs/foxicmp-linux-integration-20261121.md"
         }
       ],
       "status": "blocked",
-      "reason": "Внешний проект/условие вне разрешённой работы FoxicMP; не менять Harvester, Python или Windows."
+      "reason": "Linux bridge уже подключён по новому отчёту Harvester: partial real YouTube H.264/AAC и long SRT, generated AV1/reopen. Это не полный conformance. Оставшийся E2E и расширенные writer capabilities требуют работы/проверки в Harvester, который этой задачей запрещено менять."
     },
     {
       "id": "P16.C350",
-      "title": "Сквозные start/update/complete/error/cancel/release из реального Harvester во всех трёх редакциях.",
+      "title": "Сквозные start/update/complete/error/cancel/release из реального Harvester: Linux Qt и Windows Classic.",
+      "changeReason": "23.11.2026: по явному правилу заказчика Windows Qt исключён из просмотра загрузок Harvester; остаются Linux Qt и Windows Classic. P16.C350.02 снят с причиной в retired, а не закрыт как выполненный; общие standalone-задачи семейства сохранены.",
       "parent": "P16",
       "sources": [
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 350
+        },
+        {
+          "path": "docs/HarvesterPublicIntegration-2026-11-21.md"
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 497
         }
       ]
     },
@@ -4927,23 +5922,16 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 350
-        }
-      ],
-      "status": "blocked",
-      "reason": "Внешний проект/условие вне разрешённой работы FoxicMP; не менять Harvester, Python или Windows."
-    },
-    {
-      "id": "P16.C350.02",
-      "title": "Реальный Harvester → Windows Qt: тот же conformance",
-      "parent": "P16.C350",
-      "sources": [
+        },
         {
-          "path": "docs/ProgressiveCompletionChecklist.md",
-          "line": 350
+          "path": "docs/HarvesterPublicIntegration-2026-11-21.md"
+        },
+        {
+          "path": "docs/foxicmp-linux-integration-20261121.md"
         }
       ],
       "status": "blocked",
-      "reason": "Внешний проект/условие вне разрешённой работы FoxicMP; не менять Harvester, Python или Windows."
+      "reason": "Linux bridge уже подключён по новому отчёту Harvester: partial real YouTube H.264/AAC и long SRT, generated AV1/reopen. Это не полный conformance. Оставшийся E2E и расширенные writer capabilities требуют работы/проверки в Harvester, который этой задачей запрещено менять."
     },
     {
       "id": "P16.C350.03",
@@ -4953,10 +5941,16 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 350
+        },
+        {
+          "path": "docs/HarvesterPublicIntegration-2026-11-21.md"
+        },
+        {
+          "path": "docs/foxicmp-linux-integration-20261121.md"
         }
       ],
       "status": "blocked",
-      "reason": "Внешний проект/условие вне разрешённой работы FoxicMP; не менять Harvester, Python или Windows."
+      "reason": "Windows E2E нового Linux handoff и расширенного контракта не подтверждён; результат Linux не переносится. Изменения Harvester вне этой задачи."
     },
     {
       "id": "P17.C358",
@@ -4990,6 +5984,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 361
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 497
         }
       ]
     },
@@ -5015,7 +6013,12 @@
           "line": 361
         }
       ],
-      "status": "todo"
+      "status": "done",
+      "familyRelease021PackageEvidence": {
+        "date": "2026-11-29",
+        "scope": "Windows Classic MSI и EXE 0.2.1. Установка, обновление или ремонт с проверкой сохранности профиля на отдельном стенде",
+        "report": "docs/FoxicMPFamilyAudit-2026-11-29.ru.md"
+      }
     },
     {
       "id": "P17.C361.03",
@@ -5027,7 +6030,12 @@
           "line": 361
         }
       ],
-      "status": "todo"
+      "status": "done",
+      "familyRelease021PackageEvidence": {
+        "date": "2026-11-29",
+        "scope": "Windows Qt MSI и EXE 0.2.1. Установка, обновление или ремонт с проверкой сохранности профиля на отдельном стенде",
+        "report": "docs/FoxicMPFamilyAudit-2026-11-29.ru.md"
+      }
     },
     {
       "id": "P17.C361.04",
@@ -5039,7 +6047,18 @@
           "line": 361
         }
       ],
-      "status": "todo"
+      "status": "done",
+      "familyRelease021PackageEvidence": {
+        "date": "2026-11-29",
+        "scope": "Linux DEB и portable 0.2.1. Установка, обновление или ремонт с проверкой сохранности профиля на отдельном стенде",
+        "report": "docs/FoxicMPFamilyAudit-2026-11-29.ru.md"
+      },
+      "linuxAuditFixValidation": {
+        "date": "2026-11-27",
+        "scope": "Local Linux package build and Debian launcher repair. Final release gate remains open",
+        "document": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md",
+        "evidence": "_bin/linux-audit-fix-20261127/validation.json"
+      }
     },
     {
       "id": "P17.C361.05",
@@ -5049,9 +6068,20 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 361
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 426
+        },
+        {
+          "path": "docs/FoxicMPLinuxPreviewPlan-2026-11-23.md"
+        },
+        {
+          "path": "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
         }
       ],
-      "status": "todo"
+      "status": "todo",
+      "linuxSubsetEvidence": "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
     },
     {
       "id": "P17.C362",
@@ -5061,6 +6091,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 362
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 497
         }
       ]
     },
@@ -5108,6 +6142,10 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 363
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 497
         }
       ]
     },
@@ -5133,7 +6171,13 @@
           "line": 363
         }
       ],
-      "status": "todo"
+      "status": "todo",
+      "linuxAuditFixValidation": {
+        "date": "2026-11-27",
+        "scope": "Verified atomic Linux update and profile preservation. Final release gate remains open",
+        "document": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md",
+        "evidence": "_bin/linux-audit-fix-20261127/validation.json"
+      }
     },
     {
       "id": "P17.C363.03",
@@ -5190,6 +6234,14 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 368
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 398
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 497
         }
       ]
     },
@@ -5237,6 +6289,14 @@
         {
           "path": "docs/ProgressiveCompletionChecklist.md",
           "line": 369
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 288
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 497
         }
       ]
     },
@@ -6834,7 +7894,14 @@
           "path": "docs/FoxicMPFamilyMatrix.md"
         }
       ],
-      "status": "done"
+      "status": "done",
+      "wheelVolumeVerification": {
+        "date": "2026-11-28",
+        "scope": "Громкость колесом над видео, панелью и за границами активного плеера. Проверено в Classic, Windows Qt и Linux Qt в X11",
+        "classic": "_bin/volume-wheel-20261128/classic-results.json",
+        "windowsQt": "_bin/volume-wheel-20261128/windows-qt-test.xml",
+        "linuxQt": "_bin/volume-wheel-20261128/linux-test.log"
+      }
     },
     {
       "id": "F3.06",
@@ -6849,6 +7916,22 @@
         }
       ],
       "status": "done"
+    },
+    {
+      "id": "F3.07",
+      "title": "Полноэкранная нижняя панель поверх видео с непрозрачностью 90% и показом по нижнему краю",
+      "parent": "F3",
+      "sources": [
+        {
+          "path": "docs/FoxicMPFamilyMatrix.md"
+        }
+      ],
+      "additionType": "new-requirement",
+      "changeReason": "28.11.2026: пользователь заказал новую механику полноэкранной панели во всех трёх редакциях, включая проверку смены файла.",
+      "status": "done",
+      "evidence": "_bin/fullscreen-overlay-20261128/validation.json",
+      "windowsInstallationEvidence": "_bin/fullscreen-overlay-20261128/installed-windows/installation.json",
+      "installedWindowsVerification": "_bin/fullscreen-overlay-20261128/installed-windows/installed-verification.json"
     },
     {
       "id": "F5",
@@ -6984,6 +8067,10 @@
         },
         {
           "path": "docs/FoxicMPFamilyMatrix.md"
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 398
         }
       ],
       "status": "todo"
@@ -7026,6 +8113,10 @@
         },
         {
           "path": "docs/FoxicMPFamilyMatrix.md"
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 398
         }
       ],
       "status": "deferred",
@@ -7153,6 +8244,14 @@
         {
           "path": "docs/ProgressiveTechnicalSpec-2026-10-25.ru.md",
           "line": 121
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 267
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 426
         }
       ]
     },
@@ -7166,6 +8265,9 @@
           "path": "docs/ProgressiveTechnicalSpec-2026-10-25.ru.md",
           "line": 121
         }
+      ],
+      "expansionAcceptance": [
+        "Request ID/session/generation/track/resource, bounded byte/time ranges, priority/reason/deadline/cancel; ответы accepted/unsupported/deferred/refused не подтверждают bytes."
       ]
     },
     {
@@ -7189,6 +8291,10 @@
         {
           "path": "docs/ProgressiveTechnicalSpec-2026-10-25.ru.md",
           "line": 121
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 398
         }
       ]
     },
@@ -7442,7 +8548,14 @@
           "path": "docs/ProgressiveSegmentCatalog.md"
         }
       ],
-      "status": "done"
+      "status": "done",
+      "linuxAuditFollowupValidation": {
+        "date": "2026-11-27",
+        "scope": "Каталожные TS/WebM. Ответ complete, ожидание у границы и освобождение reader",
+        "edition": "linux-qt",
+        "document": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md",
+        "evidence": "_bin/linux-audit-followup-20261127/validation.json"
+      }
     },
     {
       "id": "P01.AVC",
@@ -7464,7 +8577,13 @@
           "path": "docs/ProgressiveGrowingTs.md"
         }
       ],
-      "status": "done"
+      "status": "done",
+      "linuxAuditFixValidation": {
+        "date": "2026-11-27",
+        "scope": "Growing TS publication performance, runtime and byte checks",
+        "document": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md",
+        "evidence": "_bin/linux-audit-fix-20261127/validation.json"
+      }
     },
     {
       "id": "P02.MUXWEBM",
@@ -7598,7 +8717,17 @@
       "parent": "P10",
       "sources": [
         {
+          "path": "docs/ProgressiveClassicSrtLabelValidation-2026-11-22.md"
+        },
+        {
           "path": "docs/ProgressiveOptionalSrt.md"
+        },
+        {
+          "path": "docs/ProgressiveLongSrtValidation-2026-11-21.md"
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 304
         }
       ],
       "status": "done"
@@ -7613,6 +8742,10 @@
         },
         {
           "path": "docs/ProgressiveMetadataUiValidation-2026-10-29.md"
+        },
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 327
         }
       ]
     },
@@ -7634,9 +8767,30 @@
       "sources": [
         {
           "path": "docs/ProgressiveMetadataUiValidation-2026-10-29.md"
+        },
+        {
+          "path": "docs/QtMp4ChapterTables-2026-11-27.md"
         }
       ],
-      "status": "done"
+      "status": "done",
+      "ordinaryQtRegression": {
+        "date": "2026-11-27",
+        "scope": "local MP4 dual chapter-table regression, not new progressive acceptance",
+        "report": "docs/QtMp4ChapterTables-2026-11-27.md",
+        "runtimeEvidence": "_bin/chapters-20261127/validation.json",
+        "editions": [
+          "windows-qt",
+          "linux-qt"
+        ],
+        "result": "PASS",
+        "newRequirement": false
+      },
+      "linuxAuditFixValidation": {
+        "date": "2026-11-27",
+        "scope": "Linux automatic chapter test fixture and UI regression",
+        "document": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md",
+        "evidence": "_bin/linux-audit-fix-20261127/validation.json"
+      }
     },
     {
       "id": "F6.01.L05",
@@ -7720,7 +8874,21 @@
           "line": 28
         }
       ],
-      "status": "done"
+      "status": "done",
+      "linuxAuditFollowupValidation": {
+        "date": "2026-11-27",
+        "scope": "Возврат после ошибки, позиция CUE на паузе, выбор дорожек при переключении файлов",
+        "edition": "linux-qt",
+        "document": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md",
+        "evidence": "_bin/linux-audit-followup-20261127/validation.json"
+      },
+      "linuxQueueAndLoadValidation": {
+        "date": "2026-11-27",
+        "scope": "Независимые каталоги фикстур queuePlayback. 12 повторов и полный PlayerTest",
+        "edition": "linux-qt",
+        "evidence": "_bin/linux-load-20261127/summary.json",
+        "report": "docs/FoxicMPLinuxAudit-2026-11-27.ru.md"
+      }
     },
     {
       "id": "F6.01.L08",
@@ -7841,6 +9009,212 @@
         }
       ],
       "status": "done"
+    },
+    {
+      "id": "P02.FX02",
+      "title": "Расширенная конечная медиа-матрица ТЗ от 22.11.2026 без переоткрытия принятой прежней матрицы",
+      "parent": "P02",
+      "sources": [
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 162
+        },
+        {
+          "path": "docs/FoxicMPExpansionPlan-2026-11-22.md"
+        }
+      ],
+      "additionType": "decomposition",
+      "changeReason": "Новое расширение FX-02 вынесено в отдельную ветвь; прежний завершённый P02.C149 и его профили не переоткрываются."
+    },
+    {
+      "id": "P02.FX02.01",
+      "title": "Заморозить расширенную конечную FX-02 матрицу с параметрами профилей и независимыми результатами LQ/WQ/WC",
+      "parent": "P02.FX02",
+      "sources": [
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 162
+        },
+        {
+          "path": "docs/FoxicMPExpansionPlan-2026-11-22.md"
+        },
+        {
+          "path": "docs/ProgressiveExpandedMediaMatrix-2026-11-22.json"
+        },
+        {
+          "path": "docs/ProgressiveExpandedMediaMatrix-2026-11-22.md"
+        },
+        {
+          "path": "docs/ProgressiveExpandedMediaMatrixValidation-2026-11-22.json"
+        }
+      ],
+      "status": "done",
+      "additionType": "decomposition",
+      "changeReason": "22.11.2026: frozen revision 1 содержит 619 тестовых строк (600 positive, 19 negative/waiting), 12 video и 134 audio templates, отдельные LQ/WQ/WC outcomes и exact historical M4A evidence. Прежние 143 bounded profiles сохранены без изменения исходной матрицы. Это готовность определения/плана, не новый runtime или capabilities.",
+      "expansionAcceptance": [
+        "Перечислить конечные реальные положительные codec/profile/level/bit-depth/chroma/sample-entry/clocks/channel-layout/index-path варианты, не неограниченное декартово произведение.",
+        "Отдельно учесть AV1 hidden/show-existing, VP9 alt-ref/superframes, B/edit-list, HE-AAC SBR/PS, priming и 5.1/7.1 с явным downmix.",
+        "Зафиксировать LQ/WQ/WC результаты, ограничения, test IDs, SHA/exit/evidence и expected negatives; неизвестное остаётся NOT_TESTED.",
+        "Сохранить old matrix revision и trace старых profiles; новые обязанности явно связать с существующими IDs либо обоснованными добавлениями."
+      ],
+      "boundedResult": {
+        "revision": 1,
+        "cases": 619,
+        "editionCells": 1857,
+        "historicalPassPerEdition": 5,
+        "newRuntimeTests": false,
+        "newCapabilities": false,
+        "newWorkIds": false
+      }
+    },
+    {
+      "id": "P06.C258.04",
+      "title": "Спроектировать совместимую adaptive-buffer capability и ограниченные настройки с сохранением базового режима 10/5/1 s",
+      "parent": "P06.C258",
+      "sources": [
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 247
+        },
+        {
+          "path": "docs/FoxicMPExpansionPlan-2026-11-22.md"
+        }
+      ],
+      "status": "todo",
+      "additionType": "new-requirement",
+      "changeReason": "FX-05.3 впервые явно требует дополнительный адаптивный режим и настройки min/max/rate/stall history."
+    },
+    {
+      "id": "P06.C258.05",
+      "title": "Подключить и проверить adaptive buffer по bitrate/rate/stall history с min/max, без смены качества/дорожки и снятия ручной паузы",
+      "parent": "P06.C258",
+      "sources": [
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 247
+        },
+        {
+          "path": "docs/FoxicMPExpansionPlan-2026-11-22.md"
+        }
+      ],
+      "status": "todo",
+      "additionType": "new-requirement",
+      "changeReason": "FX-05.3: runtime-политика и её испытания отдельно от согласования совместимого API."
+    },
+    {
+      "id": "P10.C283.04",
+      "title": "Реализовать отдельный bounded indexed/paged subtitle профиль сверх 4 МиБ / 65536 событий без ослабления текущего complete-SRT профиля",
+      "parent": "P10.C283",
+      "sources": [
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 304
+        },
+        {
+          "path": "docs/FoxicMPExpansionPlan-2026-11-22.md"
+        }
+      ],
+      "status": "todo",
+      "additionType": "new-requirement",
+      "changeReason": "FX-08 явно требует отдельный проверяемый профиль больших субтитров; прежний полный SRT остаётся ограниченным."
+    },
+    {
+      "id": "P13.C308.05",
+      "title": "Определить устойчивую media identity, формат обмена позицией и срок хранения progressive-истории",
+      "parent": "P13.C308",
+      "sources": [
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 366
+        },
+        {
+          "path": "docs/FoxicMPExpansionPlan-2026-11-22.md"
+        }
+      ],
+      "status": "todo",
+      "additionType": "new-requirement",
+      "changeReason": "FX-11 добавляет persistent history по media identity вместо CDN URL/temporary path и явный retention контракт."
+    },
+    {
+      "id": "P13.C308.06",
+      "title": "Сохранять и восстанавливать progressive-историю по media identity при reopen/final handoff с независимыми профилями",
+      "parent": "P13.C308",
+      "sources": [
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 366
+        },
+        {
+          "path": "docs/FoxicMPExpansionPlan-2026-11-22.md"
+        }
+      ],
+      "status": "todo",
+      "additionType": "new-requirement",
+      "changeReason": "FX-11 требует runtime history по устойчивой identity; это не только прежняя передача позиции внутри активного reader."
+    },
+    {
+      "id": "P15.C368.04",
+      "title": "Измерить принятие Pause/Stop/Cancel интерфейсом ≤200 ms при медленном I/O отдельно от фактического release во всех трёх редакциях",
+      "parent": "P15.C368",
+      "sources": [
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 398
+        },
+        {
+          "path": "docs/FoxicMPExpansionPlan-2026-11-22.md"
+        }
+      ],
+      "status": "todo",
+      "additionType": "new-requirement",
+      "changeReason": "Раздел 10.1 вводит отдельный численный UI acknowledgment порог, отсутствовавший в start/resume цели."
+    },
+    {
+      "id": "P15.C344.05",
+      "title": "До stress/soak зафиксировать численные RAM/cache/handles/threads/workers/queue/time budgets по обязательным профилям",
+      "parent": "P15.C344",
+      "sources": [
+        {
+          "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+          "line": 398
+        },
+        {
+          "path": "docs/FoxicMPExpansionPlan-2026-11-22.md"
+        },
+        {
+          "path": "docs/ProgressiveResourceBudgets-2026-11-22.json"
+        },
+        {
+          "path": "docs/ProgressiveResourceBudgets-2026-11-22.md"
+        },
+        {
+          "path": "docs/ProgressiveResourceBudgetsValidation-2026-11-22.json"
+        },
+        {
+          "path": "tools/verify_progressive_resource_budgets.py"
+        }
+      ],
+      "status": "done",
+      "additionType": "decomposition",
+      "changeReason": "22.11.2026: до новых stress/soak зафиксирована revision1 численных resource budgets:143 bounded+619 expanded rows,2286 независимых edition cells,6 классов; main/child/tree RAM,32/8 MiB growth,cache/temp/handles/threads/workers/queues и latency/CPU/clock цели. Прогрев,100 циклов,7200s playing,Stop/late-idle и process-tree методика явные. Существующий1h/128MiB/64MiB/50000packet continuous cap отделён от2h single-session acceptance. Закрыта только фиксация и статическая проверка; все новые runtime outcomes NOT_MEASURED, C344.01…04 открыты. Production,установки и Harvester не менялись, новых IDs нет.",
+      "boundedResult": {
+        "date": "2026-11-22",
+        "revision": 1,
+        "boundedProfiles": 143,
+        "expandedRows": 619,
+        "editionBudgetCells": 2286,
+        "resourceClasses": 6,
+        "newRuntimeEvidence": false,
+        "allEditionOutcomes": {
+          "linux-qt": "NOT_MEASURED",
+          "windows-qt": "NOT_MEASURED",
+          "windows-classic": "NOT_MEASURED"
+        },
+        "productionChanged": false,
+        "harvesterChanged": false,
+        "newWorkIds": false,
+        "singleContinuousSessionTwoHoursQualified": false
+      }
     }
   ],
   "sourceMappings": [
@@ -9753,11 +11127,13 @@
     {
       "path": "docs/ProgressiveCompletionChecklist.md",
       "line": 345,
-      "textSha256": "b4c8adfe2691d6fe981c5668c154430a8e58063ffa273d39aeae24592b695ae8",
+      "textSha256": "b8f7164ec4b696727a8041962999a07e683832dbe35456238397bdfa8635abd8",
       "targets": [
         "P15.C345"
       ],
-      "kind": "work"
+      "kind": "work",
+      "previousTextSha256": "b4c8adfe2691d6fe981c5668c154430a8e58063ffa273d39aeae24592b695ae8",
+      "changeReason": "22.11.2026: source checkbox C345 marked done after all three existing child IDs were accepted; same mapping target and no added/retired work IDs."
     },
     {
       "path": "docs/ProgressiveCompletionChecklist.md",
@@ -10857,7 +12233,13 @@
     "docs/FoxicMPFamilyMatrix.md",
     "docs/LinuxParityPlan.md",
     "docs/LinuxClassicInterfaceChecklist.md",
-    "docs/ProgressiveRemuxInventory.md"
+    "docs/ProgressiveRemuxInventory.md",
+    "docs/foxicmp-expansion-spec-20261122-ru.md",
+    "docs/FoxicMPExpansionPlan-2026-11-22.md",
+    "docs/FoxicMPExpansionTraceability-2026-11-22.json",
+    "docs/ProgressiveExpandedMediaMatrix-2026-11-22.json",
+    "docs/ProgressiveExpandedMediaMatrix-2026-11-22.md",
+    "docs/ProgressiveExpandedMediaMatrixValidation-2026-11-22.json"
   ],
   "constraints": [
     {
@@ -10874,7 +12256,7 @@
     },
     {
       "id": "NO-HARVESTER-EDITS",
-      "title": "Реальная Harvester интеграция блокирована отдельным разрешением; не менять загрузчик"
+      "title": "Harvester не менять. Linux интеграция уже имеется в узком профиле; остальные writer capabilities/E2E — внешние условия, не доказанная несовместимость всего загрузчика."
     },
     {
       "id": "HISTORICAL-EVIDENCE",
@@ -10882,7 +12264,7 @@
     },
     {
       "id": "MATRIX-NOT-CARTESIAN",
-      "title": "Не обещать все комбинации расширений; конечный remaining-layout перечень должен быть явно зафиксирован в P02.C149.01"
+      "title": "Не обещать все комбинации; прежний P02.C149.01 сохраняет frozen base, расширенный конечный FX-02 объём фиксируется в P02.FX02.01."
     }
   ],
   "scopeNotes": [
@@ -10891,9 +12273,31 @@
     "Готовность импортирована из имеющихся доказательств; полный новый runtime-аудит при этом пересчёте не выполнялся.",
     "Результаты отдельного узкого профиля закрывают его собственные листья, а не весь контейнер/кодек/общий ТЗ.",
     "Базовые отчёты и новые исполнимые этапы связаны без суммирования одинаковых пересказов FamilyPlan/LinuxParityPlan.",
-    "Автоматический updater, полноценная конверсия HLSL→GLSL и 1:1 backend parity не объявляются обязательными новыми работами из одного факта отсутствия."
+    "Автоматический updater, полноценная конверсия HLSL→GLSL и 1:1 backend parity не объявляются обязательными новыми работами из одного факта отсутствия.",
+    "22.11.2026: расширенное ТЗ связано с прежними IDs; добавлены одна ветвь и 8 листьев (6 новых требований, 3 узла детализации), без закрытия playback-задач за планирование. Linux Harvester report обновляет прежнее историческое отключение; full E2E остаётся внешним условием.",
+    "22.11.2026 FX-02: 619 frozen test rows are not 619 tasks; profiles/fixtures are attached to existing terminal owners. New exact scope is an annex, old media matrix remains byte-identical; no playback leaf closed by planning.",
+    "23.11.2026: Harvester download/progressive acceptance now requires Linux Qt and Windows Classic only. Windows Qt E2E P16.C350.02 is explicitly retired, not done; standalone family requirements and frozen evidence are preserved. Current counts: docs/foxicmp-integration-scope-20261123.json, 1238 expanded edition cells and729 behavioral variant cells; no new playback PASS from rescoping."
   ],
   "priorityOrder": [
+    "P17.C361.05",
+    "P14.C330.01",
+    "P15.C334.02",
+    "P13.C304.03",
+    "P15.C344.04",
+    "P02.C148.03",
+    "P06.C257.01",
+    "P06.C258.01",
+    "P06.C258.02",
+    "P06.C258.03",
+    "P06.C258.04",
+    "P06.C258.05",
+    "P13.C304.01",
+    "P13.C304.02",
+    "P13.C308.04",
+    "P13.C308.05",
+    "P13.C308.06",
+    "P14.C327.01",
+    "P14.C327.02",
     "P02.C149.01",
     "P02.C149.02",
     "P02.C149.03",
@@ -10903,6 +12307,31 @@
     "P02.C149.07",
     "P02.C149.08",
     "P02.C149.09",
-    "P02.C149.10"
-  ]
+    "P02.C149.10",
+    "P11.C292.01",
+    "P02.FX02.01",
+    "P15.C334.01",
+    "P15.C146.01"
+  ],
+  "expansionSpecifications": [
+    {
+      "source": "docs/foxicmp-expansion-spec-20261122-ru.md",
+      "traceability": "docs/FoxicMPExpansionTraceability-2026-11-22.json",
+      "plan": "docs/FoxicMPExpansionPlan-2026-11-22.md",
+      "date": "2026-11-22",
+      "acceptanceScenarios": "docs/ProgressiveAcceptanceScenarios-2026-11-22.json"
+    }
+  ],
+  "activeExecutionScope": {
+    "id": "linux-practical-preview-20261123",
+    "document": "docs/FoxicMPLinuxPreviewPlan-2026-11-23.md",
+    "releaseChecklist": "docs/FoxicMPLinuxPreviewRelease-2026-11-23.json",
+    "editions": [
+      "linux-qt"
+    ],
+    "status": "player-ready-awaiting-external",
+    "globalRequirementsPreserved": true,
+    "harvesterChangesAuthorized": false,
+    "nextWorkId": "P16.C350.01"
+  }
 }

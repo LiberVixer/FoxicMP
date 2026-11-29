@@ -1,4 +1,5 @@
 #include "familycontract.h"
+#include "fullscreenoverlaycontract.h"
 #include "preferencesdriver.h"
 #include "toolbarcontract.h"
 #include "associationoptions.h"
@@ -13,6 +14,8 @@
 #include "window.h"
 #include "windowsruntime.h"
 #include <QtTest>
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <QtWidgets>
 #include <QScopeGuard>
 #include <QSslSocket>
@@ -28,10 +31,92 @@ class WindowsPortTest : public QObject {
     profile.settings.setValue("playback/hardwareDecoding", false);
     profile.settings.setValue("video/output", "software");
   }
+  bool activateTestWindow(QWidget &window) {
+    const auto hwnd = reinterpret_cast<HWND>(window.winId());
+    window.activateWindow();
+    if (QTest::qWaitFor([hwnd] { return GetForegroundWindow() == hwnd; }, 300))
+      return true;
+    // Windows can deny programmatic focus to a scheduled test process.
+    // Click only after verifying that this test window owns the target.
+    const auto frame = window.frameGeometry();
+    const auto position = frame.topLeft() + QPoint(frame.width() / 2, 10);
+    QCursor::setPos(position);
+    QTest::qWait(80);
+    POINT cursor;
+    if (!GetCursorPos(&cursor) || GetAncestor(WindowFromPoint(cursor), GA_ROOT) != hwnd)
+      return false;
+    INPUT click[2]{};
+    click[0].type = click[1].type = INPUT_MOUSE;
+    click[0].mi.dwFlags = MOUSEEVENTF_LEFTDOWN;
+    click[1].mi.dwFlags = MOUSEEVENTF_LEFTUP;
+    return SendInput(2, click, sizeof(INPUT)) == 2 &&
+           QTest::qWaitFor([hwnd] { return GetForegroundWindow() == hwnd; }, 2500);
+  }
 private slots:
   void toolbarMatchesClassic() { verifyToolbarContract(); }
   void familyProfileCommandsAndLinuxSettingsLayout() { verifyFamilyContract(); }
+  void fullscreenOverlay() {
+    const auto savedCursor = QCursor::pos();
+    const auto restoreCursor = qScopeGuard([savedCursor] { QCursor::setPos(savedCursor); });
+    QTemporaryDir dir;
+    Profile profile(dir.path());
+    prepare(profile);
+    profile.settings.setValue("ui/fullscreenHideMs", 150);
+    profile.settings.setValue("ui/startFullscreen", true);
+    Window window(profile);
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    QTRY_VERIFY(window.isFullScreen());
+    QVERIFY(activateTestWindow(window));
+    const QDir media(qEnvironmentVariable("FOXICMP_TEST_MEDIA"));
+    verifyFullscreenOverlay(window, {media.filePath("Русский H264.mp4"),
+                                     media.filePath("VP9.webm")});
+    window.close();
+  }
   void initTestCase() { Q_INIT_RESOURCE(resources); qApp->setStyle("Fusion"); }
+  void wheelVolumeOnControlsAndOutsideActiveWindow() {
+    const auto cursor = QCursor::pos();
+    const auto restore = qScopeGuard([cursor] { QCursor::setPos(cursor); });
+    QTemporaryDir dir;
+    Profile profile(dir.path());
+    prepare(profile);
+    profile.settings.setValue("audio/volume", 50);
+    profile.settings.setValue("ui/startFullscreen", false);
+    QWidget other;
+    other.setGeometry(12, 12, 100, 80);
+    other.show();
+    Window window(profile);
+    window.resize(460, 300);
+    window.move(230, 140);
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    QVERIFY(activateTestWindow(window));
+    auto *player = window.findChild<Player *>();
+    auto *button = window.findChild<QToolButton *>("control_play");
+    QVERIFY(player && button);
+    const auto scroll = [&](QPoint point, int delta, double volume) {
+      QCursor::setPos(point);
+      QTest::qWait(70);
+      INPUT input{};
+      input.type = INPUT_MOUSE;
+      input.mi.mouseData = static_cast<DWORD>(delta);
+      input.mi.dwFlags = MOUSEEVENTF_WHEEL;
+      QCOMPARE(SendInput(1, &input, sizeof(input)), UINT(1));
+      QTest::qWait(220);
+      QTRY_COMPARE_WITH_TIMEOUT(player->get("volume").toDouble(), volume, 2000);
+    };
+    const auto controls = button->mapToGlobal(button->rect().center());
+    scroll(controls, WHEEL_DELTA, 55.);
+    scroll(controls, -WHEEL_DELTA, 50.);
+    const auto outside = other.mapToGlobal(other.rect().center());
+    QVERIFY(!window.frameGeometry().contains(outside));
+    scroll(outside, WHEEL_DELTA, 55.);
+    scroll(outside, -WHEEL_DELTA, 50.);
+    profile.settings.setValue("mouse/window/wheelUp", "none");
+    scroll(outside, WHEEL_DELTA, 50.);
+    QVERIFY(activateTestWindow(other));
+    scroll(outside, -WHEEL_DELTA, 50.);
+  }
   void commandLineMetadataAndTls() {
     QVERIFY(QSslSocket::supportsSsl());
     QProcess child;
@@ -45,6 +130,21 @@ private slots:
     QVERIFY(child.waitForFinished(10000)); QCOMPARE(child.exitCode(), 0);
     const auto json = QJsonDocument::fromJson(child.readAllStandardOutput()).object();
     QCOMPARE(json.value("transport").toString(), QString("windows-pipe-json-lines")); QVERIFY(!QDir(absent).exists());
+    auto longProfile = absent;
+    for (int i = 0; i < 16; ++i) {
+      longProfile = QDir(longProfile).filePath(QString(60, QChar(0x0416)));
+    }
+    child.start(exe, {"--profile", longProfile, "--progressive-api-info"});
+    QVERIFY(child.waitForFinished(10000));
+    QCOMPARE(child.exitCode(), 0);
+    const auto reply = child.readAllStandardOutput();
+    QVERIFY(reply.size() <= 65536);
+    const auto longInfo = QJsonDocument::fromJson(reply).object();
+    QCOMPARE(longInfo.value("profile").toString(), longProfile);
+    QCOMPARE(longInfo.value("transport").toString(), QString("windows-pipe-json-lines"));
+    QVERIFY(longInfo.value("schema2Playback").isObject());
+    QVERIFY(longInfo.value("capabilitiesViaIpc").toArray().contains(QStringLiteral("continuousRemux")));
+    QVERIFY(!QDir(absent).exists());
   }
   void portableIsolationAndLeases() {
     QTemporaryDir first, second;

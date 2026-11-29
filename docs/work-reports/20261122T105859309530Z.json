@@ -1,0 +1,77 @@
+{
+  "reportedAtUtc": "2026-11-22T10:58:59.309326+00:00",
+  "levels": {
+    "1": {
+      "total": 26,
+      "done": 6,
+      "remaining": 20,
+      "active": 17,
+      "blocked": 2,
+      "deferred": 1
+    },
+    "2": {
+      "total": 268,
+      "done": 180,
+      "remaining": 88,
+      "active": 72,
+      "blocked": 7,
+      "deferred": 9
+    },
+    "3": {
+      "total": 361,
+      "done": 158,
+      "remaining": 203,
+      "active": 185,
+      "blocked": 13,
+      "deferred": 5
+    }
+  },
+  "total": {
+    "total": 655,
+    "done": 344,
+    "remaining": 311,
+    "active": 274,
+    "blocked": 22,
+    "deferred": 15
+  },
+  "leaves": {
+    "total": 545,
+    "done": 324,
+    "remaining": 221,
+    "active": 196,
+    "blocked": 13,
+    "deferred": 12
+  },
+  "changes": {
+    "added": [],
+    "removed": [],
+    "closed": [
+      "P15.C345.01"
+    ],
+    "reopened": [],
+    "moved": [],
+    "retitled": [],
+    "addedByLevel": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+    },
+    "addedByType": {},
+    "closedByLevel": {
+      "1": 0,
+      "2": 0,
+      "3": 1
+    }
+  },
+  "definitions": {
+    "P15.C345.01": {
+      "level": 3,
+      "status": "done",
+      "title": "Регрессия обычного completed-file corpus",
+      "terminal": true,
+      "additionType": "migration",
+      "changeReason": "22.11.2026: обычный completed-file corpus26 корректных+3 некорректных входа проверен отдельно в LQ/WQ/WC без progressive API. Два Qt-пути на каждый вход и normal Classic CLI/slave:145 принятых результатов;4 обычных Qt EXE/EOF smokes, включая установленный Linux. Итоговые native/CLI процессы0; Classic29/29 с child exit0, итоговые Windows drivers0. Исправлены бесконечные Ogg/Theora preroll/backward/EOF loops; неудачные и прерванные попытки сохранены, ошибки измерения paused audio clock и NOWPLAYING label отделены от production fix. 729 Linux installation files, Windows EXE/INI/HKCU сохранены. Новый Linux EXE не нужен: уже совпадает с текущей сборкой. Не закрывает619-profile progressive/physical acceptance и отдельные C345.02/.03."
+    }
+  },
+  "registrySha256": "df89161f6d82c13f8dfd5d53b597304358170c390ad8f59baa3272076e366c1e"
+}

@@ -3,7 +3,7 @@
 namespace {
 using namespace foxicmp::demux_worker;
 struct Input {
- int64_t at=0,length=-1;bool complete=false;uint64_t readBytes=0,budget=16777216;std::string failure;
+ int64_t at=0,length=-1;bool complete=false,dynamic=false;uint64_t readBytes=0,budget=16777216;std::string failure;
  Clock::time_point deadline=Clock::now()+std::chrono::seconds(3);
  static int interrupt(void* opaque){auto& s=*static_cast<Input*>(opaque);return !s.failure.empty() || Clock::now()>=s.deadline;}
  static int read(void* opaque,uint8_t* data,int count) noexcept {auto& s=*static_cast<Input*>(opaque);try{
@@ -12,6 +12,7 @@ struct Input {
   if(s.readBytes+uint64_t(count)>s.budget){s.failure="backend-byte-limit";return AVERROR_EXIT;}
   std::cout<<"{\"io\":\"read\",\"offset\":\""<<s.at<<"\",\"length\":"<<count<<"}"<<std::endl;
   std::string line;need(bool(std::getline(std::cin,line)) && line.size()<=140000,"parent-disconnected");Doc d;d.Parse(line.c_str());need(d.IsObject() && d.HasMember("code") && d["code"].IsString(),"invalid-parent-reply");auto code=std::string(d["code"].GetString());
+  if(s.dynamic){need(d.HasMember("complete") && d["complete"].IsBool() && d.HasMember("length"),"invalid-dynamic-resource");s.complete=d["complete"].GetBool();if(d["length"].IsString()){std::string n=d["length"].GetString();need(!n.empty() && n.size()<=19 && n.find_first_not_of("0123456789")==std::string::npos,"invalid-length");s.length=std::stoll(n);}else need(d["length"].IsNull(),"invalid-length");}
   if(code=="eof"){need(s.complete && s.length>=0 && s.at==s.length,"unconfirmed-eof");return AVERROR_EOF;}
   if(code!="data"){s.failure=code;return AVERROR_EXIT;}
   need(d.HasMember("hex") && d["hex"].IsString(),"missing-read-data");const auto size=d["hex"].GetStringLength();need(size>0 && !(size&1) && size<=unsigned(count)*2,"invalid-read-data");const auto* p=d["hex"].GetString();
@@ -24,6 +25,7 @@ struct Input {
   if(base<0 || (offset>0 && base>INT64_MAX-offset) || (offset<0 && offset< -base))return AVERROR(EINVAL);const auto target=base+offset;if(target<0 || (s.length>=0 && target>s.length))return AVERROR(EINVAL);s.at=target;return target;}
  static int external(AVFormatContext* context,AVIOContext**,const char*,int,AVDictionary**){static_cast<Input*>(context->opaque)->failure="external-io-denied";return AVERROR(EPERM);}
 };
+#include "progressive_packet_demux.h"
 struct Output {
  std::vector<uint8_t> buffer;int64_t position=0;std::string failure;
  static int writeBytes(void* opaque,const uint8_t* data,int count) noexcept {auto& self=*static_cast<Output*>(opaque);
@@ -94,6 +96,6 @@ int main(int argc,char** argv){
  if(setrlimit(RLIMIT_AS,&memory))return 2;
 #endif
 #endif
- try{Api api;if(argc==2 && std::string(argv[1])=="--info"){auto d=api.info();put(d,"code","data");std::cout<<encode(d)<<std::endl;return 0;}need(argc==1,"invalid-arguments");std::string line;need(bool(std::getline(std::cin,line)) && line.size()<=4096,"invalid-start");Doc start;start.Parse(line.c_str());need(start.IsObject(),"invalid-start");auto result=run(api,start);std::cout<<"{\"result\":"<<encode(result)<<"}"<<std::endl;return 0;}
+ try{Api api;if(argc==2 && std::string(argv[1])=="--info"){auto d=api.info();put(d,"code","data");std::cout<<encode(d)<<std::endl;return 0;}need(argc==1,"invalid-arguments");std::string line;need(bool(std::getline(std::cin,line)) && line.size()<=4096,"invalid-start");Doc start;start.Parse(line.c_str());need(start.IsObject(),"invalid-start");auto result=start.HasMember("mode")?runPacketDemux(api,start):run(api,start);std::cout<<"{\"result\":"<<encode(result)<<"}"<<std::endl;return 0;}
  catch(const std::exception& e){Doc out;out.SetObject();put(out,"code",e.what());out.AddMember("analysisOnly",true,out.GetAllocator());std::cout<<"{\"result\":"<<encode(out)<<"}"<<std::endl;return 1;}
 }

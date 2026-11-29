@@ -648,11 +648,16 @@ private slots:
   }
   void schemaTwoPlaysThroughResourceIoWhileFilesAreIncomplete_data() {
     QTest::addColumn<QString>("mediaProfile");
-    for(const auto* profile:{"h264","hevc8","hevc10","av1-8","av1-10","vp9-8","vp9-10","h264-opus","h264-opus-mono","hevc8-opus","hevc10-opus","av1-8-opus","av1-10-opus","vp9-8-opus","vp9-10-opus","webm-vp9-8","webm-vp9-10","webm-av1-8","webm-av1-10","mixed-h264-opus","mixed-hevc8-opus","mixed-hevc10-opus","mixed-av1-8-opus","mixed-av1-10-opus","mixed-vp9-8-opus","mixed-vp9-10-opus","mixed-webm-vp9-8-aac","mixed-webm-vp9-8-opus","mixed-webm-vp9-10-aac","mixed-webm-vp9-10-opus","mixed-webm-av1-8-aac","mixed-webm-av1-8-opus","mixed-webm-av1-10-aac","mixed-webm-av1-10-opus","webm-vp8-opus","webm-vp8-vorbis","webm-vp8-vorbis-mono","webm-vp9-8-vorbis","webm-vp9-10-vorbis","webm-av1-8-vorbis","webm-av1-10-vorbis","mixed-h264-vorbis","mixed-hevc8-vorbis","mixed-hevc10-vorbis","mixed-av1-8-vorbis","mixed-av1-10-vorbis","mixed-vp9-8-vorbis","mixed-vp9-10-vorbis","mixed-webm-vp8-aac","mixed-webm-vp8-opus"})QTest::newRow(profile)<<QString(profile);
+    QTest::addColumn<QString>("coverCase");
+    for(const auto* profile:{"h264","hevc8","hevc10","av1-8","av1-10","vp9-8","vp9-10","h264-opus","h264-opus-mono","hevc8-opus","hevc10-opus","av1-8-opus","av1-10-opus","vp9-8-opus","vp9-10-opus","webm-vp9-8","webm-vp9-10","webm-av1-8","webm-av1-10","mixed-h264-opus","mixed-hevc8-opus","mixed-hevc10-opus","mixed-av1-8-opus","mixed-av1-10-opus","mixed-vp9-8-opus","mixed-vp9-10-opus","mixed-webm-vp9-8-aac","mixed-webm-vp9-8-opus","mixed-webm-vp9-10-aac","mixed-webm-vp9-10-opus","mixed-webm-av1-8-aac","mixed-webm-av1-8-opus","mixed-webm-av1-10-aac","mixed-webm-av1-10-opus","webm-vp8-opus","webm-vp8-vorbis","webm-vp8-vorbis-mono","webm-vp9-8-vorbis","webm-vp9-10-vorbis","webm-av1-8-vorbis","webm-av1-10-vorbis","mixed-h264-vorbis","mixed-hevc8-vorbis","mixed-hevc10-vorbis","mixed-av1-8-vorbis","mixed-av1-10-vorbis","mixed-vp9-8-vorbis","mixed-vp9-10-vorbis","mixed-webm-vp8-aac","mixed-webm-vp8-opus"})QTest::newRow(profile)<<QString(profile)<<QString();
+    for(const auto* cover:{"complete","missing","growing","oversized","external-index"})QTest::newRow(qPrintable(QString("cover-")+cover))<<QString("h264")<<QString(cover);
+    QTest::newRow("cover-av1")<<QString("av1-8")<<QString("complete");
   }
   void schemaTwoPlaysThroughResourceIoWhileFilesAreIncomplete() {
     QFETCH(QString,mediaProfile);
-    const auto dir=temporary.filePath("v2-media-profile-"+mediaProfile);
+    QFETCH(QString,coverCase);
+    const auto caseName=coverCase.isEmpty()?mediaProfile:QString("cv-")+coverCase+mediaProfile;
+    const auto dir=temporary.filePath("v2-media-profile-"+caseName);
     const auto cleanup=qScopeGuard([&]{QDir(ProgressiveApi::readerRegistryFor(dir)).removeRecursively();});
     Profile profile(dir);prepare(profile);Window w(profile);w.show();ProgressiveApi api(&w);QVERIFY(api.listen(profile.directory));
     auto* player=w.findChild<Player*>();QVERIFY(player);
@@ -675,10 +680,12 @@ private slots:
       if(firstFrame.isEmpty())firstFrame=digest;
       else if(seconds>=2 && digest!=firstFrame)changingDecodedVideo=true;
     });decoderSample.start();
-    QProcess writer;writer.start(QStringLiteral(FOXICMP_PYTHON_EXECUTABLE),{
+    QProcess writer;QStringList writerArguments{
       FOXICMP_V2_PLAYBACK_SCRIPT,"--media-profile",mediaProfile,"--player",playerExecutable(),"--profile",profile.directory,
-      "--fixtures",qEnvironmentVariable("FOXICMP_TEST_MEDIA"),"--work",temporary.filePath("v2-media-bytes-"+mediaProfile),
-      "--expected-pid",QString::number(QCoreApplication::applicationPid())});
+      "--fixtures",qEnvironmentVariable("FOXICMP_TEST_MEDIA"),"--work",temporary.filePath("v2-media-bytes-"+caseName),
+      "--expected-pid",QString::number(QCoreApplication::applicationPid())};
+    if(!coverCase.isEmpty())writerArguments<<"--cover-case"<<coverCase;
+    writer.start(QStringLiteral(FOXICMP_PYTHON_EXECUTABLE),writerArguments);
     QVERIFY(writer.waitForStarted());const auto guard=qScopeGuard([&]{if(writer.state()!=QProcess::NotRunning){writer.kill();writer.waitForFinished();}});
     QTRY_VERIFY_WITH_TIMEOUT(writer.state()==QProcess::NotRunning,60000);
     QVERIFY2(writer.exitCode()==0,writer.readAllStandardError().constData());
@@ -1486,6 +1493,20 @@ private slots:
     }
     QVERIFY(!profile.settings.value("history/files").toStringList().join("\n").contains("foxicmp-remux://"));
     result["changingDecodedFrames"]=true;result["decodedAudioClock"]=true;qInfo().noquote()<<"Prepared preview report:"<<QJsonDocument(result).toJson(QJsonDocument::Compact);
+  }
+  void packetDecoderAdaptersPlayback() {
+    QTemporaryDir temporaryProfile(QDir::tempPath()+"/fic-decode-XXXXXX");QVERIFY(temporaryProfile.isValid());const auto dir=temporaryProfile.path();
+    const auto cleanup=qScopeGuard([&]{QDir(ProgressiveApi::readerRegistryFor(dir)).removeRecursively();});
+    Profile profile(dir);prepare(profile);Window w(profile);w.show();ProgressiveApi api(&w);QVERIFY(api.listen(dir));
+    QHash<QString,QSet<QByteArray>> images;QSet<QString> audioClocks;int ticks=0;QTimer sample;sample.setInterval(20);
+    connect(&sample,&QTimer::timeout,&w,[&]{++ticks;if(!api.preview || !api.preview->packetAdapter)return;const auto id=QString::fromStdString(api.preview->id);if(w.player->get("audio-pts").toDouble()>.1)audioClocks.insert(id);if(!w.player->get("video-codec").toString().isEmpty()){auto frame=w.player->grabFramebuffer();if(!frame.isNull())images[id].insert(QCryptographicHash::hash(QByteArray(reinterpret_cast<const char*>(frame.constBits()),frame.sizeInBytes()),QCryptographicHash::Sha256));}});sample.start();
+    const auto corpus=qEnvironmentVariable("FOXICMP_PACKET_CORPUS"),report=qEnvironmentVariable("FOXICMP_PACKET_REPORT");QVERIFY(!corpus.isEmpty());QVERIFY(!report.isEmpty());
+    QProcess client;client.start(QStringLiteral(FOXICMP_PYTHON_EXECUTABLE),{QFileInfo(FOXICMP_RESOURCE_CONFORMANCE_SCRIPT).dir().filePath("progressive_packet_decoder_playback.py"),"--player",playerExecutable(),"--profile",dir,"--corpus",corpus,"--report",report});QVERIFY(client.waitForStarted());
+    const auto guard=qScopeGuard([&]{if(client.state()!=QProcess::NotRunning){client.kill();client.waitForFinished();}});QTRY_VERIFY_WITH_TIMEOUT(client.state()==QProcess::NotRunning,240000);QVERIFY2(client.exitCode()==0,client.readAllStandardError().constData());sample.stop();QVERIFY(ticks>20);
+    QFile proof(report);QVERIFY(proof.open(QIODevice::ReadOnly));auto result=QJsonDocument::fromJson(proof.readAll()).object();proof.close();QCOMPARE(result["result"].toString(),QString("PASS"));QCOMPARE(result["rows"].toArray().size(),20);
+    const QSet<QString> videoInputs{"mp4","fmp4","mov","mp4-opus","webm","matroska","mpegts","avi","flv","partial"};
+    for(const auto& item:result["rows"].toArray()){const auto row=item.toObject();const auto id=row["playing"].toObject()["previewId"].toString();QVERIFY2(audioClocks.contains(id),qPrintable(row["id"].toString()+": no decoder audio clock"));if(videoInputs.contains(row["id"].toString()))QVERIFY2(images[id].size()>1,qPrintable(row["id"].toString()+": no changing decoded frames"));}
+    result["changingDecodedFrames"]=true;result["decodedAudioClocks"]=true;result["uiTicks"]=ticks;QVERIFY(proof.open(QIODevice::WriteOnly|QIODevice::Truncate));proof.write(QJsonDocument(result).toJson());proof.close();
   }
   void backendRemuxKeepsPlaybackAndUiResponsive() {
     const auto dir=temporary.filePath("backend-remux-profile");

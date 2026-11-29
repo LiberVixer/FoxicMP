@@ -1,4 +1,5 @@
 #include "preferencesdriver.h"
+#include "fullscreenoverlaycontract.h"
 #include "displaymode.h"
 #include "player.h"
 #include "profile.h"
@@ -103,8 +104,8 @@ private slots:
     QVERIFY(menu->findChild<QMenu *>("windowModesMenu"));
     action(window, "fullscreen")->trigger();
     QTRY_VERIFY(window.isFullScreen());
-    QVERIFY(bar->isVisible());
-    QVERIFY(timeline->isVisible());
+    QVERIFY(!bar->isVisible());
+    QVERIFY(!timeline->isVisible());
     action(window, "escape")->trigger();
     QTRY_VERIFY(!window.isFullScreen());
     QVERIFY(!bar->isVisible());
@@ -298,7 +299,7 @@ private slots:
     QVERIFY(std::abs(player->get("time-pos").toDouble() - 2.25) < .1);
     window.close();
   }
-  void fullscreenModeExitAndAutohide() {
+  void fullscreenOverlayAndModeRestoration() {
     QTemporaryDir temp;
     Profile profile(temp.path());
     prepare(profile);
@@ -321,12 +322,9 @@ private slots:
     QVERIFY(QTest::qWaitForWindowExposed(&window));
     QTRY_VERIFY(window.isFullScreen());
     QCOMPARE(calls.last().last(), QString("24.00"));
+    verifyFullscreenOverlay(window, {media("Русский H264.mp4"), media("VP9.webm")});
     auto *player = window.findChild<Player *>();
     auto *bar = window.findChild<QWidget *>("controls");
-    QTest::mouseMove(player, QPoint(30, 30));
-    QTRY_VERIFY_WITH_TIMEOUT(!bar->isVisible(), 2000);
-    QTest::mouseMove(player, QPoint(40, 40));
-    QTRY_VERIFY(bar->isVisible());
     profile.settings.setValue("ui/exitFullscreenOnFocusLoss", true);
     QDialog modal(&window);
     modal.setModal(true);
@@ -354,7 +352,14 @@ private slots:
     action(window, "fullscreen")->trigger();
     QTest::mouseMove(player, QPoint(50, 50));
     QTest::qWait(400);
+    QVERIFY(!bar->isVisible());
+    QTest::mouseMove(player, QPoint(50, player->height() - 1));
+    QTRY_VERIFY(bar->isVisible());
+    QTest::mouseMove(player, QPoint(60, 60));
+    QTRY_VERIFY(!bar->isVisible());
+    action(window, "escape")->trigger();
     QVERIFY(bar->isVisible());
+    QVERIFY(!window.findChild<QWidget *>("bottomPanel")->graphicsEffect()->isEnabled());
     window.close();
     QCOMPARE(calls.last().last(), QString("60.00"));
   }

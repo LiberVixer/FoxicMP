@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-22",
+  "workId": "P02.FX02.01",
+  "result": "PASS",
+  "kind": "matrix-definition-freeze-only",
+  "exitCode": 0,
+  "matrixPath": "docs/ProgressiveExpandedMediaMatrix-2026-11-22.json",
+  "matrixSha256": "87f97f9f15887e596b89ca5134e98048d7323edcb6942eb21efef65dd2ababb9",
+  "definitionSha256": "21b366278395c6aacd64078f12c2c60e1a9b048c103be4eb0064425a7046d7b0",
+  "summary": {
+    "result": "PASS",
+    "validationKind": "frozen-definitions-and-attributed-historical-proof-only",
+    "cases": 619,
+    "editionCells": 1857,
+    "positiveRows": 600,
+    "negativeRows": 19,
+    "inheritedBoundedProfiles": 143,
+    "groups": {
+      "FMP4": 38,
+      "MP4": 38,
+      "MOV": 16,
+      "WEBM": 49,
+      "MKV": 95,
+      "TS": 19,
+      "M4A": 20,
+      "ADTS": 10,
+      "OGG": 24,
+      "FLAC": 40,
+      "MP3": 36,
+      "AC3": 21,
+      "WAVE": 100,
+      "VARIANTS": 56,
+      "LEGACY": 14,
+      "SEGMENTS": 24,
+      "NEGATIVE": 19
+    },
+    "editionResults": {
+      "linux-qt": {
+        "NOT_TESTED": 614,
+        "PASS": 5
+      },
+      "windows-qt": {
+        "NOT_TESTED": 614,
+        "PASS": 5
+      },
+      "windows-classic": {
+        "NOT_TESTED": 614,
+        "PASS": 5
+      }
+    },
+    "newRuntimeTests": false,
+    "harvesterChanged": false,
+    "newCapabilities": false
+  },
+  "negativeControls": [
+    {
+      "case": "missing edition",
+      "result": "PASS",
+      "rejectedWith": "Missing edition outcome"
+    },
+    {
+      "case": "forged PASS",
+      "result": "PASS",
+      "rejectedWith": "Unproven profile PASS"
+    },
+    {
+      "case": "positive hidden as N/A",
+      "result": "PASS",
+      "rejectedWith": "Required positives cannot be hidden as N/A"
+    },
+    {
+      "case": "changed codec level",
+      "result": "PASS",
+      "rejectedWith": "Profile catalog drift"
+    },
+    {
+      "case": "invalid AC3 positive geometry",
+      "result": "PASS",
+      "rejectedWith": "Profile catalog drift"
+    },
+    {
+      "case": "unknown owner",
+      "result": "PASS",
+      "rejectedWith": "Frozen case definitions changed"
+    },
+    {
+      "case": "duplicate row",
+      "result": "PASS",
+      "rejectedWith": "Frozen revision/scope changed without explicit review"
+    },
+    {
+      "case": "missing requirement route",
+      "result": "PASS",
+      "rejectedWith": "Missing FX-02 clause coverage"
+    },
+    {
+      "case": "changed evidence digest",
+      "result": "PASS",
+      "rejectedWith": "Changed evidence"
+    },
+    {
+      "case": "other profile evidence",
+      "result": "PASS",
+      "rejectedWith": "Evidence belongs to another profile/edition"
+    },
+    {
+      "case": "unsafe evidence path",
+      "result": "PASS",
+      "rejectedWith": "Unsafe/missing reference ../outside.json"
+    },
+    {
+      "case": "altered baseline acceptance",
+      "result": "PASS",
+      "rejectedWith": "Historical profiles/families lost or promoted"
+    }
+  ],
+  "fixtureHeaderProbes": [
+    {
+      "fixture": "progressive/video.mp4",
+      "fixtureSha256": "bf64578cf6dc42c7c389d3099729b63005fa0fba491691642cb8ca6c40280d37",
+      "exitCode": 0,
+      "readOnlyProbe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "profile": "High",
+            "codec_tag_string": "avc1",
+            "width": 320,
+            "height": 180,
+            "pix_fmt": "yuv420p",
+            "level": 12,
+            "r_frame_rate": "25/1",
+            "time_base": "1/12800"
+          }
+        ]
+      },
+      "doesNotGrantPlaybackAcceptance": true
+    },
+    {
+      "fixture": "progressive-av1-8/video.mp4",
+      "fixtureSha256": "2cb3724a04b6852a9cf5f76bcd64c3b8ea612faa85e59131e1cfce25123be2df",
+      "exitCode": 0,
+      "readOnlyProbe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "av1",
+            "profile": "Main",
+            "codec_tag_string": "av01",
+            "width": 320,
+            "height": 180,
+            "pix_fmt": "yuv420p",
+            "level": 0,
+            "r_frame_rate": "25/1",
+            "time_base": "1/12800"
+          }
+        ]
+      },
+      "doesNotGrantPlaybackAcceptance": true
+    },
+    {
+      "fixture": "progressive-hevc10/video.mp4",
+      "fixtureSha256": "116188d41907e089ec0791a4e559193c967c62103ed0925c9c0c780dce14ca44",
+      "exitCode": 0,
+      "readOnlyProbe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "hevc",
+            "profile": "Main 10",
+            "codec_tag_string": "hev1",
+            "width": 320,
+            "height": 180,
+            "pix_fmt": "yuv420p10le",
+            "level": 60,
+            "r_frame_rate": "25/1",
+            "time_base": "1/12800"
+          }
+        ]
+      },
+      "doesNotGrantPlaybackAcceptance": true
+    },
+    {
+      "fixture": "progressive-vp9-10/video.mp4",
+      "fixtureSha256": "8f3ebbfd8b936a7c558170ba8de59b48d107bf62745274d41c90ca37ac19abc2",
+      "exitCode": 0,
+      "readOnlyProbe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "vp9",
+            "profile": "Profile 2",
+            "codec_tag_string": "vp09",
+            "width": 320,
+            "height": 180,
+            "pix_fmt": "yuv420p10le",
+            "level": -99,
+            "r_frame_rate": "25/1",
+            "time_base": "1/12800"
+          }
+        ]
+      },
+      "doesNotGrantPlaybackAcceptance": true
+    },
+    {
+      "fixture": "progressive/audio.m4a",
+      "fixtureSha256": "c3c63e851367f44032edb42ae55687025bf80f6ef30eb1d782e2f49018698fb4",
+      "exitCode": 0,
+      "readOnlyProbe": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "aac",
+            "profile": "LC",
+            "codec_tag_string": "mp4a",
+            "sample_rate": "48000",
+            "channels": 1,
+            "channel_layout": "mono",
+            "r_frame_rate": "0/0",
+            "time_base": "1/48000"
+          }
+        ]
+      },
+      "doesNotGrantPlaybackAcceptance": true
+    }
+  ],
+  "sourceBaseCommit": "6a6478b661bbcb14265288130ec53212efbd1012",
+  "sourceDirty": true,
+  "validatorSha256": "5346caaffab67d0ab79578b220dc0811063bd3a0731192a42c42c0e1eff4c35f",
+  "legacyMatrixUnchanged": true,
+  "playersStarted": false,
+  "newMediaAccepted": false,
+  "newTasksAdded": false,
+  "harvesterChanged": false,
+  "binariesChanged": false,
+  "limitations": [
+    "Five PASS cases per edition are exact historical M4A SDK1.107 results, not new tests or qualification of current EXEs.",
+    "143 inherited bounded capability profiles remain available in their original scope and evidence; other rows are not declared unsupported merely for lacking exact evidence.",
+    "Physical/hardware/network/removable/Wayland boundaries preserved; full lifecycle/subtitle/metadata/E2E acceptance remains with existing registry IDs."
+  ]
+}

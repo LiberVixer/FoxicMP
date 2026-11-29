@@ -18,11 +18,12 @@ public:
   static QString endpointFor(const QString &profileDirectory);
   static QString readerRegistryFor(const QString &profileDirectory);
   static bool settleContinuousExit(); // Call after Window/API destruction.
-  static QJsonObject information(const QString &profileDirectory);
+  static QByteArray discoveryJson(const QString &profileDirectory);
   QJsonObject request(const QJsonObject &);
 
 private:
   struct Preparation;
+  static QJsonObject information(const QString &profileDirectory);
   std::shared_ptr<foxicmp::progressive::PreparedClip> preview;
   QString previewProbe,previewSession,previewRequest,previewFingerprint;bool previewSourceEof=false;
   QJsonObject previewStatus()const;

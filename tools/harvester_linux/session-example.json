@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 2,
+  "sessionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "generation": "1",
+  "revision": "1",
+  "writer": {
+    "instanceId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "state": "downloading"
+  },
+  "timeline": {
+    "timebase": {
+      "numerator": 1,
+      "denominator": 10000000
+    },
+    "live": false,
+    "duration": "6360000000",
+    "timestampOffset": "0"
+  },
+  "resources": [
+    {
+      "id": "video",
+      "name": "video.mp4",
+      "length": "18294110",
+      "state": "downloading",
+      "ranges": [
+        {
+          "offset": "0",
+          "length": "538561"
+        }
+      ],
+      "integrity": {
+        "algorithm": "sha256",
+        "blocks": [
+          {
+            "offset": "0",
+            "length": "538561",
+            "sha256": "572d5fa9a844ea5d7333a37b04d4711ba0ca9df1c535dc0fa40301df10422809"
+          }
+        ]
+      }
+    },
+    {
+      "id": "audio",
+      "name": "audio.mp4",
+      "length": "10271496",
+      "state": "downloading",
+      "ranges": [
+        {
+          "offset": "0",
+          "length": "324989"
+        }
+      ],
+      "integrity": {
+        "algorithm": "sha256",
+        "blocks": [
+          {
+            "offset": "0",
+            "length": "324989",
+            "sha256": "ec257b5697db1d853474780b5a904c9837f142498ea4d3991a7d4a86c63c1ecf"
+          }
+        ]
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "id": "video",
+      "kind": "video",
+      "required": true,
+      "codecHint": "h264",
+      "containerHint": "fmp4",
+      "initializationReady": true,
+      "state": "downloading",
+      "source": {
+        "resourceId": "video"
+      }
+    },
+    {
+      "id": "audio",
+      "kind": "audio",
+      "required": true,
+      "codecHint": "aac-lc",
+      "containerHint": "fmp4",
+      "initializationReady": true,
+      "state": "downloading",
+      "source": {
+        "resourceId": "audio"
+      }
+    }
+  ]
+}

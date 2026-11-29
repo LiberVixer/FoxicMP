@@ -1,0 +1,52 @@
+{
+  "result": "PASS",
+  "scope": "definition-and-coverage-only",
+  "policySha256": "938c601d449368e3515721a3fe7f4a4f32ef7c1567ee663f1b82424c6825f148",
+  "boundedProfiles": 143,
+  "expandedRows": 619,
+  "assignedRows": 762,
+  "editionBudgetCells": 2286,
+  "resourceClasses": 6,
+  "newWorkIds": 0,
+  "newRuntimeTests": 0,
+  "classes": {
+    "heavy-video/native": 125,
+    "video/native": 106,
+    "audio/native": 153,
+    "video/remux": 117,
+    "heavy-video/remux": 113,
+    "audio/remux": 148
+  },
+  "runtimeResults": {
+    "linux-qt": "NOT_MEASURED",
+    "windows-qt": "NOT_MEASURED",
+    "windows-classic": "NOT_MEASURED"
+  },
+  "newRuntimeEvidence": false,
+  "productChanged": false,
+  "harvesterChanged": false,
+  "negativeControlsRejected": [
+    "missing-row",
+    "duplicate-row",
+    "missing-row-edition",
+    "wrong-codec-class",
+    "missing-class-edition",
+    "unbounded-memory",
+    "relaxed-growth",
+    "relaxed-ui-ack",
+    "expanded-cache",
+    "unproven-runtime",
+    "unproven-row-pass",
+    "unproven-edition-pass",
+    "source-changed",
+    "aggregate-as-single-session",
+    "short-smoke-as-soak",
+    "wrong-frozen-hash",
+    "duplicate-json-key"
+  ],
+  "positiveControls": [
+    "runtime-result-does-not-revise-budget",
+    "format-definition-change-requires-review"
+  ],
+  "validatorExitCode": 0
+}

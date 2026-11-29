@@ -71,6 +71,7 @@ class V2PreviewSession:
         self.muxed_vorbis_modes=set(vorbis.get('profiles',[])) if vorbis.get('mode')=='growing-muxed-webm-vorbis' else set()
         self.integrity_index=caps.get('schema2Playback',{}).get('integrity',{}).get('externalIndex',{})
         self.integrity_supported=caps.get('schema2Playback',{}).get('integrity',{}).get('algorithm')=='sha256'
+        self.cover_isolation=caps.get('schema2Playback',{}).get('coverMetadataOnly') is True
         if 2 not in caps.get('playbackSchemaVersions',[]) or caps.get('schema2Playback',{}).get('mode')!='separate-fmp4-h264-aac-lc' or caps.get('readerLeaseProtocol')!=1:
             raise RuntimeError('Player lacks the bounded schema-2 media profile; update the player')
 
@@ -81,7 +82,18 @@ class V2PreviewSession:
         with self.lock:
             if self.closed:raise RuntimeError('Preview was detached; create a new V2PreviewSession')
             current=copy.deepcopy(snapshot);counter(current['generation']);revision=counter(current['revision'])
-            indexed=[r for r in current.get('resources',[]) if 'index' in r.get('integrity',{})]
+            cover_id=current.get('metadata',{}).get('coverResourceId')
+            if cover_id:
+                if not self.cover_isolation:
+                    raise RuntimeError('Player lacks optional cover isolation; update the player')
+                for track in current.get('tracks',[]):
+                    source=track.get('source',{})
+                    referenced={source.get('resourceId'),track.get('initializationResourceId')}
+                    for segment in source.get('segments',[]):
+                        referenced.update((segment.get('resourceId'),segment.get('initializationResourceId')))
+                    if cover_id in referenced:
+                        raise RuntimeError('A cover cannot also be a media or subtitle resource')
+            indexed=[r for r in current.get('resources',[]) if (not cover_id or r.get('id')!=cover_id) and 'index' in r.get('integrity',{})]
             if indexed:
                 cap=self.integrity_index
                 if not isinstance(cap,dict) or type(cap.get('version')) is not int or cap.get('version')!=1 or cap.get('format')!='sha256-blocks-le-v1' or any(t.get('containerHint') not in cap.get('playbackContainers',[]) for t in current.get('tracks',[])):

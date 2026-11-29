@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-22",
+  "workId": "P15.C334.01",
+  "result": "PASS",
+  "validationKind": "frozen-acceptance-definitions-only",
+  "planningOnly": true,
+  "newPlaybackAccepted": false,
+  "playersStarted": false,
+  "buildsRun": false,
+  "installationsChanged": false,
+  "harvesterChanged": false,
+  "newWorkIds": [],
+  "summary": {
+    "planningOnly": true,
+    "newRuntimeTests": false,
+    "scenarios": 106,
+    "variants": 369,
+    "scenarioEditionCells": 318,
+    "variantEditionCells": 1093,
+    "acceptanceGroups": 16,
+    "requirements": 14,
+    "normativeSections": 27,
+    "originalAuditItems": 4,
+    "finalCriteria": 20,
+    "referencedMediaRows": 619,
+    "addedRegistryIds": 0,
+    "groups": {
+      "AT-01": 4,
+      "AT-02": 7,
+      "AT-03": 5,
+      "AT-04": 6,
+      "AT-05": 5,
+      "AT-06": 6,
+      "AT-07": 7,
+      "AT-08": 7,
+      "AT-09": 5,
+      "AT-10": 10,
+      "AT-11": 7,
+      "AT-12": 10,
+      "AT-13": 5,
+      "AT-14": 9,
+      "AT-15": 9,
+      "AT-16": 4
+    },
+    "executionGates": {
+      "player-sdk": 95,
+      "deferred-physical": 1,
+      "deferred-filesystem": 1,
+      "public-service": 3,
+      "harvester-integration": 1,
+      "release-authorization": 1,
+      "separate-live-approval": 4
+    },
+    "definitionSha256": "11f806ada489f0d3f7b6e91eb4ff59d2532a95911e26c88bf874ee7aab387a81",
+    "negativeControlsRejected": [
+      "missing-scenario",
+      "duplicate-scenario",
+      "missing-at",
+      "unknown-owner",
+      "parent-as-owner",
+      "missing-edition",
+      "invented-pass",
+      "lost-eof-invariant",
+      "ack-used-as-release",
+      "software-as-physical",
+      "waived-budget",
+      "missing-spec-section",
+      "missing-acceptance-criterion",
+      "missing-audit-f03",
+      "changed-source-sha",
+      "media-matrix-replaced",
+      "harvester-changed",
+      "missing-native-exit",
+      "empty-expected",
+      "platform-extrapolation",
+      "live-enabled-without-gate",
+      "unreviewed-definition-change"
+    ]
+  },
+  "checks": [
+    {
+      "name": "scenarios",
+      "command": [
+        "python3",
+        "-B",
+        "tools/verify_progressive_acceptance_scenarios.py",
+        "--self-test"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"planningOnly\": true,\n  \"newRuntimeTests\": false,\n  \"scenarios\": 106,\n  \"variants\": 369,\n  \"scenarioEditionCells\": 318,\n  \"variantEditionCells\": 1093,\n  \"acceptanceGroups\": 16,\n  \"requirements\": 14,\n  \"normativeSections\": 27,\n  \"originalAuditItems\": 4,\n  \"finalCriteria\": 20,\n  \"referencedMediaRows\": 619,\n  \"addedRegistryIds\": 0,\n  \"groups\": {\n    \"AT-01\": 4,\n    \"AT-02\": 7,\n    \"AT-03\": 5,\n    \"AT-04\": 6,\n    \"AT-05\": 5,\n    \"AT-06\": 6,\n    \"AT-07\": 7,\n    \"AT-08\": 7,\n    \"AT-09\": 5,\n    \"AT-10\": 10,\n    \"AT-11\": 7,\n    \"AT-12\": 10,\n    \"AT-13\": 5,\n    \"AT-14\": 9,\n    \"AT-15\": 9,\n    \"AT-16\": 4\n  },\n  \"executionGates\": {\n    \"player-sdk\": 95,\n    \"deferred-physical\": 1,\n    \"deferred-filesystem\": 1,\n    \"public-service\": 3,\n    \"harvester-integration\": 1,\n    \"release-authorization\": 1,\n    \"separate-live-approval\": 4\n  },\n  \"definitionSha256\": \"11f806ada489f0d3f7b6e91eb4ff59d2532a95911e26c88bf874ee7aab387a81\",\n  \"negativeControlsRejected\": [\n    \"missing-scenario\",\n    \"duplicate-scenario\",\n    \"missing-at\",\n    \"unknown-owner\",\n    \"parent-as-owner\",\n    \"missing-edition\",\n    \"invented-pass\",\n    \"lost-eof-invariant\",\n    \"ack-used-as-release\",\n    \"software-as-physical\",\n    \"waived-budget\",\n    \"missing-spec-section\",\n    \"missing-acceptance-criterion\",\n    \"missing-audit-f03\",\n    \"changed-source-sha\",\n    \"media-matrix-replaced\",\n    \"harvester-changed\",\n    \"missing-native-exit\",\n    \"empty-expected\",\n    \"platform-extrapolation\",\n    \"live-enabled-without-gate\",\n    \"unreviewed-definition-change\"\n  ]\n}\n",
+      "stderr": "",
+      "scope": "Planning/consistency validation only; not a player runtime test"
+    },
+    {
+      "name": "expanded-media",
+      "command": [
+        "python3",
+        "-B",
+        "tools/progressive_expanded_media_matrix.py"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"result\": \"PASS\",\n  \"validationKind\": \"frozen-definitions-and-attributed-historical-proof-only\",\n  \"cases\": 619,\n  \"editionCells\": 1857,\n  \"positiveRows\": 600,\n  \"negativeRows\": 19,\n  \"inheritedBoundedProfiles\": 143,\n  \"groups\": {\n    \"FMP4\": 38,\n    \"MP4\": 38,\n    \"MOV\": 16,\n    \"WEBM\": 49,\n    \"MKV\": 95,\n    \"TS\": 19,\n    \"M4A\": 20,\n    \"ADTS\": 10,\n    \"OGG\": 24,\n    \"FLAC\": 40,\n    \"MP3\": 36,\n    \"AC3\": 21,\n    \"WAVE\": 100,\n    \"VARIANTS\": 56,\n    \"LEGACY\": 14,\n    \"SEGMENTS\": 24,\n    \"NEGATIVE\": 19\n  },\n  \"editionResults\": {\n    \"linux-qt\": {\n      \"NOT_TESTED\": 614,\n      \"PASS\": 5\n    },\n    \"windows-qt\": {\n      \"NOT_TESTED\": 614,\n      \"PASS\": 5\n    },\n    \"windows-classic\": {\n      \"NOT_TESTED\": 614,\n      \"PASS\": 5\n    }\n  },\n  \"newRuntimeTests\": false,\n  \"harvesterChanged\": false,\n  \"newCapabilities\": false\n}\n",
+      "stderr": "",
+      "scope": "Planning/consistency validation only; not a player runtime test"
+    },
+    {
+      "name": "inherited-media",
+      "command": [
+        "python3",
+        "-B",
+        "tools/verify_progressive_media_matrix.py"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"result\": \"PASS\",\n  \"validationKind\": \"planning-and-source-contract-only\",\n  \"boundedExisting\": 143,\n  \"native\": 114,\n  \"continuous\": 29,\n  \"declaredFamilies\": 30,\n  \"remainingFamilies\": 20,\n  \"acceptedFamilies\": 10,\n  \"scenarioAxes\": 8,\n  \"negativeClasses\": 12,\n  \"specificationAreas\": 8,\n  \"newPlaybackAccepted\": false,\n  \"playersStarted\": false,\n  \"harvesterChanged\": false\n}\n",
+      "stderr": "",
+      "scope": "Planning/consistency validation only; not a player runtime test"
+    },
+    {
+      "name": "expansion-plan",
+      "command": [
+        "python3",
+        "-B",
+        "tools/verify_foxicmp_expansion_plan.py"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"requirements\": 14,\n  \"acceptanceGroups\": 16,\n  \"stages\": 6,\n  \"addedNodes\": 9,\n  \"nextWork\": \"P15.C146.01\",\n  \"newRuntimeEvidence\": false\n}\n",
+      "stderr": "",
+      "scope": "Planning/consistency validation only; not a player runtime test"
+    },
+    {
+      "name": "work-registry",
+      "command": [
+        "python3",
+        "-B",
+        "tools/foxicmp_work_status.py",
+        "--write",
+        "--record-report"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"levels\": {\n    \"1\": {\n      \"total\": 26,\n      \"done\": 6,\n      \"remaining\": 20,\n      \"active\": 17,\n      \"blocked\": 2,\n      \"deferred\": 1\n    },\n    \"2\": {\n      \"total\": 268,\n      \"done\": 180,\n      \"remaining\": 88,\n      \"active\": 72,\n      \"blocked\": 7,\n      \"deferred\": 9\n    },\n    \"3\": {\n      \"total\": 361,\n      \"done\": 156,\n      \"remaining\": 205,\n      \"active\": 187,\n      \"blocked\": 13,\n      \"deferred\": 5\n    }\n  },\n  \"total\": {\n    \"total\": 655,\n    \"done\": 342,\n    \"remaining\": 313,\n    \"active\": 276,\n    \"blocked\": 22,\n    \"deferred\": 15\n  },\n  \"leaves\": {\n    \"total\": 545,\n    \"done\": 322,\n    \"remaining\": 223,\n    \"active\": 198,\n    \"blocked\": 13,\n    \"deferred\": 12\n  },\n  \"nextWork\": {\n    \"id\": \"P15.C146.01\",\n    \"title\": \"Свести waiting/replay/replacement/re-arm/failure сценарии всего поддержанного continuous корпуса\"\n  },\n  \"changes\": {\n    \"added\": [],\n    \"removed\": [],\n    \"closed\": [\n      \"P15.C334.01\"\n    ],\n    \"reopened\": [],\n    \"moved\": [],\n    \"retitled\": [],\n    \"addedByLevel\": {\n      \"1\": 0,\n      \"2\": 0,\n      \"3\": 0\n    },\n    \"addedByType\": {},\n    \"closedByLevel\": {\n      \"1\": 0,\n      \"2\": 0,\n      \"3\": 1\n    }\n  },\n  \"sourceCheckboxes\": 324,\n  \"aliases\": 8\n}\n",
+      "stderr": "",
+      "scope": "Work IDs/hierarchy/source-checkbox validation; not playback"
+    }
+  ],
+  "preservedReferences": {
+    "docs/ProgressiveRequiredMediaMatrix.json": {
+      "beforeSha256": "cd45d0f0075fea12b095c8d53294d2d1940e85854854f33650773147f7efb37d",
+      "afterSha256": "cd45d0f0075fea12b095c8d53294d2d1940e85854854f33650773147f7efb37d"
+    },
+    "docs/ProgressiveExpandedMediaMatrix-2026-11-22.json": {
+      "beforeSha256": "87f97f9f15887e596b89ca5134e98048d7323edcb6942eb21efef65dd2ababb9",
+      "afterSha256": "87f97f9f15887e596b89ca5134e98048d7323edcb6942eb21efef65dd2ababb9"
+    },
+    "docs/FoxicMPWorkBaseline-2026-11-17.json": {
+      "beforeSha256": "8f042697ac830c80e8139a32b24f8a9a70ef688db977e23dfc07113f278310cb",
+      "afterSha256": "8f042697ac830c80e8139a32b24f8a9a70ef688db977e23dfc07113f278310cb"
+    }
+  },
+  "runtimeSourceDiff": {
+    "paths": [
+      "qt",
+      "shared",
+      "src",
+      "tests"
+    ],
+    "beforeSha256": "de15d9bb6146099393bf5e69adf09d447243120f493049497cc72cfc9664f63c",
+    "afterSha256": "de15d9bb6146099393bf5e69adf09d447243120f493049497cc72cfc9664f63c",
+    "changedByTask": false
+  },
+  "limitations": [
+    "This is specification/plan validation, not 106 player runs or 369 accepted runtime cases.",
+    "All new LQ/WQ/WC scenario results remain NOT_TESTED; original bounded historical proofs retained in referenced reports.",
+    "P15.C334.02…04 and full E0 baseline remain open; current completion is only P15.C334.01.",
+    "Harvester full E2E is external; live separately agreed; physical A/V, network/removable and Wayland boundaries preserved.",
+    "No finite numerical RAM/CPU/cache/worker budgets invented; P15.C344.05 remains required before stress runs."
+  ],
+  "nextWork": "P15.C146.01",
+  "workStatusAfter": {
+    "levels": {
+      "1": {
+        "total": 26,
+        "done": 6,
+        "remaining": 20,
+        "active": 17,
+        "blocked": 2,
+        "deferred": 1
+      },
+      "2": {
+        "total": 268,
+        "done": 180,
+        "remaining": 88,
+        "active": 72,
+        "blocked": 7,
+        "deferred": 9
+      },
+      "3": {
+        "total": 361,
+        "done": 156,
+        "remaining": 205,
+        "active": 187,
+        "blocked": 13,
+        "deferred": 5
+      }
+    },
+    "leaves": {
+      "total": 545,
+      "done": 322,
+      "remaining": 223,
+      "active": 198,
+      "blocked": 13,
+      "deferred": 12
+    },
+    "total": {
+      "total": 655,
+      "done": 342,
+      "remaining": 313,
+      "active": 276,
+      "blocked": 22,
+      "deferred": 15
+    },
+    "changes": {
+      "added": [],
+      "removed": [],
+      "closed": [
+        "P15.C334.01"
+      ],
+      "reopened": [],
+      "moved": [],
+      "retitled": [],
+      "addedByLevel": {
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "addedByType": {},
+      "closedByLevel": {
+        "1": 0,
+        "2": 0,
+        "3": 1
+      }
+    },
+    "nextWork": {
+      "id": "P15.C146.01",
+      "title": "Свести waiting/replay/replacement/re-arm/failure сценарии всего поддержанного continuous корпуса"
+    }
+  }
+}

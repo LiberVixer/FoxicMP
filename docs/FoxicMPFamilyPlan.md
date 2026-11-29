@@ -1,5 +1,95 @@
 # Единый план развития FoxicMP
 
+27 ноября 2026: [регрессия таблиц глав обычного MP4](QtMp4ChapterTables-2026-11-27.md)
+исправлена в общем Qt-коде; Linux и Windows native проверки пройдены.
+Это самостоятельная функция Qt, вне текущей Harvester-приёмки.
+
+[Linux-поставка четырёх маршрутов проверена](ProgressivePracticalLinux-2026-11-23.md): исправлен retained packet cache для separate fMP4,
+30 min single-reader прошёл, Linux обновлён с backup/неизменным INI. Python
+publisher и пакет подключения проверены; настоящее Harvester E2E остаётся
+внешним шагом. Windows/полная медиаматрица этим не объявлены готовыми.
+
+**Актуальная первая поставка принята пользователем:** [Linux Qt, четыре маршрута и пакет для чата Harvester](FoxicMPLinuxPreviewPlan-2026-11-23.md).
+Windows/WebM из общего предложения ниже — следующий этап; Harvester здесь не меняется.
+
+23 ноября 2026: подготовлено [ограниченное ТЗ практического preview](FoxicMPPracticalPreviewSpec-2026-11-23.ru.md)
+и [разбор всего реестра](FoxicMPPracticalScopeAudit-2026-11-23.md): шесть профилей,
+десять контрольных блоков, плееры трёх редакций и отдельное Linux-подключение
+Harvester. Это предложение сокращённого release gate; исходные требования,
+статусы и priorityOrder не переписаны, новых runtime PASS нет.
+
+Дополнение от 22 ноября 2026: [принятый план расширения progressive](FoxicMPExpansionPlan-2026-11-22.md)
+по [ТЗ разработчика Harvester](foxicmp-expansion-spec-20261122-ru.md).
+FX-01…14 и AT-01…16 связаны с существующим реестром; новые части учтены явно.
+[P11.C292.01 исправлен и проверен](ProgressiveOptionalCover.md): metadata-only
+обложка больше не отклоняет separate A/V; изображения не декодируются.
+[P02.FX02.01 — расширенная матрица](ProgressiveExpandedMediaMatrix-2026-11-22.md)
+зафиксирована: отдельные параметры и результаты трёх редакций; новые runtime
+возможности этим не объявляются.
+[P15.C334.01 — остальные обязательные сценарии](ProgressiveAcceptanceScenarios-2026-11-22.md)
+зафиксированы: 106 сценариев, 369 вариантов условий, expected outcomes и отдельные
+границы доказательств для трёх редакций. Это определения тестов прежних work IDs,
+без добавления задач и без нового runtime PASS этого планирования.
+[P15.C146.01 — continuous lifecycle](ProgressiveContinuousCorpusResilience-2026-11-22.md)
+проверен: 29 существующих public modes × 6 сценариев × 3 редакции, 522 принятых
+сценария. Исходный Windows driver exit 1 и целевой повтор Qt exit 0 сохранены
+отдельно; все принятые per-profile процессы имеют exit 0 на тех же бинарниках.
+Исправлены EOF/complete race и наблюдение выхода worker после разрыва pipe.
+Linux EXE/worker обновлены атомарно с backup и сохранением профиля.
+P15.C345.01: [обычные завершённые файлы](ProgressiveCompletedFiles-2026-11-22.md)
+проверены в трёх редакциях: 26 корректных и 3 некорректных входа, 145 результатов
+по путям открытия и 4 запуска настоящих Qt EXE; итоговые native процессы — exit 0.
+Исправлен бесконечный поиск Ogg/Theora в Classic. Сохранены исходные отказы,
+прерванный прогон и уточнения стенда. Установленный Linux EXE уже актуален,
+проверен отдельно; все 729 файлов установки сохранены. Полная expanded/physical
+приёмка этим не закрывается.
+P15.C345.02: [сохранность пользовательских профилей](ProgressiveProfilePreservation-2026-11-22.md)
+проверена отдельно в LQ/WQ/WC: 8 вариантов / 16 обычных EXE-циклов, итоговые
+процессы exit 0. Сравниваются все существовавшие ключи копий текущих INI
+(789/640/550) и старых форматов; native Qt проверяет применение значений,
+избранное, историю и сохранённый неактивный список. Сохранены 729 Linux-файлов,
+1059 файлов соседних Windows-установок и HKCU; MPMY не создавалась.
+Исправлено только сравнение разделителей пути в тесте; исходный native/driver
+exit 1 сохранён. Production/установки не менялись.
+P15.C345.03: [shell и IPC изоляция](ProgressiveShellIpcIsolation-2026-11-22.md)
+проверена: два Linux Qt и одновременно два Windows Qt + два Classic,
+разные PID/endpoints/profiles/readers,14 cross-reader rejects и6 штатных exits0.
+Расширенный снимок1772 HKCU keys и125 существующих команд корректен и неизменен;
+регистрация/repair/remove прошли в private process-local HKCU, временные корни
+удалены. Classic helper компилирует точный код регистрации с частными profile/
+format inputs; общий Formats Apply живого приложения не выполняется.
+Весь C345 baseline закрыт при указанных границах; полная расширенная/143-media/
+physical приёмка этим не объявляется готовой. Harvester и production не менялись.
+P15.C344.05: [численные бюджеты перед stress/soak](ProgressiveResourceBudgets-2026-11-22.md)
+зафиксированы в [JSON](ProgressiveResourceBudgets-2026-11-22.json): 143+619 строк,
+2286 отдельных ячеек LQ/WQ/WC, RAM/cache/temp/handles/threads/workers/очереди,
+CPU и задержки. Уточнены 32/8 MiB growth, прогрев,100 циклов,≥7200 s playing
+и late idle; все runtime outcomes NOT_MEASURED. Нынешние continuous caps
+не допускают приёмку одного двухчасового reader; aggregate same-PID серия
+учитывается отдельно. Production/Harvester не менялись, новых work IDs нет.
+C344.01…04 и полная expanded приёмка открыты.
+
+P02.C148.01: [production packet demux](ProgressivePacketDemux-2026-11-22.md)
+подключён к общему confirmed ResourceSource и asynchronous preparation LQ/WQ/WC.
+17 hints / 19 входов каждой редакции, compressed payload/config/side data;
+7512 Linux и7230 Windows native packets сверены с собственными bounded ffprobe.
+Normal app exits0; [отчёт](ProgressivePacketDemuxValidation-2026-11-22.json)
+сохраняет исходные duration/discovery/transport отказы и точные коды.
+Лимиты не повышены, старый root capabilities не расширен; новый opt-in
+capability запрашивается отдельно. Linux обновлён с backup,727 остальных файлов
+и Windows installed trees/HKCU сохранены. Это подготовка пакетов, **не** новые
+playback-профили или619-row acceptance. Harvester не менялся, новых IDs нет.
+P02.C148.02: [decoder adapters](ProgressivePacketDecoderAdapters-2026-11-22.md)
+подключены в LQ/WQ/WC: confirmed packets → memory MP4/Matroska/MP3 → штатные
+libmpv/DirectShow decoders, без открытия частичного исходника обычным файлом.
+19 полных входов и1 физически неполный MP4 каждой редакции, pause/seek/resume/cancel,
+normal app exits0; native PCM/frame proof и отдельные Qt host/Classic graph проверки.
+Новый путь — bounded clip, continuousPlayback=false; generic append и расширенная
+619-row приёмка остаются открытыми. Linux EXE+2workers обновлены с backup,
+726 остальных файлов и профиль сохранены. Harvester не менялся, новых IDs нет.
+Следующий пункт — **P02.C148.03: limits/cancel/malformed/EOF каждого нового пути**.
+Harvester не меняется; прошлые рабочие профили сохраняются.
+
 Актуальный [единый счётчик работ](FoxicMPWorkChecklist.md) включает семейный план,
 progressive-ТЗ и поздние execution checklists. [Исторический журнал](ProgressiveCompletionChecklist.md)
 сохраняет доказательства, [R01–R17](ProgressiveRemainingWork.md) — порядок.

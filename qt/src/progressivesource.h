@@ -45,6 +45,8 @@ public:
   int64_t size(int track) const;
   bool seekable(int track, uint64_t offset) const;
   bool confirmedByteSeek() const;
+  uint64_t completeIndexedSize() const;
+  int64_t readCompleteIndexed(uint64_t offset, char *buffer, uint64_t count);
   bool sparseRf64() const;
   double availableEnd(double seconds) const;
   // RF64 decoder window: unchanged initialization followed by indexed fragments.

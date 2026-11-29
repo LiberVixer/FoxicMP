@@ -23,6 +23,37 @@
 #include "PnSPresetsDlg.h"
 
 
+static CStringW WidenUtf8Bytes(const CStringW& label)
+{
+	const CStringA utf8 = WStrToUTF8(label);
+	CStringW widened;
+	auto* chars = widened.GetBufferSetLength(utf8.GetLength());
+	for (int i = 0; i < utf8.GetLength(); ++i) {
+		chars[i] = static_cast<unsigned char>(utf8[i]);
+	}
+	widened.ReleaseBufferSetLength(utf8.GetLength());
+	return widened;
+}
+
+CStringW CPnSPresetsDlg::DisplayLabel(const CStringW& label)
+{
+	for (const UINT id : {IDS_SCALE_16_9, IDS_SCALE_WIDESCREEN, IDS_SCALE_ULTRAWIDE}) {
+		const CStringW format = ResStr(id);
+		const int end = format.Find(L',');
+		if (end <= 0) {
+			continue;
+		}
+		const CStringW translated = format.Left(end);
+		const CStringW damaged = WidenUtf8Bytes(translated);
+		// Recognize only known built-in labels after one or two bad
+		// UTF-8 conversions. Keep the stored preset intact on normal save.
+		if (translated != damaged && (label == damaged || label == WidenUtf8Bytes(damaged))) {
+			return translated;
+		}
+	}
+	return label;
+}
+
 // CPnSPresetsDlg dialog
 
 IMPLEMENT_DYNAMIC(CPnSPresetsDlg, CCmdUIDialog)
@@ -73,7 +104,7 @@ void CPnSPresetsDlg::StringToParams(CString str, CString& label, double& PosX, d
 
 	for (CString token = str.Tokenize(L",", i); !token.IsEmpty(); token = str.Tokenize(L",", i), j++) {
 		if (j == 0) {
-			label = token;
+			label = DisplayLabel(token);
 		} else {
 			float f = 0;
 

@@ -1,0 +1,4847 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-22",
+  "workId": "P11.C292.01",
+  "result": "PASS",
+  "sdkVersion": "1.115",
+  "sourceCommit": "6a6478b661bbcb14265288130ec53212efbd1012",
+  "sourceDirty": true,
+  "scope": "Isolate one declared metadata-only cover in existing separate A/V profiles, not an image renderer or completion of FX-09",
+  "harvesterChanged": false,
+  "imageRendering": false,
+  "waylandTested": false,
+  "physicalAvMeasured": false,
+  "builds": {
+    "linux-qt": {
+      "sha256": "e5896938b155b994710dd94124ddc07aab29cb7a277d2792b47d35c5390b9a27",
+      "path": "_bin/release-build-0.2.0/foxicmp-qt",
+      "scope": "tested and installed atomically"
+    },
+    "windows-qt": {
+      "sha256": "a15333a907d0fd27a059bdda156c8606de466f09975e9e8e405c53ce8e995b89",
+      "path": "_bin/continuous-aac-qt-windows/FoxicMPq.exe",
+      "scope": "private test build; Windows installations not replaced"
+    },
+    "windows-classic": {
+      "sha256": "1b20c195c66b21f4ddd73c6afd27c1794c0f012b2b39ce8faec47e7206a3e475",
+      "path": "_bin/optional-cover/classic-stage/FoxicMP64.exe",
+      "scope": "private test build; Windows installations not replaced"
+    }
+  },
+  "sourceHashes": {
+    "shared/progressivecover.h": "352f77fce79d14fc25f914c61b1657c7bbe501a82586adc741d40c1791167c06",
+    "shared/progressivefmp4bridge.h": "d916e533afd8e469dfb564e0c91ff87de7525e9d21a4e5c7a143106b31a542fd",
+    "shared/progressivesession.h": "45a839b13759a5d2c1cdfd9b5207320ee3290fa153eaafe5c7e6e4871896adf8",
+    "qt/tools/progressive_v2.py": "50bd6ed18697587376992f2d64b2517723d66b90bb7860cd9ea45ee10525f2b2",
+    "tests/progressive_cover_conformance.py": "741ef9f9d1f05bc0774291b01d2264e92da740fcb274199c1c8aeb3cc6568459",
+    "tests/progressive_v2_playback_conformance.py": "938552e0da1c4b0f107e081787869583b0d57caae26f255085a368f1d9360217",
+    "qt/tests/progressiveapi_test.cpp": "da30afd465b6a6987300e82526e65d54be74b8d55feb12de72a67ee9dbc229e7"
+  },
+  "fixtureHashes": {
+    "progressive/video.mp4": "bf64578cf6dc42c7c389d3099729b63005fa0fba491691642cb8ca6c40280d37",
+    "progressive/audio.m4a": "c3c63e851367f44032edb42ae55687025bf80f6ef30eb1d782e2f49018698fb4",
+    "progressive-av1-8/video.mp4": "2cb3724a04b6852a9cf5f76bcd64c3b8ea612faa85e59131e1cfce25123be2df",
+    "progressive-webm-vp9-8/audio.webm": "7ece8b5cd0e24197dd23465884f4bc33e4d3105bdbc6a090ff9eebf40f7f786e",
+    "progressive-webm-vorbis-2/audio.webm": "d59982621d9984ecbd10317eec12ac430a991330b2a75b119a7eee2eb25f0bbc"
+  },
+  "editions": {
+    "linux-qt": {
+      "result": "PASS",
+      "exitCode": 0,
+      "playerBackend": "Qt Window/libmpv; private X11/D-Bus/PulseAudio",
+      "tests": [
+        {
+          "bytesAppendedWhilePlaying": true,
+          "cancelRestartAndReaderGuards": true,
+          "cover": {
+            "fileOpened": false,
+            "rendered": false,
+            "required": false,
+            "resourceId": "optional-cover",
+            "state": "ignored",
+            "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+            "warningCode": "cover-display-unavailable"
+          },
+          "coverCase": "complete",
+          "expectedAudioCodec": "aac-lc",
+          "expectedVideoCodec": "h264",
+          "fullBytes": [
+            659273,
+            180489
+          ],
+          "generation": "18446744073709551615",
+          "incompleteBytes": [
+            454566,
+            126275
+          ],
+          "initialRevision": "9007199254740993",
+          "metadataUpdatedWithoutRestart": true,
+          "networkRequests": 0,
+          "playingWhilePhysicallyIncomplete": {
+            "active": true,
+            "appliedMetadata": {
+              "chapters": [
+                {
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "audioSelection": {
+              "count": 1,
+              "index": 0
+            },
+            "availableSeconds": 14.0373333,
+            "complete": false,
+            "connected": true,
+            "controls": {
+              "muted": true,
+              "speed": 1,
+              "volumePercent": 75
+            },
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "126275",
+              "video": "454566"
+            },
+            "durationSeconds": 20,
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "454566",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "126275",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": true,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "positionSeconds": 10.040000000000001,
+            "readerId": "8d003d7c600bfc44169ba11c960b7f68",
+            "released": false,
+            "revision": "9007199254740996",
+            "schemaVersion": 2,
+            "seeking": false,
+            "segments": false,
+            "sessionId": "e4c3f93f88d74ae0825355d97d7cef93",
+            "state": "playing",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "9bd404eb2d5e4a45ab7ca721eb0a86fd"
+          },
+          "profile": "h264",
+          "release": {
+            "ok": true,
+            "reader": {
+              "birth": "8ca3f4fe-a7b2-42a1-8c47-b909d093d1a0:25054774",
+              "filesClosed": true,
+              "generation": "18446744073709551615",
+              "pid": 1879636,
+              "readerId": "8d003d7c600bfc44169ba11c960b7f68",
+              "reason": "files-closed",
+              "released": true,
+              "resources": [
+                {
+                  "device": "2051",
+                  "fileId": "5036567",
+                  "id": "video"
+                },
+                {
+                  "device": "2051",
+                  "fileId": "5036569",
+                  "id": "audio"
+                }
+              ],
+              "sessionId": "e4c3f93f88d74ae0825355d97d7cef93",
+              "version": 1
+            },
+            "readerId": "8d003d7c600bfc44169ba11c960b7f68",
+            "released": true,
+            "version": 1
+          },
+          "result": "PASS",
+          "schemaVersion": 2,
+          "terminal": {
+            "active": false,
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "180489",
+              "video": "659273"
+            },
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "659273",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "180489",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": false,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "readerId": "8d003d7c600bfc44169ba11c960b7f68",
+            "released": true,
+            "revision": "9007199254740997",
+            "schemaVersion": 2,
+            "segments": false,
+            "sessionId": "e4c3f93f88d74ae0825355d97d7cef93",
+            "state": "finished",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "9bd404eb2d5e4a45ab7ca721eb0a86fd"
+          }
+        },
+        {
+          "bytesAppendedWhilePlaying": true,
+          "cancelRestartAndReaderGuards": true,
+          "cover": {
+            "fileOpened": false,
+            "rendered": false,
+            "required": false,
+            "resourceId": "optional-cover",
+            "state": "ignored",
+            "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+            "warningCode": "cover-display-unavailable"
+          },
+          "coverCase": "missing",
+          "expectedAudioCodec": "aac-lc",
+          "expectedVideoCodec": "h264",
+          "fullBytes": [
+            659273,
+            180489
+          ],
+          "generation": "18446744073709551615",
+          "incompleteBytes": [
+            454566,
+            126275
+          ],
+          "initialRevision": "9007199254740993",
+          "metadataUpdatedWithoutRestart": true,
+          "networkRequests": 0,
+          "playingWhilePhysicallyIncomplete": {
+            "active": true,
+            "appliedMetadata": {
+              "chapters": [
+                {
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "audioSelection": {
+              "count": 1,
+              "index": 0
+            },
+            "availableSeconds": 14.0373333,
+            "complete": false,
+            "connected": true,
+            "controls": {
+              "muted": true,
+              "speed": 1,
+              "volumePercent": 75
+            },
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "126275",
+              "video": "454566"
+            },
+            "durationSeconds": 20,
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "454566",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "126275",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": true,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "positionSeconds": 10,
+            "readerId": "6b888a1088ef2681b5f9f70fe2d881b7",
+            "released": false,
+            "revision": "9007199254740996",
+            "schemaVersion": 2,
+            "seeking": false,
+            "segments": false,
+            "sessionId": "2a1171e0ff4b4ebea1eb1e4172efeb06",
+            "state": "playing",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "782cc941cb6446f4898008fcddb6a5b2"
+          },
+          "profile": "h264",
+          "release": {
+            "ok": true,
+            "reader": {
+              "birth": "8ca3f4fe-a7b2-42a1-8c47-b909d093d1a0:25054774",
+              "filesClosed": true,
+              "generation": "18446744073709551615",
+              "pid": 1879636,
+              "readerId": "6b888a1088ef2681b5f9f70fe2d881b7",
+              "reason": "files-closed",
+              "released": true,
+              "resources": [
+                {
+                  "device": "2051",
+                  "fileId": "5036576",
+                  "id": "video"
+                },
+                {
+                  "device": "2051",
+                  "fileId": "5036578",
+                  "id": "audio"
+                }
+              ],
+              "sessionId": "2a1171e0ff4b4ebea1eb1e4172efeb06",
+              "version": 1
+            },
+            "readerId": "6b888a1088ef2681b5f9f70fe2d881b7",
+            "released": true,
+            "version": 1
+          },
+          "result": "PASS",
+          "schemaVersion": 2,
+          "terminal": {
+            "active": false,
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "180489",
+              "video": "659273"
+            },
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "659273",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "180489",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": false,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "readerId": "6b888a1088ef2681b5f9f70fe2d881b7",
+            "released": true,
+            "revision": "9007199254740997",
+            "schemaVersion": 2,
+            "segments": false,
+            "sessionId": "2a1171e0ff4b4ebea1eb1e4172efeb06",
+            "state": "finished",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "782cc941cb6446f4898008fcddb6a5b2"
+          }
+        },
+        {
+          "bytesAppendedWhilePlaying": true,
+          "cancelRestartAndReaderGuards": true,
+          "cover": {
+            "fileOpened": false,
+            "rendered": false,
+            "required": false,
+            "resourceId": "optional-cover",
+            "state": "ignored",
+            "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+            "warningCode": "cover-display-unavailable"
+          },
+          "coverCase": "growing",
+          "expectedAudioCodec": "aac-lc",
+          "expectedVideoCodec": "h264",
+          "fullBytes": [
+            659273,
+            180489
+          ],
+          "generation": "18446744073709551615",
+          "incompleteBytes": [
+            454566,
+            126275
+          ],
+          "initialRevision": "9007199254740993",
+          "metadataUpdatedWithoutRestart": true,
+          "networkRequests": 0,
+          "playingWhilePhysicallyIncomplete": {
+            "active": true,
+            "appliedMetadata": {
+              "chapters": [
+                {
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "audioSelection": {
+              "count": 1,
+              "index": 0
+            },
+            "availableSeconds": 14.0373333,
+            "complete": false,
+            "connected": true,
+            "controls": {
+              "muted": true,
+              "speed": 1,
+              "volumePercent": 75
+            },
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "126275",
+              "video": "454566"
+            },
+            "durationSeconds": 20,
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "454566",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "126275",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": true,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "positionSeconds": 10,
+            "readerId": "e864c7cdc540ec65537bbdada31c9d02",
+            "released": false,
+            "revision": "9007199254740996",
+            "schemaVersion": 2,
+            "seeking": false,
+            "segments": false,
+            "sessionId": "3403bd689e39491b844071feff873de4",
+            "state": "playing",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "65f9104c21bf4ed09f53b637064ae5bc"
+          },
+          "profile": "h264",
+          "release": {
+            "ok": true,
+            "reader": {
+              "birth": "8ca3f4fe-a7b2-42a1-8c47-b909d093d1a0:25054774",
+              "filesClosed": true,
+              "generation": "18446744073709551615",
+              "pid": 1879636,
+              "readerId": "e864c7cdc540ec65537bbdada31c9d02",
+              "reason": "files-closed",
+              "released": true,
+              "resources": [
+                {
+                  "device": "2051",
+                  "fileId": "5298713",
+                  "id": "video"
+                },
+                {
+                  "device": "2051",
+                  "fileId": "5298715",
+                  "id": "audio"
+                }
+              ],
+              "sessionId": "3403bd689e39491b844071feff873de4",
+              "version": 1
+            },
+            "readerId": "e864c7cdc540ec65537bbdada31c9d02",
+            "released": true,
+            "version": 1
+          },
+          "result": "PASS",
+          "schemaVersion": 2,
+          "terminal": {
+            "active": false,
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "180489",
+              "video": "659273"
+            },
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "659273",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "180489",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": false,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "readerId": "e864c7cdc540ec65537bbdada31c9d02",
+            "released": true,
+            "revision": "9007199254740997",
+            "schemaVersion": 2,
+            "segments": false,
+            "sessionId": "3403bd689e39491b844071feff873de4",
+            "state": "finished",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "65f9104c21bf4ed09f53b637064ae5bc"
+          }
+        },
+        {
+          "bytesAppendedWhilePlaying": true,
+          "cancelRestartAndReaderGuards": true,
+          "cover": {
+            "fileOpened": false,
+            "rendered": false,
+            "required": false,
+            "resourceId": "optional-cover",
+            "state": "warning",
+            "warning": "Optional cover exceeds the 4 MiB preview limit",
+            "warningCode": "cover-size-limit"
+          },
+          "coverCase": "oversized",
+          "expectedAudioCodec": "aac-lc",
+          "expectedVideoCodec": "h264",
+          "fullBytes": [
+            659273,
+            180489
+          ],
+          "generation": "18446744073709551615",
+          "incompleteBytes": [
+            454566,
+            126275
+          ],
+          "initialRevision": "9007199254740993",
+          "metadataUpdatedWithoutRestart": true,
+          "networkRequests": 0,
+          "playingWhilePhysicallyIncomplete": {
+            "active": true,
+            "appliedMetadata": {
+              "chapters": [
+                {
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "audioSelection": {
+              "count": 1,
+              "index": 0
+            },
+            "availableSeconds": 14.0373333,
+            "complete": false,
+            "connected": true,
+            "controls": {
+              "muted": true,
+              "speed": 1,
+              "volumePercent": 75
+            },
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "warning",
+              "warning": "Optional cover exceeds the 4 MiB preview limit",
+              "warningCode": "cover-size-limit"
+            },
+            "decoderIoBytes": {
+              "audio": "126275",
+              "video": "454566"
+            },
+            "durationSeconds": 20,
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "454566",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "126275",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": true,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "positionSeconds": 10,
+            "readerId": "7bfa6e9ace62d606292d7bd65850eb5d",
+            "released": false,
+            "revision": "9007199254740996",
+            "schemaVersion": 2,
+            "seeking": false,
+            "segments": false,
+            "sessionId": "8237cfddb5d0425aad724158ec494d4f",
+            "state": "playing",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "a97c0d65b2834d94a5eb873a0521aa60"
+          },
+          "profile": "h264",
+          "release": {
+            "ok": true,
+            "reader": {
+              "birth": "8ca3f4fe-a7b2-42a1-8c47-b909d093d1a0:25054774",
+              "filesClosed": true,
+              "generation": "18446744073709551615",
+              "pid": 1879636,
+              "readerId": "7bfa6e9ace62d606292d7bd65850eb5d",
+              "reason": "files-closed",
+              "released": true,
+              "resources": [
+                {
+                  "device": "2051",
+                  "fileId": "5298722",
+                  "id": "video"
+                },
+                {
+                  "device": "2051",
+                  "fileId": "5298724",
+                  "id": "audio"
+                }
+              ],
+              "sessionId": "8237cfddb5d0425aad724158ec494d4f",
+              "version": 1
+            },
+            "readerId": "7bfa6e9ace62d606292d7bd65850eb5d",
+            "released": true,
+            "version": 1
+          },
+          "result": "PASS",
+          "schemaVersion": 2,
+          "terminal": {
+            "active": false,
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "warning",
+              "warning": "Optional cover exceeds the 4 MiB preview limit",
+              "warningCode": "cover-size-limit"
+            },
+            "decoderIoBytes": {
+              "audio": "180489",
+              "video": "659273"
+            },
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "659273",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "180489",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": false,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "readerId": "7bfa6e9ace62d606292d7bd65850eb5d",
+            "released": true,
+            "revision": "9007199254740997",
+            "schemaVersion": 2,
+            "segments": false,
+            "sessionId": "8237cfddb5d0425aad724158ec494d4f",
+            "state": "finished",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "a97c0d65b2834d94a5eb873a0521aa60"
+          }
+        },
+        {
+          "bytesAppendedWhilePlaying": true,
+          "cancelRestartAndReaderGuards": true,
+          "cover": {
+            "fileOpened": false,
+            "rendered": false,
+            "required": false,
+            "resourceId": "optional-cover",
+            "state": "ignored",
+            "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+            "warningCode": "cover-display-unavailable"
+          },
+          "coverCase": "external-index",
+          "expectedAudioCodec": "aac-lc",
+          "expectedVideoCodec": "h264",
+          "fullBytes": [
+            659273,
+            180489
+          ],
+          "generation": "18446744073709551615",
+          "incompleteBytes": [
+            454566,
+            126275
+          ],
+          "initialRevision": "9007199254740993",
+          "metadataUpdatedWithoutRestart": true,
+          "networkRequests": 0,
+          "playingWhilePhysicallyIncomplete": {
+            "active": true,
+            "appliedMetadata": {
+              "chapters": [
+                {
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "audioSelection": {
+              "count": 1,
+              "index": 0
+            },
+            "availableSeconds": 14.0373333,
+            "complete": false,
+            "connected": true,
+            "controls": {
+              "muted": true,
+              "speed": 1,
+              "volumePercent": 75
+            },
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "126275",
+              "video": "454566"
+            },
+            "durationSeconds": 20,
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "454566",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "126275",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": true,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "positionSeconds": 10.040000000000001,
+            "readerId": "12b229f920c55907936aac01b1939b40",
+            "released": false,
+            "revision": "9007199254740996",
+            "schemaVersion": 2,
+            "seeking": false,
+            "segments": false,
+            "sessionId": "ba6936fd7ce1492784de04edd800415b",
+            "state": "playing",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "3efb36fa9eee4c599e28643b1d10c880"
+          },
+          "profile": "h264",
+          "release": {
+            "ok": true,
+            "reader": {
+              "birth": "8ca3f4fe-a7b2-42a1-8c47-b909d093d1a0:25054774",
+              "filesClosed": true,
+              "generation": "18446744073709551615",
+              "pid": 1879636,
+              "readerId": "12b229f920c55907936aac01b1939b40",
+              "reason": "files-closed",
+              "released": true,
+              "resources": [
+                {
+                  "device": "2051",
+                  "fileId": "5823005",
+                  "id": "video"
+                },
+                {
+                  "device": "2051",
+                  "fileId": "5823006",
+                  "id": "audio"
+                }
+              ],
+              "sessionId": "ba6936fd7ce1492784de04edd800415b",
+              "version": 1
+            },
+            "readerId": "12b229f920c55907936aac01b1939b40",
+            "released": true,
+            "version": 1
+          },
+          "result": "PASS",
+          "schemaVersion": 2,
+          "terminal": {
+            "active": false,
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "180489",
+              "video": "659273"
+            },
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "659273",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "180489",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": false,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "readerId": "12b229f920c55907936aac01b1939b40",
+            "released": true,
+            "revision": "9007199254740997",
+            "schemaVersion": 2,
+            "segments": false,
+            "sessionId": "ba6936fd7ce1492784de04edd800415b",
+            "state": "finished",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "3efb36fa9eee4c599e28643b1d10c880"
+          }
+        },
+        {
+          "bytesAppendedWhilePlaying": true,
+          "cancelRestartAndReaderGuards": true,
+          "cover": {
+            "fileOpened": false,
+            "rendered": false,
+            "required": false,
+            "resourceId": "optional-cover",
+            "state": "ignored",
+            "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+            "warningCode": "cover-display-unavailable"
+          },
+          "coverCase": "complete",
+          "expectedAudioCodec": "aac-lc",
+          "expectedVideoCodec": "av1",
+          "fullBytes": [
+            584146,
+            180489
+          ],
+          "generation": "18446744073709551615",
+          "incompleteBytes": [
+            405956,
+            126275
+          ],
+          "initialRevision": "9007199254740993",
+          "metadataUpdatedWithoutRestart": true,
+          "networkRequests": 0,
+          "playingWhilePhysicallyIncomplete": {
+            "active": true,
+            "appliedMetadata": {
+              "chapters": [
+                {
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "audioSelection": {
+              "count": 1,
+              "index": 0
+            },
+            "availableSeconds": 14,
+            "complete": false,
+            "connected": true,
+            "controls": {
+              "muted": true,
+              "speed": 1,
+              "volumePercent": 75
+            },
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "126275",
+              "video": "405956"
+            },
+            "durationSeconds": 20,
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-av1-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "av1",
+                "container": "fmp4",
+                "decoderIoBytes": "405956",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "126275",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": true,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "positionSeconds": 10,
+            "readerId": "a39ee1716899e6a7fcc454d9f14c6c38",
+            "released": false,
+            "revision": "9007199254740996",
+            "schemaVersion": 2,
+            "seeking": false,
+            "segments": false,
+            "sessionId": "5968babc64cf40ccaaeb4d235359ca6a",
+            "state": "playing",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "av1",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "a49c574b46b54b43b6bb662f7e596b5e"
+          },
+          "profile": "av1-8",
+          "release": {
+            "ok": true,
+            "reader": {
+              "birth": "8ca3f4fe-a7b2-42a1-8c47-b909d093d1a0:25054774",
+              "filesClosed": true,
+              "generation": "18446744073709551615",
+              "pid": 1879636,
+              "readerId": "a39ee1716899e6a7fcc454d9f14c6c38",
+              "reason": "files-closed",
+              "released": true,
+              "resources": [
+                {
+                  "device": "2051",
+                  "fileId": "5823012",
+                  "id": "video"
+                },
+                {
+                  "device": "2051",
+                  "fileId": "5823014",
+                  "id": "audio"
+                }
+              ],
+              "sessionId": "5968babc64cf40ccaaeb4d235359ca6a",
+              "version": 1
+            },
+            "readerId": "a39ee1716899e6a7fcc454d9f14c6c38",
+            "released": true,
+            "version": 1
+          },
+          "result": "PASS",
+          "schemaVersion": 2,
+          "terminal": {
+            "active": false,
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "180489",
+              "video": "584146"
+            },
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-av1-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "av1",
+                "container": "fmp4",
+                "decoderIoBytes": "584146",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "180489",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": false,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "readerId": "a39ee1716899e6a7fcc454d9f14c6c38",
+            "released": true,
+            "revision": "9007199254740997",
+            "schemaVersion": 2,
+            "segments": false,
+            "sessionId": "5968babc64cf40ccaaeb4d235359ca6a",
+            "state": "finished",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "av1",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "a49c574b46b54b43b6bb662f7e596b5e"
+          }
+        }
+      ],
+      "changingDecodedFrames": true,
+      "decodedAudio": "AAC 48000 Hz",
+      "extraTests": [
+        "metadata UI",
+        "long SRT",
+        "native cover"
+      ]
+    },
+    "windows-qt": {
+      "result": "PASS",
+      "exitCode": 0,
+      "playerBackend": "Qt Window/libmpv on Windows; offscreen private profile",
+      "tests": [
+        {
+          "bytesAppendedWhilePlaying": true,
+          "cancelRestartAndReaderGuards": true,
+          "cover": {
+            "fileOpened": false,
+            "rendered": false,
+            "required": false,
+            "resourceId": "optional-cover",
+            "state": "ignored",
+            "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+            "warningCode": "cover-display-unavailable"
+          },
+          "coverCase": "complete",
+          "expectedAudioCodec": "aac-lc",
+          "expectedVideoCodec": "h264",
+          "fullBytes": [
+            659273,
+            180489
+          ],
+          "generation": "18446744073709551615",
+          "incompleteBytes": [
+            454566,
+            126275
+          ],
+          "initialRevision": "9007199254740993",
+          "metadataUpdatedWithoutRestart": true,
+          "networkRequests": 0,
+          "playingWhilePhysicallyIncomplete": {
+            "active": true,
+            "appliedMetadata": {
+              "chapters": [
+                {
+                  "time": "0",
+                  "title": "���������� �����"
+                }
+              ],
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "audioSelection": {
+              "count": 1,
+              "index": 0
+            },
+            "availableSeconds": 14.0373333,
+            "complete": false,
+            "connected": true,
+            "controls": {
+              "muted": true,
+              "speed": 1,
+              "volumePercent": 75
+            },
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "126275",
+              "video": "454566"
+            },
+            "durationSeconds": 20,
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "454566",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "126275",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": true,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "���������� �����"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "positionSeconds": 10,
+            "readerId": "bda91d712384c2f21069f7a178f118c6",
+            "released": false,
+            "revision": "9007199254740996",
+            "schemaVersion": 2,
+            "seeking": false,
+            "segments": false,
+            "sessionId": "9df03b444bba4a2e9f6199de148abd4a",
+            "state": "playing",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "47c6293adb8b444ba4dce940db06b310"
+          },
+          "profile": "h264",
+          "release": {
+            "ok": true,
+            "reader": {
+              "birth": "134398056786744882",
+              "filesClosed": true,
+              "generation": "18446744073709551615",
+              "pid": 9392,
+              "readerId": "bda91d712384c2f21069f7a178f118c6",
+              "reason": "files-closed",
+              "released": true,
+              "resources": [
+                {
+                  "device": "656024512",
+                  "fileId": "12103423999605794",
+                  "id": "video"
+                },
+                {
+                  "device": "656024512",
+                  "fileId": "9007199255788581",
+                  "id": "audio"
+                }
+              ],
+              "sessionId": "9df03b444bba4a2e9f6199de148abd4a",
+              "version": 1
+            },
+            "readerId": "bda91d712384c2f21069f7a178f118c6",
+            "released": true,
+            "version": 1
+          },
+          "result": "PASS",
+          "schemaVersion": 2,
+          "terminal": {
+            "active": false,
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "180489",
+              "video": "659273"
+            },
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "659273",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "180489",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": false,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "���������� �����"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "readerId": "bda91d712384c2f21069f7a178f118c6",
+            "released": true,
+            "revision": "9007199254740997",
+            "schemaVersion": 2,
+            "segments": false,
+            "sessionId": "9df03b444bba4a2e9f6199de148abd4a",
+            "state": "finished",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "47c6293adb8b444ba4dce940db06b310"
+          }
+        },
+        {
+          "bytesAppendedWhilePlaying": true,
+          "cancelRestartAndReaderGuards": true,
+          "cover": {
+            "fileOpened": false,
+            "rendered": false,
+            "required": false,
+            "resourceId": "optional-cover",
+            "state": "ignored",
+            "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+            "warningCode": "cover-display-unavailable"
+          },
+          "coverCase": "missing",
+          "expectedAudioCodec": "aac-lc",
+          "expectedVideoCodec": "h264",
+          "fullBytes": [
+            659273,
+            180489
+          ],
+          "generation": "18446744073709551615",
+          "incompleteBytes": [
+            454566,
+            126275
+          ],
+          "initialRevision": "9007199254740993",
+          "metadataUpdatedWithoutRestart": true,
+          "networkRequests": 0,
+          "playingWhilePhysicallyIncomplete": {
+            "active": true,
+            "appliedMetadata": {
+              "chapters": [
+                {
+                  "time": "0",
+                  "title": "���������� �����"
+                }
+              ],
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "audioSelection": {
+              "count": 1,
+              "index": 0
+            },
+            "availableSeconds": 14.0373333,
+            "complete": false,
+            "connected": true,
+            "controls": {
+              "muted": true,
+              "speed": 1,
+              "volumePercent": 75
+            },
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "126275",
+              "video": "454566"
+            },
+            "durationSeconds": 20,
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "454566",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "126275",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": true,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "���������� �����"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "positionSeconds": 10.08,
+            "readerId": "be7be07540c4daedb218e93478bd64e0",
+            "released": false,
+            "revision": "9007199254740996",
+            "schemaVersion": 2,
+            "seeking": false,
+            "segments": false,
+            "sessionId": "900ac89f6830491496e6f1f7466d6f6e",
+            "state": "playing",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "b93bf482ddd0421c9d169fb46dae5a4d"
+          },
+          "profile": "h264",
+          "release": {
+            "ok": true,
+            "reader": {
+              "birth": "134398056786744882",
+              "filesClosed": true,
+              "generation": "18446744073709551615",
+              "pid": 9392,
+              "readerId": "be7be07540c4daedb218e93478bd64e0",
+              "reason": "files-closed",
+              "released": true,
+              "resources": [
+                {
+                  "device": "656024512",
+                  "fileId": "6473924465392691",
+                  "id": "video"
+                },
+                {
+                  "device": "656024512",
+                  "fileId": "5910974511971385",
+                  "id": "audio"
+                }
+              ],
+              "sessionId": "900ac89f6830491496e6f1f7466d6f6e",
+              "version": 1
+            },
+            "readerId": "be7be07540c4daedb218e93478bd64e0",
+            "released": true,
+            "version": 1
+          },
+          "result": "PASS",
+          "schemaVersion": 2,
+          "terminal": {
+            "active": false,
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "180489",
+              "video": "659273"
+            },
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "659273",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "180489",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": false,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "���������� �����"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "readerId": "be7be07540c4daedb218e93478bd64e0",
+            "released": true,
+            "revision": "9007199254740997",
+            "schemaVersion": 2,
+            "segments": false,
+            "sessionId": "900ac89f6830491496e6f1f7466d6f6e",
+            "state": "finished",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "b93bf482ddd0421c9d169fb46dae5a4d"
+          }
+        },
+        {
+          "bytesAppendedWhilePlaying": true,
+          "cancelRestartAndReaderGuards": true,
+          "cover": {
+            "fileOpened": false,
+            "rendered": false,
+            "required": false,
+            "resourceId": "optional-cover",
+            "state": "ignored",
+            "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+            "warningCode": "cover-display-unavailable"
+          },
+          "coverCase": "growing",
+          "expectedAudioCodec": "aac-lc",
+          "expectedVideoCodec": "h264",
+          "fullBytes": [
+            659273,
+            180489
+          ],
+          "generation": "18446744073709551615",
+          "incompleteBytes": [
+            454566,
+            126275
+          ],
+          "initialRevision": "9007199254740993",
+          "metadataUpdatedWithoutRestart": true,
+          "networkRequests": 0,
+          "playingWhilePhysicallyIncomplete": {
+            "active": true,
+            "appliedMetadata": {
+              "chapters": [
+                {
+                  "time": "0",
+                  "title": "���������� �����"
+                }
+              ],
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "audioSelection": {
+              "count": 1,
+              "index": 0
+            },
+            "availableSeconds": 14.0373333,
+            "complete": false,
+            "connected": true,
+            "controls": {
+              "muted": true,
+              "speed": 1,
+              "volumePercent": 75
+            },
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "126275",
+              "video": "454566"
+            },
+            "durationSeconds": 20,
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "454566",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "126275",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": true,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "���������� �����"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "positionSeconds": 10.040000000000001,
+            "readerId": "5719d86b365b0156eb249cde2db94b35",
+            "released": false,
+            "revision": "9007199254740996",
+            "schemaVersion": 2,
+            "seeking": false,
+            "segments": false,
+            "sessionId": "deb40e91bcd041a1b1a0c0fc4ecfbc20",
+            "state": "playing",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "48a84acf18d14da38244bc5e67d35bfd"
+          },
+          "profile": "h264",
+          "release": {
+            "ok": true,
+            "reader": {
+              "birth": "134398056786744882",
+              "filesClosed": true,
+              "generation": "18446744073709551615",
+              "pid": 9392,
+              "readerId": "5719d86b365b0156eb249cde2db94b35",
+              "reason": "files-closed",
+              "released": true,
+              "resources": [
+                {
+                  "device": "656024512",
+                  "fileId": "6755399442103366",
+                  "id": "video"
+                },
+                {
+                  "device": "656024512",
+                  "fileId": "8162774325656653",
+                  "id": "audio"
+                }
+              ],
+              "sessionId": "deb40e91bcd041a1b1a0c0fc4ecfbc20",
+              "version": 1
+            },
+            "readerId": "5719d86b365b0156eb249cde2db94b35",
+            "released": true,
+            "version": 1
+          },
+          "result": "PASS",
+          "schemaVersion": 2,
+          "terminal": {
+            "active": false,
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "180489",
+              "video": "659273"
+            },
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "659273",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "180489",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": false,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "���������� �����"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "readerId": "5719d86b365b0156eb249cde2db94b35",
+            "released": true,
+            "revision": "9007199254740997",
+            "schemaVersion": 2,
+            "segments": false,
+            "sessionId": "deb40e91bcd041a1b1a0c0fc4ecfbc20",
+            "state": "finished",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "48a84acf18d14da38244bc5e67d35bfd"
+          }
+        },
+        {
+          "bytesAppendedWhilePlaying": true,
+          "cancelRestartAndReaderGuards": true,
+          "cover": {
+            "fileOpened": false,
+            "rendered": false,
+            "required": false,
+            "resourceId": "optional-cover",
+            "state": "warning",
+            "warning": "Optional cover exceeds the 4 MiB preview limit",
+            "warningCode": "cover-size-limit"
+          },
+          "coverCase": "oversized",
+          "expectedAudioCodec": "aac-lc",
+          "expectedVideoCodec": "h264",
+          "fullBytes": [
+            659273,
+            180489
+          ],
+          "generation": "18446744073709551615",
+          "incompleteBytes": [
+            454566,
+            126275
+          ],
+          "initialRevision": "9007199254740993",
+          "metadataUpdatedWithoutRestart": true,
+          "networkRequests": 0,
+          "playingWhilePhysicallyIncomplete": {
+            "active": true,
+            "appliedMetadata": {
+              "chapters": [
+                {
+                  "time": "0",
+                  "title": "���������� �����"
+                }
+              ],
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "audioSelection": {
+              "count": 1,
+              "index": 0
+            },
+            "availableSeconds": 14.0373333,
+            "complete": false,
+            "connected": true,
+            "controls": {
+              "muted": true,
+              "speed": 1,
+              "volumePercent": 75
+            },
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "warning",
+              "warning": "Optional cover exceeds the 4 MiB preview limit",
+              "warningCode": "cover-size-limit"
+            },
+            "decoderIoBytes": {
+              "audio": "126275",
+              "video": "454566"
+            },
+            "durationSeconds": 20,
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "454566",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "126275",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": true,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "���������� �����"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "positionSeconds": 10,
+            "readerId": "0448fc3a0d0656b5a0f3d55f9ecce7ce",
+            "released": false,
+            "revision": "9007199254740996",
+            "schemaVersion": 2,
+            "seeking": false,
+            "segments": false,
+            "sessionId": "93a02b6cdc374042ae23075ef7999479",
+            "state": "playing",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "1279e2f10a764bdcaa1993fc3d633b8f"
+          },
+          "profile": "h264",
+          "release": {
+            "ok": true,
+            "reader": {
+              "birth": "134398056786744882",
+              "filesClosed": true,
+              "generation": "18446744073709551615",
+              "pid": 9392,
+              "readerId": "0448fc3a0d0656b5a0f3d55f9ecce7ce",
+              "reason": "files-closed",
+              "released": true,
+              "resources": [
+                {
+                  "device": "656024512",
+                  "fileId": "5910974511971422",
+                  "id": "video"
+                },
+                {
+                  "device": "656024512",
+                  "fileId": "6192449488682086",
+                  "id": "audio"
+                }
+              ],
+              "sessionId": "93a02b6cdc374042ae23075ef7999479",
+              "version": 1
+            },
+            "readerId": "0448fc3a0d0656b5a0f3d55f9ecce7ce",
+            "released": true,
+            "version": 1
+          },
+          "result": "PASS",
+          "schemaVersion": 2,
+          "terminal": {
+            "active": false,
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "warning",
+              "warning": "Optional cover exceeds the 4 MiB preview limit",
+              "warningCode": "cover-size-limit"
+            },
+            "decoderIoBytes": {
+              "audio": "180489",
+              "video": "659273"
+            },
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "659273",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "180489",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": false,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "���������� �����"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "readerId": "0448fc3a0d0656b5a0f3d55f9ecce7ce",
+            "released": true,
+            "revision": "9007199254740997",
+            "schemaVersion": 2,
+            "segments": false,
+            "sessionId": "93a02b6cdc374042ae23075ef7999479",
+            "state": "finished",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "1279e2f10a764bdcaa1993fc3d633b8f"
+          }
+        },
+        {
+          "bytesAppendedWhilePlaying": true,
+          "cancelRestartAndReaderGuards": true,
+          "cover": {
+            "fileOpened": false,
+            "rendered": false,
+            "required": false,
+            "resourceId": "optional-cover",
+            "state": "ignored",
+            "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+            "warningCode": "cover-display-unavailable"
+          },
+          "coverCase": "external-index",
+          "expectedAudioCodec": "aac-lc",
+          "expectedVideoCodec": "h264",
+          "fullBytes": [
+            659273,
+            180489
+          ],
+          "generation": "18446744073709551615",
+          "incompleteBytes": [
+            454566,
+            126275
+          ],
+          "initialRevision": "9007199254740993",
+          "metadataUpdatedWithoutRestart": true,
+          "networkRequests": 0,
+          "playingWhilePhysicallyIncomplete": {
+            "active": true,
+            "appliedMetadata": {
+              "chapters": [
+                {
+                  "time": "0",
+                  "title": "���������� �����"
+                }
+              ],
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "audioSelection": {
+              "count": 1,
+              "index": 0
+            },
+            "availableSeconds": 14.0373333,
+            "complete": false,
+            "connected": true,
+            "controls": {
+              "muted": true,
+              "speed": 1,
+              "volumePercent": 75
+            },
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "126275",
+              "video": "454566"
+            },
+            "durationSeconds": 20,
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "454566",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "126275",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": true,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "���������� �����"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "positionSeconds": 10.040000000000001,
+            "readerId": "f19ecab52c535e1d880f05edbc9b593d",
+            "released": false,
+            "revision": "9007199254740996",
+            "schemaVersion": 2,
+            "seeking": false,
+            "segments": false,
+            "sessionId": "60746905502645f69caacd9fab79c466",
+            "state": "playing",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "42b389ef9841483ca54a0c2f7872b01f"
+          },
+          "profile": "h264",
+          "release": {
+            "ok": true,
+            "reader": {
+              "birth": "134398056786744882",
+              "filesClosed": true,
+              "generation": "18446744073709551615",
+              "pid": 9392,
+              "readerId": "f19ecab52c535e1d880f05edbc9b593d",
+              "reason": "files-closed",
+              "released": true,
+              "resources": [
+                {
+                  "device": "656024512",
+                  "fileId": "5066549581839479",
+                  "id": "video"
+                },
+                {
+                  "device": "656024512",
+                  "fileId": "4785074605128827",
+                  "id": "audio"
+                }
+              ],
+              "sessionId": "60746905502645f69caacd9fab79c466",
+              "version": 1
+            },
+            "readerId": "f19ecab52c535e1d880f05edbc9b593d",
+            "released": true,
+            "version": 1
+          },
+          "result": "PASS",
+          "schemaVersion": 2,
+          "terminal": {
+            "active": false,
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "180489",
+              "video": "659273"
+            },
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "h264",
+                "container": "fmp4",
+                "decoderIoBytes": "659273",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "180489",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": false,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "���������� �����"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "readerId": "f19ecab52c535e1d880f05edbc9b593d",
+            "released": true,
+            "revision": "9007199254740997",
+            "schemaVersion": 2,
+            "segments": false,
+            "sessionId": "60746905502645f69caacd9fab79c466",
+            "state": "finished",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "h264",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "42b389ef9841483ca54a0c2f7872b01f"
+          }
+        },
+        {
+          "bytesAppendedWhilePlaying": true,
+          "cancelRestartAndReaderGuards": true,
+          "cover": {
+            "fileOpened": false,
+            "rendered": false,
+            "required": false,
+            "resourceId": "optional-cover",
+            "state": "ignored",
+            "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+            "warningCode": "cover-display-unavailable"
+          },
+          "coverCase": "complete",
+          "expectedAudioCodec": "aac-lc",
+          "expectedVideoCodec": "av1",
+          "fullBytes": [
+            584146,
+            180489
+          ],
+          "generation": "18446744073709551615",
+          "incompleteBytes": [
+            405956,
+            126275
+          ],
+          "initialRevision": "9007199254740993",
+          "metadataUpdatedWithoutRestart": true,
+          "networkRequests": 0,
+          "playingWhilePhysicallyIncomplete": {
+            "active": true,
+            "appliedMetadata": {
+              "chapters": [
+                {
+                  "time": "0",
+                  "title": "���������� �����"
+                }
+              ],
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "audioSelection": {
+              "count": 1,
+              "index": 0
+            },
+            "availableSeconds": 14,
+            "complete": false,
+            "connected": true,
+            "controls": {
+              "muted": true,
+              "speed": 1,
+              "volumePercent": 75
+            },
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "126275",
+              "video": "405956"
+            },
+            "durationSeconds": 20,
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-av1-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "av1",
+                "container": "fmp4",
+                "decoderIoBytes": "405956",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "126275",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": true,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "���������� �����"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "positionSeconds": 10,
+            "readerId": "9cefc654a610c76ef7ca96f8a753c872",
+            "released": false,
+            "revision": "9007199254740996",
+            "schemaVersion": 2,
+            "seeking": false,
+            "segments": false,
+            "sessionId": "5c6ac6e7401e476eac3a7515c085e6e7",
+            "state": "playing",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "av1",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "5b2b83e2d8604a8184477e4367e56b4d"
+          },
+          "profile": "av1-8",
+          "release": {
+            "ok": true,
+            "reader": {
+              "birth": "134398056786744882",
+              "filesClosed": true,
+              "generation": "18446744073709551615",
+              "pid": 9392,
+              "readerId": "9cefc654a610c76ef7ca96f8a753c872",
+              "reason": "files-closed",
+              "released": true,
+              "resources": [
+                {
+                  "device": "656024512",
+                  "fileId": "4785074605128837",
+                  "id": "video"
+                },
+                {
+                  "device": "656024512",
+                  "fileId": "4503599628418183",
+                  "id": "audio"
+                }
+              ],
+              "sessionId": "5c6ac6e7401e476eac3a7515c085e6e7",
+              "version": 1
+            },
+            "readerId": "9cefc654a610c76ef7ca96f8a753c872",
+            "released": true,
+            "version": 1
+          },
+          "result": "PASS",
+          "schemaVersion": 2,
+          "terminal": {
+            "active": false,
+            "audioCodec": "aac-lc",
+            "audioContainer": "fmp4",
+            "cover": {
+              "fileOpened": false,
+              "rendered": false,
+              "required": false,
+              "resourceId": "optional-cover",
+              "state": "ignored",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile",
+              "warningCode": "cover-display-unavailable"
+            },
+            "decoderIoBytes": {
+              "audio": "180489",
+              "video": "584146"
+            },
+            "error": "",
+            "generation": "18446744073709551615",
+            "mediaMode": "separate-fmp4-av1-aac-lc",
+            "mediaTracks": [
+              {
+                "codec": "av1",
+                "container": "fmp4",
+                "decoderIoBytes": "584146",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "video-main",
+                "index": 0,
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "loaded": true,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              },
+              {
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "decoderIoBytes": "180489",
+                "default": false,
+                "error": "",
+                "errorCode": "",
+                "id": "audio-main",
+                "index": 1,
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "loaded": false,
+                "ready": true,
+                "required": true,
+                "selected": false,
+                "state": "ready"
+              }
+            ],
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "���������� �����"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "ok": true,
+            "readerId": "9cefc654a610c76ef7ca96f8a753c872",
+            "released": true,
+            "revision": "9007199254740997",
+            "schemaVersion": 2,
+            "segments": false,
+            "sessionId": "5c6ac6e7401e476eac3a7515c085e6e7",
+            "state": "finished",
+            "subtitleTracks": [],
+            "version": 1,
+            "videoCodec": "av1",
+            "videoContainer": "fmp4",
+            "writerInstanceId": "5b2b83e2d8604a8184477e4367e56b4d"
+          }
+        }
+      ],
+      "changingDecodedFrames": true,
+      "decodedAudio": "AAC 48000 Hz"
+    },
+    "windows-classic": {
+      "result": "PASS",
+      "exitCode": 0,
+      "playerBackend": "private Classic EXE/INI and actual DirectShow graph",
+      "tests": [
+        {
+          "profile": "h264",
+          "expectedVideoCodec": "h264",
+          "expectedAudioCodec": "aac-lc",
+          "schemaVersion": 2,
+          "generation": "18446744073709551615",
+          "initialRevision": "9007199254740993",
+          "networkRequests": 0,
+          "cancelRestartAndReaderGuards": true,
+          "playingWhilePhysicallyIncomplete": {
+            "version": 1,
+            "ok": true,
+            "active": true,
+            "sessionId": "e2b912a2c35a4c30b2f749d65b61b9c9",
+            "state": "playing",
+            "error": "",
+            "released": false,
+            "connected": true,
+            "complete": false,
+            "readerId": "50618b80ca5141e3ce41d4830e3faae7",
+            "schemaVersion": 2,
+            "generation": "18446744073709551615",
+            "revision": "9007199254740996",
+            "writerInstanceId": "cf4725a3d6224eb7a49ea4b8b9ebff66",
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "cover": {
+              "resourceId": "optional-cover",
+              "required": false,
+              "rendered": false,
+              "fileOpened": false,
+              "state": "ignored",
+              "warningCode": "cover-display-unavailable",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile"
+            },
+            "segments": false,
+            "videoContainer": "fmp4",
+            "audioContainer": "fmp4",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "videoCodec": "h264",
+            "audioCodec": "aac-lc",
+            "decoderIoBytes": {
+              "video": "450199",
+              "audio": "114016"
+            },
+            "mediaTracks": [
+              {
+                "index": 0,
+                "id": "video-main",
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "codec": "h264",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "450199",
+                "loaded": true,
+                "selected": false
+              },
+              {
+                "index": 1,
+                "id": "audio-main",
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "114016",
+                "loaded": true,
+                "selected": true
+              }
+            ],
+            "subtitleTracks": [],
+            "audioSelection": {
+              "count": 1,
+              "index": 0
+            },
+            "loadedSubtitleCount": 0,
+            "appliedMetadata": {
+              "revision": "2",
+              "title": "Optional cover test",
+              "chapters": [
+                {
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ]
+            },
+            "controls": {
+              "speed": 1.0,
+              "volumePercent": 0,
+              "muted": true
+            },
+            "positionSeconds": 10.0,
+            "availableSeconds": 14.0,
+            "durationSeconds": 20.0
+          },
+          "incompleteBytes": [
+            454566,
+            126275
+          ],
+          "coverCase": "complete",
+          "cover": {
+            "resourceId": "optional-cover",
+            "required": false,
+            "rendered": false,
+            "fileOpened": false,
+            "state": "ignored",
+            "warningCode": "cover-display-unavailable",
+            "warning": "Cover metadata accepted; image rendering is not enabled for this profile"
+          },
+          "metadataUpdatedWithoutRestart": true,
+          "bytesAppendedWhilePlaying": true,
+          "fullBytes": [
+            659273,
+            180489
+          ],
+          "terminal": {
+            "version": 1,
+            "ok": true,
+            "active": false,
+            "sessionId": "e2b912a2c35a4c30b2f749d65b61b9c9",
+            "state": "finished",
+            "error": "",
+            "schemaVersion": 2,
+            "generation": "18446744073709551615",
+            "revision": "9007199254740997",
+            "writerInstanceId": "cf4725a3d6224eb7a49ea4b8b9ebff66",
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "cover": {
+              "resourceId": "optional-cover",
+              "required": false,
+              "rendered": false,
+              "fileOpened": false,
+              "state": "ignored",
+              "warningCode": "cover-display-unavailable",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile"
+            },
+            "segments": false,
+            "videoContainer": "fmp4",
+            "audioContainer": "fmp4",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "videoCodec": "h264",
+            "audioCodec": "aac-lc",
+            "decoderIoBytes": {
+              "video": "652606",
+              "audio": "173962"
+            },
+            "mediaTracks": [
+              {
+                "index": 0,
+                "id": "video-main",
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "codec": "h264",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "652606"
+              },
+              {
+                "index": 1,
+                "id": "audio-main",
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "173962"
+              }
+            ],
+            "subtitleTracks": [],
+            "released": true,
+            "readerId": "50618b80ca5141e3ce41d4830e3faae7"
+          },
+          "release": {
+            "version": 1,
+            "ok": true,
+            "readerId": "50618b80ca5141e3ce41d4830e3faae7",
+            "released": true,
+            "reader": {
+              "version": 1,
+              "readerId": "50618b80ca5141e3ce41d4830e3faae7",
+              "sessionId": "e2b912a2c35a4c30b2f749d65b61b9c9",
+              "generation": "18446744073709551615",
+              "pid": 8784,
+              "birth": "134398056850027669",
+              "filesClosed": true,
+              "resources": [
+                {
+                  "id": "res-video",
+                  "device": "1502911963",
+                  "fileId": "281474977136676"
+                },
+                {
+                  "id": "res-audio",
+                  "device": "1502911963",
+                  "fileId": "281474977136677"
+                }
+              ],
+              "released": true,
+              "reason": "files-closed"
+            }
+          },
+          "result": "PASS"
+        },
+        {
+          "profile": "h264",
+          "expectedVideoCodec": "h264",
+          "expectedAudioCodec": "aac-lc",
+          "schemaVersion": 2,
+          "generation": "18446744073709551615",
+          "initialRevision": "9007199254740993",
+          "networkRequests": 0,
+          "cancelRestartAndReaderGuards": true,
+          "playingWhilePhysicallyIncomplete": {
+            "version": 1,
+            "ok": true,
+            "active": true,
+            "sessionId": "ed589d699d6c4e40b56f37ffe7f03a95",
+            "state": "playing",
+            "error": "",
+            "released": false,
+            "connected": true,
+            "complete": false,
+            "readerId": "bd6862e9ab8aa48b3d90118bbf298ec6",
+            "schemaVersion": 2,
+            "generation": "18446744073709551615",
+            "revision": "9007199254740996",
+            "writerInstanceId": "b5b0747730bd4395b207662ed0d86971",
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "cover": {
+              "resourceId": "optional-cover",
+              "required": false,
+              "rendered": false,
+              "fileOpened": false,
+              "state": "ignored",
+              "warningCode": "cover-display-unavailable",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile"
+            },
+            "segments": false,
+            "videoContainer": "fmp4",
+            "audioContainer": "fmp4",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "videoCodec": "h264",
+            "audioCodec": "aac-lc",
+            "decoderIoBytes": {
+              "video": "450199",
+              "audio": "114223"
+            },
+            "mediaTracks": [
+              {
+                "index": 0,
+                "id": "video-main",
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "codec": "h264",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "450199",
+                "loaded": true,
+                "selected": false
+              },
+              {
+                "index": 1,
+                "id": "audio-main",
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "114223",
+                "loaded": true,
+                "selected": true
+              }
+            ],
+            "subtitleTracks": [],
+            "audioSelection": {
+              "count": 1,
+              "index": 0
+            },
+            "loadedSubtitleCount": 0,
+            "appliedMetadata": {
+              "revision": "2",
+              "title": "Optional cover test",
+              "chapters": [
+                {
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ]
+            },
+            "controls": {
+              "speed": 1.0,
+              "volumePercent": 0,
+              "muted": true
+            },
+            "positionSeconds": 10.041,
+            "availableSeconds": 14.0,
+            "durationSeconds": 20.0
+          },
+          "incompleteBytes": [
+            454566,
+            126275
+          ],
+          "coverCase": "missing",
+          "cover": {
+            "resourceId": "optional-cover",
+            "required": false,
+            "rendered": false,
+            "fileOpened": false,
+            "state": "ignored",
+            "warningCode": "cover-display-unavailable",
+            "warning": "Cover metadata accepted; image rendering is not enabled for this profile"
+          },
+          "metadataUpdatedWithoutRestart": true,
+          "bytesAppendedWhilePlaying": true,
+          "fullBytes": [
+            659273,
+            180489
+          ],
+          "terminal": {
+            "version": 1,
+            "ok": true,
+            "active": false,
+            "sessionId": "ed589d699d6c4e40b56f37ffe7f03a95",
+            "state": "finished",
+            "error": "",
+            "schemaVersion": 2,
+            "generation": "18446744073709551615",
+            "revision": "9007199254740997",
+            "writerInstanceId": "b5b0747730bd4395b207662ed0d86971",
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "cover": {
+              "resourceId": "optional-cover",
+              "required": false,
+              "rendered": false,
+              "fileOpened": false,
+              "state": "ignored",
+              "warningCode": "cover-display-unavailable",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile"
+            },
+            "segments": false,
+            "videoContainer": "fmp4",
+            "audioContainer": "fmp4",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "videoCodec": "h264",
+            "audioCodec": "aac-lc",
+            "decoderIoBytes": {
+              "video": "652606",
+              "audio": "173962"
+            },
+            "mediaTracks": [
+              {
+                "index": 0,
+                "id": "video-main",
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "codec": "h264",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "652606"
+              },
+              {
+                "index": 1,
+                "id": "audio-main",
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "173962"
+              }
+            ],
+            "subtitleTracks": [],
+            "released": true,
+            "readerId": "bd6862e9ab8aa48b3d90118bbf298ec6"
+          },
+          "release": {
+            "version": 1,
+            "ok": true,
+            "readerId": "bd6862e9ab8aa48b3d90118bbf298ec6",
+            "released": true,
+            "reader": {
+              "version": 1,
+              "readerId": "bd6862e9ab8aa48b3d90118bbf298ec6",
+              "sessionId": "ed589d699d6c4e40b56f37ffe7f03a95",
+              "generation": "18446744073709551615",
+              "pid": 8784,
+              "birth": "134398056850027669",
+              "filesClosed": true,
+              "resources": [
+                {
+                  "id": "res-video",
+                  "device": "1502911963",
+                  "fileId": "281474977136680"
+                },
+                {
+                  "id": "res-audio",
+                  "device": "1502911963",
+                  "fileId": "281474977136681"
+                }
+              ],
+              "released": true,
+              "reason": "files-closed"
+            }
+          },
+          "result": "PASS"
+        },
+        {
+          "profile": "h264",
+          "expectedVideoCodec": "h264",
+          "expectedAudioCodec": "aac-lc",
+          "schemaVersion": 2,
+          "generation": "18446744073709551615",
+          "initialRevision": "9007199254740993",
+          "networkRequests": 0,
+          "cancelRestartAndReaderGuards": true,
+          "playingWhilePhysicallyIncomplete": {
+            "version": 1,
+            "ok": true,
+            "active": true,
+            "sessionId": "b9a452572a914f3298b81b286de46a1d",
+            "state": "playing",
+            "error": "",
+            "released": false,
+            "connected": true,
+            "complete": false,
+            "readerId": "9ca536c24f9ed50c7b68215bdd1c7e53",
+            "schemaVersion": 2,
+            "generation": "18446744073709551615",
+            "revision": "9007199254740996",
+            "writerInstanceId": "8cd5ee5b0a4d475cb9f817c2bd553fa4",
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "cover": {
+              "resourceId": "optional-cover",
+              "required": false,
+              "rendered": false,
+              "fileOpened": false,
+              "state": "ignored",
+              "warningCode": "cover-display-unavailable",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile"
+            },
+            "segments": false,
+            "videoContainer": "fmp4",
+            "audioContainer": "fmp4",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "videoCodec": "h264",
+            "audioCodec": "aac-lc",
+            "decoderIoBytes": {
+              "video": "450199",
+              "audio": "114223"
+            },
+            "mediaTracks": [
+              {
+                "index": 0,
+                "id": "video-main",
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "codec": "h264",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "450199",
+                "loaded": true,
+                "selected": false
+              },
+              {
+                "index": 1,
+                "id": "audio-main",
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "114223",
+                "loaded": true,
+                "selected": true
+              }
+            ],
+            "subtitleTracks": [],
+            "audioSelection": {
+              "count": 1,
+              "index": 0
+            },
+            "loadedSubtitleCount": 0,
+            "appliedMetadata": {
+              "revision": "2",
+              "title": "Optional cover test",
+              "chapters": [
+                {
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ]
+            },
+            "controls": {
+              "speed": 1.0,
+              "volumePercent": 0,
+              "muted": true
+            },
+            "positionSeconds": 10.038,
+            "availableSeconds": 14.0,
+            "durationSeconds": 20.0
+          },
+          "incompleteBytes": [
+            454566,
+            126275
+          ],
+          "coverCase": "growing",
+          "cover": {
+            "resourceId": "optional-cover",
+            "required": false,
+            "rendered": false,
+            "fileOpened": false,
+            "state": "ignored",
+            "warningCode": "cover-display-unavailable",
+            "warning": "Cover metadata accepted; image rendering is not enabled for this profile"
+          },
+          "metadataUpdatedWithoutRestart": true,
+          "bytesAppendedWhilePlaying": true,
+          "fullBytes": [
+            659273,
+            180489
+          ],
+          "terminal": {
+            "version": 1,
+            "ok": true,
+            "active": false,
+            "sessionId": "b9a452572a914f3298b81b286de46a1d",
+            "state": "finished",
+            "error": "",
+            "schemaVersion": 2,
+            "generation": "18446744073709551615",
+            "revision": "9007199254740997",
+            "writerInstanceId": "8cd5ee5b0a4d475cb9f817c2bd553fa4",
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "cover": {
+              "resourceId": "optional-cover",
+              "required": false,
+              "rendered": false,
+              "fileOpened": false,
+              "state": "ignored",
+              "warningCode": "cover-display-unavailable",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile"
+            },
+            "segments": false,
+            "videoContainer": "fmp4",
+            "audioContainer": "fmp4",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "videoCodec": "h264",
+            "audioCodec": "aac-lc",
+            "decoderIoBytes": {
+              "video": "652606",
+              "audio": "173962"
+            },
+            "mediaTracks": [
+              {
+                "index": 0,
+                "id": "video-main",
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "codec": "h264",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "652606"
+              },
+              {
+                "index": 1,
+                "id": "audio-main",
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "173962"
+              }
+            ],
+            "subtitleTracks": [],
+            "released": true,
+            "readerId": "9ca536c24f9ed50c7b68215bdd1c7e53"
+          },
+          "release": {
+            "version": 1,
+            "ok": true,
+            "readerId": "9ca536c24f9ed50c7b68215bdd1c7e53",
+            "released": true,
+            "reader": {
+              "version": 1,
+              "readerId": "9ca536c24f9ed50c7b68215bdd1c7e53",
+              "sessionId": "b9a452572a914f3298b81b286de46a1d",
+              "generation": "18446744073709551615",
+              "pid": 8784,
+              "birth": "134398056850027669",
+              "filesClosed": true,
+              "resources": [
+                {
+                  "id": "res-video",
+                  "device": "1502911963",
+                  "fileId": "281474977136685"
+                },
+                {
+                  "id": "res-audio",
+                  "device": "1502911963",
+                  "fileId": "281474977136686"
+                }
+              ],
+              "released": true,
+              "reason": "files-closed"
+            }
+          },
+          "result": "PASS"
+        },
+        {
+          "profile": "h264",
+          "expectedVideoCodec": "h264",
+          "expectedAudioCodec": "aac-lc",
+          "schemaVersion": 2,
+          "generation": "18446744073709551615",
+          "initialRevision": "9007199254740993",
+          "networkRequests": 0,
+          "cancelRestartAndReaderGuards": true,
+          "playingWhilePhysicallyIncomplete": {
+            "version": 1,
+            "ok": true,
+            "active": true,
+            "sessionId": "b5aa05526acd49ad8b5f32ac2440d11d",
+            "state": "playing",
+            "error": "",
+            "released": false,
+            "connected": true,
+            "complete": false,
+            "readerId": "a8bd5c3addfcc5479174f699aca994e9",
+            "schemaVersion": 2,
+            "generation": "18446744073709551615",
+            "revision": "9007199254740996",
+            "writerInstanceId": "01a50a462a7c4adf9b420491122b4ffd",
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "cover": {
+              "resourceId": "optional-cover",
+              "required": false,
+              "rendered": false,
+              "fileOpened": false,
+              "state": "warning",
+              "warningCode": "cover-size-limit",
+              "warning": "Optional cover exceeds the 4 MiB preview limit"
+            },
+            "segments": false,
+            "videoContainer": "fmp4",
+            "audioContainer": "fmp4",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "videoCodec": "h264",
+            "audioCodec": "aac-lc",
+            "decoderIoBytes": {
+              "video": "450199",
+              "audio": "114223"
+            },
+            "mediaTracks": [
+              {
+                "index": 0,
+                "id": "video-main",
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "codec": "h264",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "450199",
+                "loaded": true,
+                "selected": false
+              },
+              {
+                "index": 1,
+                "id": "audio-main",
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "114223",
+                "loaded": true,
+                "selected": true
+              }
+            ],
+            "subtitleTracks": [],
+            "audioSelection": {
+              "count": 1,
+              "index": 0
+            },
+            "loadedSubtitleCount": 0,
+            "appliedMetadata": {
+              "revision": "2",
+              "title": "Optional cover test",
+              "chapters": [
+                {
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ]
+            },
+            "controls": {
+              "speed": 1.0,
+              "volumePercent": 0,
+              "muted": true
+            },
+            "positionSeconds": 10.049,
+            "availableSeconds": 14.0,
+            "durationSeconds": 20.0
+          },
+          "incompleteBytes": [
+            454566,
+            126275
+          ],
+          "coverCase": "oversized",
+          "cover": {
+            "resourceId": "optional-cover",
+            "required": false,
+            "rendered": false,
+            "fileOpened": false,
+            "state": "warning",
+            "warningCode": "cover-size-limit",
+            "warning": "Optional cover exceeds the 4 MiB preview limit"
+          },
+          "metadataUpdatedWithoutRestart": true,
+          "bytesAppendedWhilePlaying": true,
+          "fullBytes": [
+            659273,
+            180489
+          ],
+          "terminal": {
+            "version": 1,
+            "ok": true,
+            "active": false,
+            "sessionId": "b5aa05526acd49ad8b5f32ac2440d11d",
+            "state": "finished",
+            "error": "",
+            "schemaVersion": 2,
+            "generation": "18446744073709551615",
+            "revision": "9007199254740997",
+            "writerInstanceId": "01a50a462a7c4adf9b420491122b4ffd",
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "cover": {
+              "resourceId": "optional-cover",
+              "required": false,
+              "rendered": false,
+              "fileOpened": false,
+              "state": "warning",
+              "warningCode": "cover-size-limit",
+              "warning": "Optional cover exceeds the 4 MiB preview limit"
+            },
+            "segments": false,
+            "videoContainer": "fmp4",
+            "audioContainer": "fmp4",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "videoCodec": "h264",
+            "audioCodec": "aac-lc",
+            "decoderIoBytes": {
+              "video": "652606",
+              "audio": "173962"
+            },
+            "mediaTracks": [
+              {
+                "index": 0,
+                "id": "video-main",
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "codec": "h264",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "652606"
+              },
+              {
+                "index": 1,
+                "id": "audio-main",
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "173962"
+              }
+            ],
+            "subtitleTracks": [],
+            "released": true,
+            "readerId": "a8bd5c3addfcc5479174f699aca994e9"
+          },
+          "release": {
+            "version": 1,
+            "ok": true,
+            "readerId": "a8bd5c3addfcc5479174f699aca994e9",
+            "released": true,
+            "reader": {
+              "version": 1,
+              "readerId": "a8bd5c3addfcc5479174f699aca994e9",
+              "sessionId": "b5aa05526acd49ad8b5f32ac2440d11d",
+              "generation": "18446744073709551615",
+              "pid": 8784,
+              "birth": "134398056850027669",
+              "filesClosed": true,
+              "resources": [
+                {
+                  "id": "res-video",
+                  "device": "1502911963",
+                  "fileId": "281474977136690"
+                },
+                {
+                  "id": "res-audio",
+                  "device": "1502911963",
+                  "fileId": "281474977136691"
+                }
+              ],
+              "released": true,
+              "reason": "files-closed"
+            }
+          },
+          "result": "PASS"
+        },
+        {
+          "profile": "h264",
+          "expectedVideoCodec": "h264",
+          "expectedAudioCodec": "aac-lc",
+          "schemaVersion": 2,
+          "generation": "18446744073709551615",
+          "initialRevision": "9007199254740993",
+          "networkRequests": 0,
+          "cancelRestartAndReaderGuards": true,
+          "playingWhilePhysicallyIncomplete": {
+            "version": 1,
+            "ok": true,
+            "active": true,
+            "sessionId": "e2e4363d20024f2eaf8606ed3b4118c5",
+            "state": "playing",
+            "error": "",
+            "released": false,
+            "connected": true,
+            "complete": false,
+            "readerId": "00fecd586f3aff4f84082d9ec23adda2",
+            "schemaVersion": 2,
+            "generation": "18446744073709551615",
+            "revision": "9007199254740996",
+            "writerInstanceId": "0cb4cfa24fa847409bd775975c93f56e",
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "cover": {
+              "resourceId": "optional-cover",
+              "required": false,
+              "rendered": false,
+              "fileOpened": false,
+              "state": "ignored",
+              "warningCode": "cover-display-unavailable",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile"
+            },
+            "segments": false,
+            "videoContainer": "fmp4",
+            "audioContainer": "fmp4",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "videoCodec": "h264",
+            "audioCodec": "aac-lc",
+            "decoderIoBytes": {
+              "video": "450199",
+              "audio": "114016"
+            },
+            "mediaTracks": [
+              {
+                "index": 0,
+                "id": "video-main",
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "codec": "h264",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "450199",
+                "loaded": true,
+                "selected": false
+              },
+              {
+                "index": 1,
+                "id": "audio-main",
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "114016",
+                "loaded": true,
+                "selected": true
+              }
+            ],
+            "subtitleTracks": [],
+            "audioSelection": {
+              "count": 1,
+              "index": 0
+            },
+            "loadedSubtitleCount": 0,
+            "appliedMetadata": {
+              "revision": "2",
+              "title": "Optional cover test",
+              "chapters": [
+                {
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ]
+            },
+            "controls": {
+              "speed": 1.0,
+              "volumePercent": 0,
+              "muted": true
+            },
+            "positionSeconds": 10.033,
+            "availableSeconds": 14.0,
+            "durationSeconds": 20.0
+          },
+          "incompleteBytes": [
+            454566,
+            126275
+          ],
+          "coverCase": "external-index",
+          "cover": {
+            "resourceId": "optional-cover",
+            "required": false,
+            "rendered": false,
+            "fileOpened": false,
+            "state": "ignored",
+            "warningCode": "cover-display-unavailable",
+            "warning": "Cover metadata accepted; image rendering is not enabled for this profile"
+          },
+          "metadataUpdatedWithoutRestart": true,
+          "bytesAppendedWhilePlaying": true,
+          "fullBytes": [
+            659273,
+            180489
+          ],
+          "terminal": {
+            "version": 1,
+            "ok": true,
+            "active": false,
+            "sessionId": "e2e4363d20024f2eaf8606ed3b4118c5",
+            "state": "finished",
+            "error": "",
+            "schemaVersion": 2,
+            "generation": "18446744073709551615",
+            "revision": "9007199254740997",
+            "writerInstanceId": "0cb4cfa24fa847409bd775975c93f56e",
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "cover": {
+              "resourceId": "optional-cover",
+              "required": false,
+              "rendered": false,
+              "fileOpened": false,
+              "state": "ignored",
+              "warningCode": "cover-display-unavailable",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile"
+            },
+            "segments": false,
+            "videoContainer": "fmp4",
+            "audioContainer": "fmp4",
+            "mediaMode": "separate-fmp4-h264-aac-lc",
+            "videoCodec": "h264",
+            "audioCodec": "aac-lc",
+            "decoderIoBytes": {
+              "video": "652606",
+              "audio": "173962"
+            },
+            "mediaTracks": [
+              {
+                "index": 0,
+                "id": "video-main",
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "codec": "h264",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "652606"
+              },
+              {
+                "index": 1,
+                "id": "audio-main",
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "173962"
+              }
+            ],
+            "subtitleTracks": [],
+            "released": true,
+            "readerId": "00fecd586f3aff4f84082d9ec23adda2"
+          },
+          "release": {
+            "version": 1,
+            "ok": true,
+            "readerId": "00fecd586f3aff4f84082d9ec23adda2",
+            "released": true,
+            "reader": {
+              "version": 1,
+              "readerId": "00fecd586f3aff4f84082d9ec23adda2",
+              "sessionId": "e2e4363d20024f2eaf8606ed3b4118c5",
+              "generation": "18446744073709551615",
+              "pid": 8784,
+              "birth": "134398056850027669",
+              "filesClosed": true,
+              "resources": [
+                {
+                  "id": "res-video",
+                  "device": "1502911963",
+                  "fileId": "281474977136694"
+                },
+                {
+                  "id": "res-audio",
+                  "device": "1502911963",
+                  "fileId": "281474977136695"
+                }
+              ],
+              "released": true,
+              "reason": "files-closed"
+            }
+          },
+          "result": "PASS"
+        },
+        {
+          "profile": "av1-8",
+          "expectedVideoCodec": "av1",
+          "expectedAudioCodec": "aac-lc",
+          "schemaVersion": 2,
+          "generation": "18446744073709551615",
+          "initialRevision": "9007199254740993",
+          "networkRequests": 0,
+          "cancelRestartAndReaderGuards": true,
+          "playingWhilePhysicallyIncomplete": {
+            "version": 1,
+            "ok": true,
+            "active": true,
+            "sessionId": "d304c132a29f4de3bdc7db6d059af3a2",
+            "state": "playing",
+            "error": "",
+            "released": false,
+            "connected": true,
+            "complete": false,
+            "readerId": "c46b2cb68bdbf134edc55f401177bdec",
+            "schemaVersion": 2,
+            "generation": "18446744073709551615",
+            "revision": "9007199254740996",
+            "writerInstanceId": "8de38cbb8b4045b8a5cb92d6e4e3ebbe",
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "cover": {
+              "resourceId": "optional-cover",
+              "required": false,
+              "rendered": false,
+              "fileOpened": false,
+              "state": "ignored",
+              "warningCode": "cover-display-unavailable",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile"
+            },
+            "segments": false,
+            "videoContainer": "fmp4",
+            "audioContainer": "fmp4",
+            "mediaMode": "separate-fmp4-av1-aac-lc",
+            "videoCodec": "av1",
+            "audioCodec": "aac-lc",
+            "decoderIoBytes": {
+              "video": "387103",
+              "audio": "114223"
+            },
+            "mediaTracks": [
+              {
+                "index": 0,
+                "id": "video-main",
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "codec": "av1",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "387103",
+                "loaded": true,
+                "selected": false
+              },
+              {
+                "index": 1,
+                "id": "audio-main",
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "114223",
+                "loaded": true,
+                "selected": true
+              }
+            ],
+            "subtitleTracks": [],
+            "audioSelection": {
+              "count": 1,
+              "index": 0
+            },
+            "loadedSubtitleCount": 0,
+            "appliedMetadata": {
+              "revision": "2",
+              "title": "Optional cover test",
+              "chapters": [
+                {
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ]
+            },
+            "controls": {
+              "speed": 1.0,
+              "volumePercent": 0,
+              "muted": true
+            },
+            "positionSeconds": 10.057,
+            "availableSeconds": 14.0,
+            "durationSeconds": 20.0
+          },
+          "incompleteBytes": [
+            405956,
+            126275
+          ],
+          "coverCase": "complete",
+          "cover": {
+            "resourceId": "optional-cover",
+            "required": false,
+            "rendered": false,
+            "fileOpened": false,
+            "state": "ignored",
+            "warningCode": "cover-display-unavailable",
+            "warning": "Cover metadata accepted; image rendering is not enabled for this profile"
+          },
+          "metadataUpdatedWithoutRestart": true,
+          "bytesAppendedWhilePlaying": true,
+          "fullBytes": [
+            584146,
+            180489
+          ],
+          "terminal": {
+            "version": 1,
+            "ok": true,
+            "active": false,
+            "sessionId": "d304c132a29f4de3bdc7db6d059af3a2",
+            "state": "finished",
+            "error": "",
+            "schemaVersion": 2,
+            "generation": "18446744073709551615",
+            "revision": "9007199254740997",
+            "writerInstanceId": "8de38cbb8b4045b8a5cb92d6e4e3ebbe",
+            "metadata": {
+              "chapters": [
+                {
+                  "id": "intro",
+                  "time": "0",
+                  "title": "Уточнённая глава"
+                }
+              ],
+              "coverResourceId": "optional-cover",
+              "revision": "2",
+              "title": "Optional cover test"
+            },
+            "cover": {
+              "resourceId": "optional-cover",
+              "required": false,
+              "rendered": false,
+              "fileOpened": false,
+              "state": "ignored",
+              "warningCode": "cover-display-unavailable",
+              "warning": "Cover metadata accepted; image rendering is not enabled for this profile"
+            },
+            "segments": false,
+            "videoContainer": "fmp4",
+            "audioContainer": "fmp4",
+            "mediaMode": "separate-fmp4-av1-aac-lc",
+            "videoCodec": "av1",
+            "audioCodec": "aac-lc",
+            "decoderIoBytes": {
+              "video": "579479",
+              "audio": "173962"
+            },
+            "mediaTracks": [
+              {
+                "index": 0,
+                "id": "video-main",
+                "kind": "video",
+                "label": "",
+                "language": "",
+                "codec": "av1",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "579479"
+              },
+              {
+                "index": 1,
+                "id": "audio-main",
+                "kind": "audio",
+                "label": "",
+                "language": "",
+                "codec": "aac-lc",
+                "container": "fmp4",
+                "default": false,
+                "required": true,
+                "ready": true,
+                "state": "ready",
+                "errorCode": "",
+                "error": "",
+                "decoderIoBytes": "173962"
+              }
+            ],
+            "subtitleTracks": [],
+            "released": true,
+            "readerId": "c46b2cb68bdbf134edc55f401177bdec"
+          },
+          "release": {
+            "version": 1,
+            "ok": true,
+            "readerId": "c46b2cb68bdbf134edc55f401177bdec",
+            "released": true,
+            "reader": {
+              "version": 1,
+              "readerId": "c46b2cb68bdbf134edc55f401177bdec",
+              "sessionId": "d304c132a29f4de3bdc7db6d059af3a2",
+              "generation": "18446744073709551615",
+              "pid": 8784,
+              "birth": "134398056850027669",
+              "filesClosed": true,
+              "resources": [
+                {
+                  "id": "res-video",
+                  "device": "1502911963",
+                  "fileId": "281474977136700"
+                },
+                {
+                  "id": "res-audio",
+                  "device": "1502911963",
+                  "fileId": "281474977136701"
+                }
+              ],
+              "released": true,
+              "reason": "files-closed"
+            }
+          },
+          "result": "PASS"
+        }
+      ],
+      "installedRegistrationUnchanged": true,
+      "installedProfilesUnchanged": true
+    }
+  },
+  "nativeContract": {
+    "linux": {
+      "result": "PASS",
+      "cases": [
+        {
+          "case": "optional-cover-complete",
+          "result": "PASS"
+        },
+        {
+          "case": "optional-cover-missing",
+          "result": "PASS"
+        },
+        {
+          "case": "optional-cover-growing",
+          "result": "PASS"
+        },
+        {
+          "case": "optional-cover-oversized",
+          "result": "PASS"
+        },
+        {
+          "case": "optional-cover-external-index",
+          "result": "PASS"
+        },
+        {
+          "case": "corrupt-image-never-decoded",
+          "result": "PASS"
+        },
+        {
+          "case": "failed-cover",
+          "result": "PASS"
+        },
+        {
+          "case": "cover-media-alias-rejected",
+          "result": "PASS"
+        },
+        {
+          "case": "unknown-extra-resource-rejected",
+          "result": "PASS"
+        },
+        {
+          "case": "cover-traversal-rejected",
+          "result": "PASS"
+        },
+        {
+          "case": "required-audio-corruption-still-fatal",
+          "result": "PASS"
+        },
+        {
+          "case": "cover-with-optional-SRT-and-multi-audio",
+          "result": "PASS"
+        },
+        {
+          "case": "required-integrity-index-remains-gated",
+          "result": "PASS"
+        },
+        {
+          "case": "unknown-cover-id-rejected",
+          "result": "PASS"
+        }
+      ],
+      "passed": 14,
+      "imageRendering": false
+    },
+    "windows": {
+      "result": "PASS",
+      "cases": [
+        {
+          "case": "optional-cover-complete",
+          "result": "PASS"
+        },
+        {
+          "case": "optional-cover-missing",
+          "result": "PASS"
+        },
+        {
+          "case": "optional-cover-growing",
+          "result": "PASS"
+        },
+        {
+          "case": "optional-cover-oversized",
+          "result": "PASS"
+        },
+        {
+          "case": "optional-cover-external-index",
+          "result": "PASS"
+        },
+        {
+          "case": "corrupt-image-never-decoded",
+          "result": "PASS"
+        },
+        {
+          "case": "failed-cover",
+          "result": "PASS"
+        },
+        {
+          "case": "cover-media-alias-rejected",
+          "result": "PASS"
+        },
+        {
+          "case": "unknown-extra-resource-rejected",
+          "result": "PASS"
+        },
+        {
+          "case": "cover-traversal-rejected",
+          "result": "PASS"
+        },
+        {
+          "case": "required-audio-corruption-still-fatal",
+          "result": "PASS"
+        },
+        {
+          "case": "cover-with-optional-SRT-and-multi-audio",
+          "result": "PASS"
+        },
+        {
+          "case": "required-integrity-index-remains-gated",
+          "result": "PASS"
+        },
+        {
+          "case": "unknown-cover-id-rejected",
+          "result": "PASS"
+        }
+      ],
+      "passed": 14,
+      "imageRendering": false
+    },
+    "linuxEvidence": "_bin/optional-cover/linux-ctest.log, progressive-cover-native, final successful private run"
+  },
+  "nativeRegression": {
+    "result": "PASS",
+    "exitCode": 0,
+    "cases": 469,
+    "baselineCases": 469
+  },
+  "sdkTests": {
+    "result": "PASS",
+    "exitCode": 0,
+    "cases": 68
+  },
+  "sdkPackage": {
+    "result": "PASS",
+    "sdkVersion": "1.115",
+    "sourceCommit": "6a6478b661bbcb14265288130ec53212efbd1012",
+    "sourceDirty": true,
+    "filesVerified": 460,
+    "modulesVerified": 10,
+    "standaloneImportExitCode": 0,
+    "sha256": "7a43f4791cdbedf9648af2011a05a4cda875b66ca7e7330fecfa69daa20aa2fb"
+  },
+  "linuxInstall": {
+    "result": "PASS",
+    "backupDirectory": "/media/sf_Studio/Programs/MPMY-src/_bin/FoxicMPQt-linux-backup-before-optional-cover-20261122T072518Z",
+    "changes": [
+      {
+        "path": "foxicmp-qt",
+        "beforeSha256": "c1d48638c01479114470ee6b5644ac5ed7811b0db36d338a6eb02e3653a752e4",
+        "afterSha256": "e5896938b155b994710dd94124ddc07aab29cb7a277d2792b47d35c5390b9a27"
+      },
+      {
+        "path": "integration/FoxicMPFamilyMatrix.md",
+        "beforeSha256": "2e066552ee090da5c351f9eb9961b1fab41e7888c93a4d22b61979d57cd70114",
+        "afterSha256": "a0839a842b2abbec737f26175fffcf58655888037d43e37e0f6cbd6cc4ce640f"
+      },
+      {
+        "path": "integration/FoxicMPFamilyPlan.md",
+        "beforeSha256": "0fbd920f63bbb121aa347ed1a485d064e160d01e3fbd31e28b79a7a6559af3df",
+        "afterSha256": "ef566262f9f5586c9af9bddd3d2dad445027449f3ed36819e4fddeb2db770feb"
+      },
+      {
+        "path": "integration/ProgressiveOptionalCover.md",
+        "beforeSha256": null,
+        "afterSha256": "cb19d03eb0c7579547e1687b33fa71be890706a2cf1d5ac456e7bed512e5554e"
+      },
+      {
+        "path": "integration/ProgressiveOptionalSrt.md",
+        "beforeSha256": "a1f632416234f4b91982a82b6e11254626ab38e642231a34bfdfe4c9bf25c4b1",
+        "afterSha256": "a607fb3898454c1e9cb9e97e9841312cd549cd7121b07abece5a442052fc72c2"
+      },
+      {
+        "path": "integration/progressive_v2.py",
+        "beforeSha256": "559a38baa1257334c55e58bfd7dac914fea59d4d49373dfd97eb488565ea2ed8",
+        "afterSha256": "50bd6ed18697587376992f2d64b2517723d66b90bb7860cd9ea45ee10525f2b2"
+      },
+      {
+        "path": "integration/verify_progressive_sdk.py",
+        "beforeSha256": "3475957adb8848a6fb9c58f7deb236ddf111a8e35a22c3cc13317aa438cc3326",
+        "afterSha256": "42b6e03313e352955d46fa7583bade79b4253392ce54c39cdcad77a32ed9552b"
+      },
+      {
+        "path": "integration/sdk-manifest.json",
+        "beforeSha256": "e4c21de78ea86d314128d79d6b331a2fd63b37be23c65210fb5958ad6207919a",
+        "afterSha256": "0f1f62f161de0e515753eb88fe4393f9344cfc4006d185423317111411b5496a"
+      }
+    ],
+    "atomicPerFile": true,
+    "viewerInterrupted": false,
+    "profileUnchanged": true,
+    "personalFiles": {
+      "FoxicMPQt.ini": "fa28395406eaee47e735645f02f439f539e3758d43cf16259865a1a895b8d2bd"
+    },
+    "exeBeforeSha256": "c1d48638c01479114470ee6b5644ac5ed7811b0db36d338a6eb02e3653a752e4",
+    "exeAfterSha256": "e5896938b155b994710dd94124ddc07aab29cb7a277d2792b47d35c5390b9a27",
+    "sdkVersion": "1.115",
+    "sdkSha256": "7a43f4791cdbedf9648af2011a05a4cda875b66ca7e7330fecfa69daa20aa2fb",
+    "verification": [
+      {
+        "flag": "--version",
+        "exitCode": 0,
+        "output": "FoxicMPQt 0.2.0"
+      },
+      {
+        "flag": "--progressive-api-info",
+        "exitCode": 0,
+        "bytes": 65473,
+        "coverMetadataOnly": true
+      }
+    ]
+  },
+  "developmentFindings": [
+    "Pre-fix runner rejected the complete cover with unsupported_media: resource count had to equal track count; preserved in _bin/optional-cover/before-fix.log, exit 1.",
+    "Initial expanded capability exceeded the 65536-byte SDK discovery bound. Replaced by the compact additive coverMetadataOnly flag; command limit unchanged.",
+    "The old WebM zero-DefaultDuration negative test failed identically before/after this fix. Corrected it to require rejection during indexing when explicit BlockDuration is also absent. Both baseline/current then passed 469 cases.",
+    "Replaced an invalid copied PNG test constant with a generated 1x1 RGBA PNG with correct chunk CRCs; verified with Pillow, then reran all edition cases.",
+    "Linux lacked Xvfb/dvdauthor. Real packages were downloaded/extracted privately in the test directory; no system packages/settings changed.",
+    "Initial optional long-SRT check was NOT_RUN because its target was absent. Built foxicmp-long-srt-tests; final four Linux CTest groups passed."
+  ],
+  "limitations": [
+    "Covers are metadata only and are never opened/decoded/rendered. Valid complete cover is reported as ignored with cover-display-unavailable; waiting/failed/oversized cover status is isolated.",
+    "No new muxed/standalone/segmented/continuous cover admission or all-format claim; no new media profile added.",
+    "Local generated 20-second fixtures; no new real Harvester/download E2E or physical A/V measurement.",
+    "Qt runtime checks use actual Window/Player/API components and decoded outputs; Classic uses the actual private application EXE.",
+    "Windows installed applications were not replaced. New long-SRT runtime on Windows is outside this cover-specific acceptance."
+  ],
+  "optionalCoverPngSha256": "9f53a393e528fdbe12274d43223ec83480f91f39c49c9c69344ef1b26ad1196b",
+  "optionalCoverPngBytes": 70
+}

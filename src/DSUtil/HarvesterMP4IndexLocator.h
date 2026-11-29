@@ -4,13 +4,15 @@
 #include "HarvesterMP4.h"
 namespace harvester { namespace mp4index {
 using Bytes=std::vector<uint8_t>;
+constexpr uint64_t LegacyMetadataLimit=1024*1024,IndexedMetadataLimit=4*1024*1024;
 struct NeedRange:std::runtime_error {
     uint64_t offset,length;std::string reason;
     NeedRange(uint64_t at,uint64_t count,const char* why):std::runtime_error("Wait for confirmed MP4 index metadata"),offset(at),length(count),reason(why){}
 };
 struct Located {Bytes ftyp,movie;uint64_t moovOffset=0,moovBytes=0,mdatOffset=0,payloadStart=0,payloadEnd=0;};
 using Available=std::function<bool(uint64_t,size_t)>;
-inline Located Locate(const FragmentIndex::Read& read,const Available& available,uint64_t total,bool tailAllowed,bool quickTime=false,bool unknownLength=false) {
+inline Located Locate(const FragmentIndex::Read& read,const Available& available,uint64_t total,bool tailAllowed,bool quickTime=false,
+                      bool unknownLength=false,uint64_t metadataLimit=LegacyMetadataLimit) {
     const auto check=[](bool value,const char* why){if(!value)throw std::runtime_error(why);};
     check(total<=uint64_t(INT64_MAX) && (total || (unknownLength && !tailAllowed)),"MP4 index requires a bounded media envelope");
     const auto bound=total?total:uint64_t(INT64_MAX);
@@ -32,7 +34,9 @@ inline Located Locate(const FragmentIndex::Read& read,const Available& available
             at+=size;continue;
         }
         check(type==FourCC("ftyp") || type==FourCC("moov") || type==FourCC("free"),"Unsupported MP4 top-level atom");
-        check(size<=1048576 && metadata<=1048576-size,"MP4 index metadata exceeds 1 MiB");metadata+=size;
+        check(size<=metadataLimit && metadata<=metadataLimit-size,
+              metadataLimit==IndexedMetadataLimit?"MP4 index metadata exceeds 4 MiB":"MP4 index metadata exceeds 1 MiB");
+        metadata+=size;
         if(!available(at,size_t(size)))throw NeedRange(at,size,"mp4-index");
         Bytes bytes(size_t(size-width));check(read(at+width,bytes.data(),bytes.size()),"MP4 metadata read failed");
         if(type==FourCC("ftyp")){

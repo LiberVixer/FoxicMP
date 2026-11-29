@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-23",
+  "status": "PLAYER-READY-HARVESTER-EXTERNAL",
+  "acceptedBy": "Explicit user request: useful Linux release, do not change Harvester, handoff package to another chat",
+  "platforms": [
+    "linux-qt"
+  ],
+  "profiles": [
+    "separate-fmp4-h264-aac-lc",
+    "separate-fmp4-av1-aac-lc",
+    "indexed-mp4-h264-aac-lc",
+    "growing-mpegts-h264-aac-lc"
+  ],
+  "harvesterChanged": false,
+  "globalRequirementsPreserved": true,
+  "newRegistryIds": [],
+  "gates": [
+    {
+      "id": "G1",
+      "title": "Linux snapshot/capabilities",
+      "registryOwner": "P14.C330.01",
+      "state": "PASS",
+      "evidence": [
+        "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
+      ]
+    },
+    {
+      "id": "G2",
+      "title": "Четыре progressive маршрута",
+      "registryOwner": "P15.C334.02",
+      "state": "PASS",
+      "evidence": [
+        "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
+      ]
+    },
+    {
+      "id": "G3",
+      "title": "Buffering/manual pause/refill",
+      "registryOwner": "P06.C258.02",
+      "state": "PASS",
+      "evidence": [
+        "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
+      ]
+    },
+    {
+      "id": "G4",
+      "title": "Доступная перемотка/complete/EOF",
+      "registryOwner": "P14.C329.01",
+      "state": "PASS",
+      "evidence": [
+        "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
+      ]
+    },
+    {
+      "id": "G5",
+      "title": "20 lifecycle циклов и release",
+      "registryOwner": "P13.C304.03",
+      "state": "PASS",
+      "evidence": [
+        "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
+      ]
+    },
+    {
+      "id": "G6",
+      "title": "Главы/complete SRT/optional isolation",
+      "registryOwner": "P10.C285.03",
+      "state": "PASS",
+      "evidence": [
+        "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
+      ]
+    },
+    {
+      "id": "G7",
+      "title": "Целостность и guards",
+      "registryOwner": "P05.C249.02",
+      "state": "PASS",
+      "evidence": [
+        "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
+      ]
+    },
+    {
+      "id": "G8",
+      "title": "Один 30 min progressive reader",
+      "registryOwner": "P15.C344.04",
+      "state": "PASS",
+      "evidence": [
+        "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
+      ]
+    },
+    {
+      "id": "G9",
+      "title": "Проверенный пакет подключения",
+      "registryOwner": "P17.C361.05",
+      "state": "PASS",
+      "evidence": [
+        "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
+      ]
+    },
+    {
+      "id": "G10",
+      "title": "Настоящий Linux Harvester E2E",
+      "registryOwner": "P16.C350.01",
+      "state": "EXTERNAL-NOT-TESTED",
+      "evidence": []
+    }
+  ],
+  "document": "docs/FoxicMPLinuxPreviewPlan-2026-11-23.md",
+  "counts": {
+    "total": 10,
+    "done": 9,
+    "remaining": 1,
+    "external": 1
+  },
+  "playerSha256": "c1f73f224fd40eaf368d2be0d675e63caab2b9026c45fbd8c612b803c094a366",
+  "validation": "docs/ProgressivePracticalLinuxValidation-2026-11-23.json",
+  "artifact": {
+    "path": "_bin/FoxicMP-Harvester-Linux-preview-20261123.zip",
+    "sha256": "94a771006c8e16058db8e42782d1ce413a1c5f1798c9999a0970c3b4e8f33edd",
+    "bytes": 19824500
+  },
+  "installedSmoke": {
+    "result": "PASS",
+    "nativeExitCode": 0,
+    "evidence": "_bin/practical-linux-20261123/installed-smoke/result.json"
+  }
+}

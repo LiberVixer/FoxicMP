@@ -96,6 +96,7 @@ class COSD : public CWnd, public CDPI
 	int		m_nButtonHeight = 0;
 	int		m_externalFlyBarHeight = 0;
 
+	CPoint m_lastPanelPointer;
 	bool	m_bCursorMoving   = false;
 	bool	m_bSeekBarVisible = false;
 	bool	m_bFlyBarVisible  = false;

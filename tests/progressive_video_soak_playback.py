@@ -23,6 +23,33 @@ from progressive_process_metrics import sample
 BUDGET=dict(steadyHandlesGrowth=8,steadyThreadsGrowth=2,rssPrivateGrowthBytes=256*1024**2,oneCoreCpuRatio=1.0,sessionBytes=512*1024**2,maxApiSeconds=2,stopReleaseSeconds=2)
 
 
+def check_strict_memory_growth(samples, elapsed, report):
+    policy_path = Path(__file__).resolve().parents[1] / 'docs/ProgressiveResourceBudgets-2026-11-22.json'
+    policy = json.loads(policy_path.read_text(encoding='utf-8'))
+    measurement = policy['measurement']
+    early_start, early_end = measurement['soakFirstWindowSeconds']
+    late_start = elapsed - measurement['soakComparisonWindowSeconds']
+    limits = {key: policy['growth'][key] for key in ('rssBytes', 'privateBytes')}
+    growth = []
+    for index in range(len(samples[0]['peers'])):
+        playing = [(row['seconds'], row['peers'][index]) for row in samples
+                   if row['peers'][index]['state'] == 'playing']
+        early = [peer['metrics'] for when, peer in playing if early_start <= when <= early_end]
+        late = [peer['metrics'] for when, peer in playing if when >= late_start]
+        assert early and late, 'Missing comparable playback windows'
+        delta = {key: max(row[key] for row in late) - min(row[key] for row in early)
+                 for key in limits}
+        growth.append(dict(container=playing[0][1]['container'], bytes=delta,
+                           earlySamples=len(early), lateSamples=len(late),
+                           passed=all(delta[key] <= limit for key, limit in limits.items())))
+    result = dict(limitBytes=limits, earlyWindowSeconds=[early_start, early_end],
+                  lateWindowSeconds=[late_start, elapsed], profiles=growth,
+                  passed=all(row['passed'] for row in growth))
+    save(report/'memory-growth.json', result)
+    assert result['passed'], result
+    return result
+
+
 class Stream:
     def __init__(self,peer,root,container,seconds):
         from progressive_mux_mp4_fixture import fixture as mp4_fixture
@@ -62,7 +89,7 @@ class Stream:
         files=list(self.root.iterdir());return dict(mediaBytes=self.path.stat().st_size,indexBytes=sum(p.stat().st_size for p in files if p.suffix=='.idx'),indexFiles=sum(p.suffix=='.idx' for p in files),files=len(files),fixtureBytes=self.original.stat().st_size)
 
 
-def exercise(peers,root,report,seconds):
+def exercise(peers,root,report,seconds,strict_memory_growth=False):
     full=seconds>=600;assert 8<=seconds<=600
     assert shutil.disk_usage(root).free>1024**3,'Need1GiB free for private bounded fixture'
     streams=[];samples=[];pause_events=[];transitions=[]
@@ -128,6 +155,7 @@ def exercise(peers,root,report,seconds):
                 assert max(x['threads'] for x in late)<=max(x['threads'] for x in early)+BUDGET['steadyThreadsGrowth']
                 for key in ('rssBytes','privateBytes'):assert max(x[key] for x in late)<=max(x[key] for x in early)+BUDGET['rssPrivateGrowthBytes']
                 first=next(x for x in samples if x['seconds']>=seconds-60);last=samples[-1];ratio=(last['peers'][i]['metrics']['cpuSeconds']-first['peers'][i]['metrics']['cpuSeconds'])/(last['seconds']-first['seconds']);assert ratio<=BUDGET['oneCoreCpuRatio']
+        memory_growth = check_strict_memory_growth(samples, elapsed, report) if strict_memory_growth else None
         integrity=[];releases=[]
         for stream in streams:
             with stream.path.open('rb') as f:actual=hashlib.file_digest(f,'sha256').hexdigest()
@@ -142,6 +170,8 @@ def exercise(peers,root,report,seconds):
             assert stream.preview.close(timeout=2)['released'];forget_closed_readers(peers[i].client,stream.inline);assert not peers[i].client.readers(stream.model['sessionId'],1)
             releases.append(dict(seconds=duration,receipt=receipt));shutil.rmtree(stream.root)
         result=dict(result='PASS',physicalReadAuditAvailable=False,soakAcceptance=full,secondsRequested=seconds,elapsedSeconds=elapsed,realTime=True,readers=2,profiles=[dict(container='fmp4',video='h264',audio='aac-lc'),dict(container='mpegts',video='h264',audio='aac-lc')],readerIds=readers,initialReceipts=initial,budgets=BUDGET,pauses=pause_events,resumes=resumes,maxObserverGapSeconds=max_gap,samples=samples,finalStates=final_states,integrity=integrity,release=releases,sourceDirectoriesRemoved=all(not s.root.exists() for s in streams))
+        if memory_growth is not None:
+            result['strictMemoryGrowth'] = memory_growth
         save(report/'measurements.json',result);return result
     finally:
         for stream in streams:
@@ -163,7 +193,7 @@ def run(args):
             for i in range(2):
                 logs=root/('peer-%d'%i);logs.mkdir();player=args.player[i] if args.edition=='classic' else args.player[0];profile=Path(player).parent if args.edition=='classic' else root/('profile-%d'%i)
                 peer=Peer(args.edition,player,profile,logs,args.reader_runner);peers.append(peer);peer.launch()
-            result=exercise(peers,root,report,args.seconds)
+            result=exercise(peers,root,report,args.seconds,args.strict_memory_growth)
         finally:
             errors=[];removed=[]
             for peer in peers:
@@ -184,7 +214,12 @@ def run(args):
     save(report/'result.json',result);return result
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--edition',choices=('qt','classic'),required=True);p.add_argument('--player',action='append',required=True);p.add_argument('--reader-runner',required=True);p.add_argument('--report-directory',required=True);p.add_argument('--seconds',type=int,default=int(os.environ.get('FOXICMP_VIDEO_SOAK_SECONDS','600')));a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--edition',choices=('qt','classic'),required=True);p.add_argument('--player',action='append',required=True);p.add_argument('--reader-runner',required=True);p.add_argument('--report-directory',required=True);p.add_argument('--seconds',type=int,default=int(os.environ.get('FOXICMP_VIDEO_SOAK_SECONDS','600')))
+    p.add_argument('--strict-memory-growth', action='store_true',
+                   help='Check the project RSS and private-memory growth limits on the 600-second run')
+    a=p.parse_args()
+    if a.strict_memory_growth and a.seconds != 600:
+        p.error('--strict-memory-growth requires a 600-second run')
     try:print(json.dumps(run(a)))
     except Exception:
         Path(a.report_directory).mkdir(parents=True,exist_ok=True);(Path(a.report_directory)/'error.txt').write_text(traceback.format_exc(),encoding='utf-8');raise

@@ -31,9 +31,25 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 #if defined(Q_OS_LINUX) && defined(__GLIBC__)
 #include <malloc.h>
 #endif
+
+#ifdef Q_OS_LINUX
+static bool discoveryOnly(int argc, char **argv) {
+  bool discovery = false;
+  for (int i = 1; i < argc; ++i) {
+    const QByteArrayView arg(argv[i]);
+    if (arg == "--progressive-api-info") discovery = true;
+    else if (arg == "--profile" && i + 1 < argc) ++i;
+    else if (arg == "--portable" || arg.startsWith("--profile=")) continue;
+    else if (arg != "--" || i != argc - 1) return false;
+  }
+  return discovery;
+}
+#endif
+
 int main(int argc, char **argv) {
 #if defined(Q_OS_LINUX) && defined(__GLIBC__)
   // glibc's adaptive mmap threshold leaves freed decoder/frame/index buffers
@@ -44,13 +60,29 @@ int main(int argc, char **argv) {
   if (!std::getenv("MALLOC_MMAP_THRESHOLD_") &&
       (!tunables || !std::strstr(tunables, "glibc.malloc.mmap_threshold=")))
     mallopt(M_MMAP_THRESHOLD, 128 * 1024);
+  // Reopening progressive MPEG-TS mixes allocations from publication,
+  // decoder and retirement threads. Separate glibc arenas keep free pages
+  // stranded across sessions. Share one arena so subsequent sessions can
+  // reuse those blocks without trimming the heap between files.
+  if (!std::getenv("MALLOC_ARENA_MAX") &&
+      (!tunables || !std::strstr(tunables, "glibc.malloc.arena_max=")))
+    mallopt(M_ARENA_MAX, 1);
 #endif
 #ifdef Q_OS_WIN
   WindowsRuntime windowsRuntime;
   if (!windowsRuntime.valid()) { std::fprintf(stderr, "Cannot initialize Windows Runtime\n"); return 1; }
 #endif
   QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
+#ifdef Q_OS_LINUX
+  std::unique_ptr<QCoreApplication> application;
+  if (discoveryOnly(argc, argv))
+    application = std::make_unique<QCoreApplication>(argc, argv);
+  else
+    application = std::make_unique<QApplication>(argc, argv);
+  auto &app = *application;
+#else
   QApplication app(argc, argv);
+#endif
   std::setlocale(LC_NUMERIC, "C");
 #ifdef Q_OS_WIN
   app.setApplicationName("FoxicMPq");
@@ -217,8 +249,7 @@ int main(int argc, char **argv) {
     for (const auto &option : parser.optionNames())
       if (!QStringList{"progressive-api-info", "profile", "portable"}.contains(option)) parser.showHelp(1);
     if (!positional.isEmpty()) parser.showHelp(1);
-    // Discovery shares the client's 64 KiB response bound with wire replies.
-    const auto json = QJsonDocument(ProgressiveApi::information(directory)).toJson(QJsonDocument::Compact);
+    const auto json = ProgressiveApi::discoveryJson(directory);
     std::fwrite(json.constData(), 1, json.size(), stdout);
     return 0;
   }
@@ -292,7 +323,7 @@ int main(int argc, char **argv) {
     std::fprintf(stderr, "%s\n", qPrintable(broker->errorString()));
     return 1;
   }
-  applyTheme(app);
+  applyTheme(*qApp);
   Profile profile(directory);
   if (!profile.lease.valid() || !profile.writable()) {
     QMessageBox::critical(nullptr, "FoxiqMP qt",

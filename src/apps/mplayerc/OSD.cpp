@@ -218,7 +218,8 @@ void COSD::Start(CWnd* pWnd, IMFVideoMixerBitmap* pMFVMB)
 	CreateFontInternal();
 
 	Reset();
-
+	GetCursorPos(&m_lastPanelPointer);
+	pWnd->ScreenToClient(&m_lastPanelPointer);
 	UpdateBitmap();
 }
 
@@ -279,8 +280,8 @@ void COSD::CalcSeekbar()
 
 		m_pWnd->GetClientRect(&m_rectWnd);
 
-		m_rectSeekBar.left   = m_rectWnd.left    + hor8;
-		m_rectSeekBar.right  = m_rectWnd.right   - hor8;
+		m_rectSeekBar.left   = m_rectWnd.left;
+		m_rectSeekBar.right  = m_rectWnd.right;
 		m_rectSeekBar.top    = m_rectWnd.bottom  - SeekBarHeight;
 		m_rectSeekBar.bottom = m_rectSeekBar.top + SeekBarHeight;
 
@@ -510,8 +511,25 @@ void COSD::InvalidateBitmapOSD()
 
 	fill_u32(m_BitmapInfo.bmBits, 0xff000000, m_BitmapInfo.bmWidth * m_BitmapInfo.bmHeight);
 
+	const bool evrCustom = AfxGetAppSettings().m_VRSettings.iVideoRenderer == VIDRNDT_EVR_CP;
 	if (m_bSeekBarVisible) {
 		DrawSeekbar();
+		if (evrCustom) {
+			// EVR CP uses premultiplied pixels with inverse alpha and ignores fAlpha.
+			::GdiFlush();
+			const auto scale = [](unsigned value) { return (value * 230u + 127) / 255; };
+			for (LONG y = m_rectSeekBar.top; y < std::min(m_rectSeekBar.bottom, m_BitmapInfo.bmHeight); ++y) {
+				auto* row = reinterpret_cast<uint32_t*>(
+					static_cast<BYTE*>(m_BitmapInfo.bmBits) + y * m_BitmapInfo.bmWidthBytes);
+				for (LONG x = m_rectSeekBar.left; x < std::min(m_rectSeekBar.right, m_BitmapInfo.bmWidth); ++x) {
+					const uint32_t pixel = row[x];
+					row[x] = ((255 - scale(255 - (pixel >> 24))) << 24)
+						| (scale((pixel >> 16) & 255) << 16)
+						| (scale((pixel >> 8) & 255) << 8)
+						| scale(pixel & 255);
+				}
+			}
+		}
 	}
 	if (m_bFlyBarVisible) {
 		DrawFlybar();
@@ -520,6 +538,7 @@ void COSD::InvalidateBitmapOSD()
 	DrawMessage();
 	DrawDebug();
 
+	m_MFVAlphaBitmap.params.fAlpha = m_bSeekBarVisible && !evrCustom ? 0.9f : 1.0f;
 	m_pMFVMB->SetAlphaBitmap(&m_MFVAlphaBitmap);
 
 	m_pMainFrame->RepaintVideo(m_llSeekPos == m_llSeekStop);
@@ -546,11 +565,19 @@ bool COSD::OnMouseMove(UINT nFlags, CPoint point)
 	bool bRet = false;
 
 	if (m_pMFVMB) {
+		const auto& settings = AfxGetAppSettings();
+		const bool moved = point != m_lastPanelPointer;
+		m_lastPanelPointer = point;
+		const bool overPanel = settings.fShowBarsWhenFullScreen && (settings.nCS & CS_SEEKBAR) &&
+			m_rectSeekBar.PtInRect(point);
+		if (!overPanel && m_bSeekBarVisible) {
+			OnMouseLeave();
+		}
 		if (m_bCursorMoving) {
 			bRet = true;
 			UpdateSeekBarPos(point);
 			InvalidateBitmapOSD();
-		} else if (m_rectSeekBar.PtInRect(point)) {
+		} else if (overPanel && (moved || m_bSeekBarVisible)) {
 			bRet = true;
 			if (!m_bSeekBarVisible) {
 				if (m_pMainFrame->IsD3DFullScreenMode()) {
@@ -638,13 +665,12 @@ bool COSD::OnLButtonDown(UINT nFlags, CPoint point)
 	bool bRet = false;
 
 	if (m_pMFVMB) {
-		if (m_rectCursor.PtInRect(point)) {
+		if (m_bSeekBarVisible && m_rectCursor.PtInRect(point)) {
 			m_bCursorMoving		= true;
 			bRet				= true;
 		} else if (m_rectExitButton.PtInRect(point) || m_rectCloseButton.PtInRect(point)) {
 			bRet				= true;
-		} else if (m_rectSeekBar.PtInRect(point)) {
-			m_bSeekBarVisible	= true;
+		} else if (m_bSeekBarVisible && m_rectSeekBar.PtInRect(point)) {
 			bRet				= true;
 			UpdateSeekBarPos(point);
 		}
@@ -670,7 +696,7 @@ bool COSD::OnLButtonUp(UINT nFlags, CPoint point)
 			}
 		}
 
-		bRet = (m_rectCursor.PtInRect(point) || m_rectSeekBar.PtInRect(point));
+		bRet = m_bSeekBarVisible && m_rectSeekBar.PtInRect(point);
 	}
 
 	return bRet;
@@ -744,6 +770,9 @@ void COSD::DisplayMessage(
 	const CAppSettings& s = AfxGetAppSettings();
 
 	if (m_pMFVMB) {
+		if (!s.ShowOSD.Enable && nPos != OSD_DEBUG) {
+			return;
+		}
 		if (bPeriodicallyDisplayed && !m_bPeriodicallyDisplayed && m_bTimerStarted) {
 			return;
 		}

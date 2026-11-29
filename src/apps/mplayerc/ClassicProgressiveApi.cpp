@@ -31,6 +31,13 @@ CStringW Wide(const std::string& text) {
     CStringW out;auto* buffer=out.GetBuffer(count);MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,text.data(),int(text.size()),buffer,count);out.ReleaseBuffer(count);return out;
 }
 std::string Encode(const Value& value) {rapidjson::StringBuffer b;rapidjson::Writer<rapidjson::StringBuffer>w(b);value.Accept(w);return {b.GetString(),b.GetSize()};}
+void ActivateFrame(CMainFrame& frame) {
+    frame.ShowWindow(SW_RESTORE);
+    // Windows may replace the first show command with inherited STARTUPINFO.
+    // Explicit API activation must also reveal a hidden, non-minimized frame.
+    frame.ShowWindow(SW_SHOW);
+    frame.SetForegroundWindow();
+}
 std::string Failure(const char* code,const std::string& text) {
     Document d;d.SetObject();auto& a=d.GetAllocator();d.AddMember("version",1,a);d.AddMember("ok",false,a);
     d.AddMember("code",Value(code,a),a);d.AddMember("error",Value(text.c_str(),a),a);return Encode(d);
@@ -68,7 +75,7 @@ std::wstring ClassicProgressiveApi::Endpoint() {
     uint64_t hash=14695981039346656037ULL;for(auto c:identity){hash^=uint16_t(c);hash*=1099511628211ULL;}
     WCHAR name[128];swprintf_s(name,L"\\\\.\\pipe\\FoxicMPClassic-%016llx.progressive",hash);return name;
 }
-std::string ClassicProgressiveApi::Information() {
+std::string ClassicProgressiveApi::Information(bool discovery) {
     Document d;d.Parse(R"({"version":1,"schemaVersion":1,"releaseAcknowledgement":true,"playbackSchemaVersions":[1],"validationSchemaVersions":[2],"protocol":"progressive-manifest-v1","transport":"windows-pipe-json-lines","edition":"classic","profileSelectable":false,"maxRequestBytes":65536,"heartbeatSeconds":5,"disconnectAfterSeconds":15,"maxTrackPathChars":240,"actions":["capabilities","validate","probe","start","update","complete","heartbeat","status","cancel","release","error"],"containers":["fast-start-mp4","fragmented-mp4"],"videoCodecs":["h264"],"audioCodecs":["aac-lc"],"progressiveModes":["native-progressive","post-download"],"fallback":{"available":false,"reasonCode":"unsupported-native-format","networkRetry":false},"separateTracksRequired":true,"initializedTracksRequired":true,"startBufferSeconds":10,"resumeBufferSeconds":5,"pauseBufferSeconds":1})");
     auto& a=d.GetAllocator();d.AddMember("endpoint",Value(Utf8(Endpoint()).c_str(),a),a);d.AddMember("profile",Value(Utf8(ProfileDirectory()).c_str(),a),a);
     Document graph;graph.Parse(R"({"owner":"classic-sta","abortOpenWaitPumpsSentMessages":true,"closeWaitPumpsSentMessages":true,"nativeTeardownDetached":false,"fullInputPump":false,"progressiveStaCloseAsync":true,"deferredStart":true,"deferredExit":true,"maxPendingStarts":1,"uiOwnedGraphCloseAsync":false})");d.AddMember("graphShutdown",Value(graph,a),a);
@@ -85,8 +92,20 @@ std::string ClassicProgressiveApi::Information() {
     Document demux;demux.Parse(foxicmp::progressive::BackendDemuxCapabilities());d.AddMember("backendDemuxProbe",Value(demux,a),a);
     d.AddMember("resourceIoProbeVersion",1,a);Value schemas(rapidjson::kArrayType);schemas.PushBack(2,a);
     d.AddMember("resourceIoSchemaVersions",schemas,a);d.AddMember("resourceIoPlaybackSupported",false,a);d.AddMember("segmentProbeVersion",1,a);
-    d["playbackSchemaVersions"].PushBack(2,a);Document profile;profile.Parse(foxicmp::progressive::ClassicPlaybackCapabilities().c_str());d.AddMember("schema2Playback",Value(profile,a),a);
+    d["playbackSchemaVersions"].PushBack(2,a);Document profile;profile.Parse(foxicmp::progressive::ClassicPlaybackCapabilities().c_str());
+    profile["subtitles"].AddMember("emptyLabel",true,profile.GetAllocator());
+    d.AddMember("schema2Playback",Value(profile,a),a);
     Document preparation;preparation.Parse(R"({"offUi":["probe","start","update","complete"],"maxConcurrent":1,"responseDeadlineMilliseconds":5000,"updatesOffUi":true,"cancellableDiskIo":false})");d.AddMember("mediaPreparation",Value(preparation,a),a);
+    auto json = Encode(d);
+    if (!discovery || json.size() < 65536) {
+        return json;
+    }
+    // CLI discovery also writes a newline. Keep the full description in the
+    // capabilities reply for clients that reached the pipe.
+    d.RemoveMember("continuousRemux");
+    Value deferred(rapidjson::kArrayType);
+    deferred.PushBack("continuousRemux", a);
+    d.AddMember("capabilitiesViaIpc", deferred, a);
     return Encode(d);
 }
 std::wstring ClassicProgressiveApi::ReaderRegistry() {
@@ -251,6 +270,7 @@ std::string ClassicProgressiveApi::Status() {
     Document d;d.SetObject();auto& a=d.GetAllocator();d.AddMember("version",1,a);d.AddMember("ok",true,a);d.AddMember("active",true,a);
     d.AddMember("sessionId",Value(sessionId.c_str(),a),a);d.AddMember("state",Value(state,a),a);d.AddMember("error",Value(error.c_str(),a),a);
     d.AddMember("released",false,a);d.AddMember("connected",session->Connected(),a);d.AddMember("complete",session->Complete(),a);
+    d.AddMember("windowVisible",frame.IsWindowVisible()!=FALSE,a);
     if(!readerId.empty())d.AddMember("readerId",Value(readerId.c_str(),a),a);
     Document details;details.Parse(session->PlaybackDetails().c_str());for(auto it=details.MemberBegin();it!=details.MemberEnd();++it)d.AddMember(Value(it->name,a),Value(it->value,a),a);
     if(d.HasMember("subtitleTracks"))for(auto& track:d["subtitleTracks"].GetArray())
@@ -371,17 +391,17 @@ std::string ClassicProgressiveApi::Handle(const std::string& raw,Request* prepar
             if(command.action=="previewRemux") {
                 if(preview && previewRequest==command.requestId){if(previewFingerprint!=command.fingerprint)return Failure("preview_conflict","Preview request token was reused");return PreviewStatus();}
                 if(frame.GetLoadState()!=MLS_CLOSED && !command.replace)return Failure("session_busy","Playback replacement must be explicit");
-                auto bytes=resourceProbes?resourceProbes->stagedRemux(command.id):nullptr;if(!bytes)return Failure("prepared_clip_not_ready","A retained prepared clip is required");
+                auto adapter=command.packets && resourceProbes?resourceProbes->stagedDecoder(command.id):nullptr;auto bytes=command.packets?(adapter?adapter->bytes:nullptr):(resourceProbes?resourceProbes->stagedRemux(command.id):nullptr);if(!bytes)return Failure("prepared_clip_not_ready","A retained prepared clip is required");
                 Document metadata;metadata.Parse(resourceProbes->request(std::filesystem::path(ReaderRegistry()),"{\"version\":1,\"action\":\"resourceProbeStatus\",\"probeId\":\""+command.id+"\"}").c_str());
                 if(std::string(metadata["state"].GetString())!="finished")return Failure("prepared_clip_not_ready","Prepared clip is closing");
-                auto next=foxicmp::progressive::PreparedClips::create(bytes);auto data=std::make_unique<OpenFileData>();data->fi=Wide(next->uri());data->fi.SetTitle(Wide(command.title));data->title=Wide(command.title).GetString();data->bAddRecent=FALSE;
-                frame.OpenMedia(std::move(data));preview=next;previewRequest=command.requestId;previewFingerprint=command.fingerprint;previewProbe=command.id;previewSession=metadata["sessionId"].GetString();previewSourceEof=metadata["media"]["remux"]["sourceEof"].GetBool();
-                if(command.activate){frame.ShowWindow(SW_RESTORE);frame.SetForegroundWindow();}return PreviewStatus();
+                auto next=foxicmp::progressive::PreparedClips::create(bytes,adapter?adapter->container:"mp4",bool(adapter));auto data=std::make_unique<OpenFileData>();data->fi=Wide(next->uri());data->fi.SetTitle(Wide(command.title));data->title=Wide(command.title).GetString();data->bAddRecent=FALSE;
+                frame.OpenMedia(std::move(data));preview=next;previewRequest=command.requestId;previewFingerprint=command.fingerprint;previewProbe=command.id;previewSession=metadata["sessionId"].GetString();previewSourceEof=adapter?adapter->sourceEof:metadata["media"]["remux"]["sourceEof"].GetBool();
+                if(command.activate)ActivateFrame(frame);return PreviewStatus();
             }
             if(!preview || (command.byRequest?previewRequest!=command.id:preview->id!=command.id))return Failure("unknown_preview","Preview identifier does not match");
             const std::wstring uri=Wide(preview->uri()).GetString();
             const bool owned=!preview->cancelled.load() && (frame.GetLoadState()==MLS_LOADING || std::wstring(frame.GetCurFileName().GetString())==uri);
-            if(command.action=="previewCancel"){if(owned)frame.SendMessageW(WM_COMMAND,ID_FILE_CLOSEMEDIA);preview->cancelled=true;}
+            if(command.action=="previewCancel"){preview->cancelled=true;if(owned)frame.SendMessageW(WM_COMMAND,ID_FILE_CLOSEMEDIA);preview->releaseIfIdle();}
             if(command.action=="previewControl"){
                 if(!owned || frame.GetLoadState()!=MLS_LOADED)return Failure("preview_closed","Preview no longer owns loaded playback");
                 if(command.command=="pause" && frame.GetMediaState()!=State_Paused)frame.SendMessageW(WM_COMMAND,ID_PLAY_PAUSE);
@@ -519,8 +539,11 @@ std::string ClassicProgressiveApi::Handle(const std::string& raw,Request* prepar
             if(!next)return Failure(v2?reason.c_str():"source_not_ready",Utf8(error.GetString()));
             auto data=std::make_unique<OpenFileData>();data->harvesterManifest=L"published-api";data->fi=CStringW(next->Path(0).c_str());for(size_t i=1;i<next->TrackCount();++i)if(next->Snapshot().tracks[i].initializationReady)data->auds.emplace_back(next->Path(int(i)).c_str());data->bAddRecent=FALSE;
             if(!title.empty())data->fi.SetTitle(title.c_str());
-            data->preparedHarvester=next;source=next;releaseReceipt=next->ReleaseReceipt();sessionId=id;sessionGeneration=next->Snapshot().generation;sessionSchema=v2?2:1;readerId=next->RegisteredReaderId();lastOutcome.clear();frame.OpenMedia(std::move(data));
-            if(!d.HasMember("activate") || d["activate"].GetBool()){frame.ShowWindow(SW_RESTORE);frame.SetForegroundWindow();}
+            data->preparedHarvester=next;source=next;releaseReceipt=next->ReleaseReceipt();sessionId=id;sessionGeneration=next->Snapshot().generation;sessionSchema=v2?2:1;readerId=next->RegisteredReaderId();lastOutcome.clear();
+            const bool activate=!d.HasMember("activate") || d["activate"].GetBool();
+            activateWhenLoaded=activate?next:std::shared_ptr<CHarvesterSession>();
+            if(activate)ActivateFrame(frame);
+            frame.OpenMedia(std::move(data));
             return Status();
         }
         const bool update=action=="update" || action=="complete", failure=action=="error";
@@ -555,6 +578,11 @@ std::string ClassicProgressiveApi::Handle(const std::string& raw,Request* prepar
     }catch(const std::exception& e){return Failure("invalid_request",e.what());}
 }
 
+void ClassicProgressiveApi::PlaybackOpened(const std::shared_ptr<CHarvesterSession>& session) {
+    if(activateWhenLoaded.lock()!=session)return;
+    activateWhenLoaded.reset();
+    if(frame.OwnsHarvester(session))ActivateFrame(frame);
+}
 void ClassicProgressiveApi::PlaybackIntentChanged(const CStringW& incoming,bool retainCurrentPlayback){
     ++intentEpoch;if(preparation)preparation->abandoned.store(true);if(legacyOpening)legacyOpening->abandoned.store(true);if(preview && incoming!=Wide(preview->uri()))preview->cancelled=true;
     if(continuousPlayback && !continuousPlayback->committing && !(retainCurrentPlayback && !continuousOpening && frame.OwnsHarvester(continuousNative.lock()))){
@@ -564,12 +592,17 @@ void ClassicProgressiveApi::PlaybackIntentChanged(const CStringW& incoming,bool 
         if(continuousRemux)continuousRemux->cancelPlaybackJob(continuousPlayback->command.jobId);
     }
 }
+static std::pair<unsigned,unsigned> PacketDecodedLinks(IGraphBuilder* graph){
+    unsigned audio=0,video=0;CComPtr<IEnumFilters> filters;if(!graph || FAILED(graph->EnumFilters(&filters)))return {0,0};CComPtr<IBaseFilter> filter;
+    while(filters->Next(1,&filter,nullptr)==S_OK){CComPtr<IEnumPins> pins;if(SUCCEEDED(filter->EnumPins(&pins))){CComPtr<IPin> pin;while(pins->Next(1,&pin,nullptr)==S_OK){PIN_DIRECTION direction;CComPtr<IPin> peer;CMediaType type;if(SUCCEEDED(pin->QueryDirection(&direction)) && direction==PINDIR_OUTPUT && SUCCEEDED(pin->ConnectedTo(&peer)) && SUCCEEDED(pin->ConnectionMediaType(&type))){if(type.majortype==MEDIATYPE_Audio && (type.subtype==MEDIASUBTYPE_PCM || type.subtype==MEDIASUBTYPE_IEEE_FLOAT))++audio;if(type.majortype==MEDIATYPE_Video && (type.subtype==MEDIASUBTYPE_NV12 || type.subtype==MEDIASUBTYPE_YV12 || type.subtype==MEDIASUBTYPE_YUY2 || type.subtype==MEDIASUBTYPE_RGB32 || type.subtype==MEDIASUBTYPE_RGB24 || type.subtype==MEDIASUBTYPE_P010))++video;}pin.Release();}}filter.Release();}return {audio,video};
+}
 std::string ClassicProgressiveApi::PreviewStatus(){
     if(!preview)return Failure("unknown_preview","No prepared preview");
+    preview->releaseIfIdle();
     const bool loaded=frame.GetLoadState()==MLS_LOADED;
     const bool owned=!preview->cancelled.load() && (!loaded || std::wstring(frame.GetCurFileName().GetString())==std::wstring(Wide(preview->uri()).GetString()));
     const char* state=!owned?"closed":!loaded?"buffering":frame.m_bGraphEventComplete?"finished":frame.GetMediaState()==State_Paused?"paused":"playing";
-    Document d;d.SetObject();auto& a=d.GetAllocator();d.AddMember("version",1,a);d.AddMember("ok",true,a);d.AddMember("mode","prepared-remux-clip",a);d.AddMember("previewId",Value(preview->id.c_str(),a),a);d.AddMember("requestId",Value(previewRequest.c_str(),a),a);d.AddMember("probeId",Value(previewProbe.c_str(),a),a);d.AddMember("sourceSessionId",Value(previewSession.c_str(),a),a);d.AddMember("sourceComplete",previewSourceEof,a);d.AddMember("boundedClip",true,a);d.AddMember("continuousPlayback",false,a);d.AddMember("state",Value(state,a),a);d.AddMember("active",owned && std::string(state)!="finished",a);d.AddMember("positionSeconds",loaded && owned?double(frame.GetPos())/10000000.:0.,a);d.AddMember("durationSeconds",loaded && owned?double(frame.GetDur())/10000000.:0.,a);d.AddMember("decoderBytesRead",Value(std::to_string(preview->bytesRead.load()).c_str(),a),a);d.AddMember("readerCount",preview->readers.load(),a);d.AddMember("released",preview->readers.load()==0 && (preview->cancelled.load() || std::string(state)=="finished"),a);return Encode(d);
+    Document d;d.SetObject();auto& a=d.GetAllocator();d.AddMember("version",1,a);d.AddMember("ok",true,a);d.AddMember("mode",Value(preview->packetAdapter?"prepared-packet-copy":"prepared-remux-clip",a),a);if(preview->packetAdapter){d.AddMember("decoderContainer",Value(preview->container.c_str(),a),a);auto links=PacketDecodedLinks(frame.m_pGB);d.AddMember("decodedAudioLinks",links.first,a);d.AddMember("decodedVideoLinks",links.second,a);}d.AddMember("previewId",Value(preview->id.c_str(),a),a);d.AddMember("requestId",Value(previewRequest.c_str(),a),a);d.AddMember("probeId",Value(previewProbe.c_str(),a),a);d.AddMember("sourceSessionId",Value(previewSession.c_str(),a),a);d.AddMember("sourceComplete",previewSourceEof,a);d.AddMember("boundedClip",true,a);d.AddMember("continuousPlayback",false,a);d.AddMember("state",Value(state,a),a);d.AddMember("active",owned && std::string(state)!="finished",a);d.AddMember("positionSeconds",loaded && owned?double(frame.GetPos())/10000000.:0.,a);d.AddMember("durationSeconds",loaded && owned?double(frame.GetDur())/10000000.:0.,a);d.AddMember("decoderBytesRead",Value(std::to_string(preview->bytesRead.load()).c_str(),a),a);d.AddMember("readerCount",preview->readers.load(),a);d.AddMember("released",preview->readers.load()==0 && (preview->cancelled.load() || std::string(state)=="finished"),a);return Encode(d);
 }
 
 bool ClassicProgressiveApi::PreparedCompleted(){
@@ -596,11 +629,13 @@ void ClassicProgressiveApi::PollContinuous(){
     auto data=std::make_unique<OpenFileData>();data->harvesterManifest=L"continuous-api";data->fi=CStringW(job->candidate->Path(0).c_str());data->fi.SetTitle(Wide(ticket->command.title));data->title=Wide(ticket->command.title).GetString();data->bAddRecent=FALSE;data->preparedHarvester=job->candidate;
     for(size_t i=1;i<job->candidate->TrackCount();++i)data->auds.emplace_back(job->candidate->Path(int(i)).c_str());
     if(ticket->command.startSeconds>0)data->rtStart=REFERENCE_TIME(std::llround(ticket->command.startSeconds*10000000.));
+    activateWhenLoaded=ticket->command.activate?job->candidate:std::shared_ptr<CHarvesterSession>();
+    if(ticket->command.activate)ActivateFrame(frame);
     frame.OpenMedia(std::move(data));ticket->committing=false;
     if(ticket->closed || !frame.OwnsHarvester(job->candidate)){
         ticket->closed=true;continuousRemux->cancelPlaybackJob(ticket->command.jobId);
         if(frame.OwnsHarvester(job->candidate))frame.SendMessageW(WM_COMMAND,ID_FILE_CLOSEMEDIA);
-    }else if(ticket->command.activate){frame.ShowWindow(SW_RESTORE);frame.SetForegroundWindow();}
+    }
 }
 std::string ClassicProgressiveApi::ContinuousStatus(){
     if(!continuousPlayback)return Failure("unknown-continuous-playback","No continuous playback");

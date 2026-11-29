@@ -18,6 +18,7 @@
 #include "mediaexports.h"
 #include "mediaremote.h"
 #include "mediasource.h"
+#include "mp4chapters.h"
 #include "onlineoptions.h"
 #include "player.h"
 #include "playlistfile.h"
@@ -34,6 +35,7 @@
 #include <QtWidgets>
 #include <cmath>
 #ifdef Q_OS_WIN
+#include "../../shared/windowswheelobserver.h"
 #include <windows.h>
 #endif
 
@@ -115,8 +117,14 @@ Window::Window(Profile &p, std::function<void(const QString &)> systemHandler,
   auto *overlay = new QVBoxLayout(player);
   overlay->setContentsMargins(0, 0, 0, 0);
   overlay->addWidget(logo);
-  timeline = new Timeline(root);
-  layout->addWidget(timeline);
+  bottomPanel = new QWidget(root);
+  bottomPanel->setObjectName("bottomPanel");
+  auto *bottom = new QVBoxLayout(bottomPanel);
+  bottom->setContentsMargins(0, 0, 0, 0);
+  bottom->setSpacing(0);
+  layout->addWidget(bottomPanel);
+  timeline = new Timeline(bottomPanel);
+  bottom->addWidget(timeline);
   buildActions();
   auto *bar = new QWidget;
   controls = bar;
@@ -124,7 +132,7 @@ Window::Window(Profile &p, std::function<void(const QString &)> systemHandler,
   auto *buttons = new QHBoxLayout(bar);
   buttons->setContentsMargins(5, 1, 8, 1);
   buttons->setSpacing(0);
-  layout->addWidget(bar);
+  bottom->addWidget(bar);
   auto button = [&](const QString &id, const QString &icon) {
     auto *b = new QToolButton;
     b->setObjectName("control_" + id);
@@ -283,19 +291,17 @@ Window::Window(Profile &p, std::function<void(const QString &)> systemHandler,
   syncPlaylist();
   buildMenus();
   menuBar()->setVisible(profile.settings.value("ui/showMenu", true).toBool());
-  hideControls = new QTimer(this);
-  hideControls->setSingleShot(true);
-  hideControls->setInterval(2500);
-  connect(hideControls, &QTimer::timeout, this, [this] {
-    if (!isFullScreen() || hideControls->interval() == 0)
+  hideCursor = new QTimer(this);
+  hideCursor->setSingleShot(true);
+  hideCursor->setInterval(2500);
+  connect(hideCursor, &QTimer::timeout, this, [this] {
+    if (!isFullScreen() || hideCursor->interval() == 0 || fullscreenPanelHovered)
       return;
     if (contextMenu->isVisible() || QApplication::activePopupWidget() ||
-        dock->isVisible() || controls->underMouse() || timeline->underMouse() ||
-        QApplication::activeModalWidget()) {
-      hideControls->start();
+        dock->isVisible() || QApplication::activeModalWidget()) {
+      hideCursor->start();
       return;
     }
-    applyPanelVisibility(false);
     player->setCursor(Qt::BlankCursor);
   });
   clickTimer = new QTimer(this);
@@ -308,14 +314,23 @@ Window::Window(Profile &p, std::function<void(const QString &)> systemHandler,
   });
   setupMouseHold();
   setupSubtitleTools();
+  root->setMouseTracking(true);
   player->setMouseTracking(true);
-  for (auto *child : controls->findChildren<QWidget *>()) {
+  bottomPanel->setMouseTracking(true);
+  for (auto *child : bottomPanel->findChildren<QWidget *>()) {
     child->setMouseTracking(true);
   }
   connect(timeline, &Timeline::seek, this,
           [this](double seconds) { seekTimeline(seconds); });
   connect(timeline,&Timeline::cancelPendingSeek,this,&Window::continuousTimelineCancel);
   connect(player, &Player::loaded, this, [this] {
+#ifdef Q_OS_LINUX
+    pausedChapterSeek = -1;
+#endif
+    localMp4Chapters = !progressive && !stdinPlayback && !preparedPlayback &&
+                              !MediaSource::isUrl(current)
+                          ? Mp4Chapters::read(current, player->get("duration").toDouble())
+                          : QVariantList{};
     const auto params = player->get("video-params").toMap();
     transformStereoHint = params.value("stereo-in").toString();
     applyVideoTransform();
@@ -445,6 +460,9 @@ Window::Window(Profile &p, std::function<void(const QString &)> systemHandler,
   });
   connect(player, &Player::error, this, rememberDiagnostic);
   connect(player, &Player::error, this, [this](const QString &msg) {
+#ifdef Q_OS_LINUX
+    pausedChapterSeek = -1;
+#endif
     lastError = msg;
     if (progressive) {
       releaseProgressive();
@@ -496,7 +514,7 @@ Window::Window(Profile &p, std::function<void(const QString &)> systemHandler,
           if (v.isValid())
             pos = std::max(
                 0.,
-                v.toDouble() -
+                seekClockPosition(v.toDouble()) -
                     (progressive ? progressive->status().timestampOffset : 0));
           timeline->position = pos;
           timeline->update();
@@ -507,6 +525,10 @@ Window::Window(Profile &p, std::function<void(const QString &)> systemHandler,
           timeline->update();
         } else if (name == "pause") {
           paused = v.toBool();
+#ifdef Q_OS_LINUX
+          if (!paused)
+            pausedChapterSeek = -1;
+#endif
           actions["play"]->setIcon(controlIcon(paused ? "play" : "pause"));
           if (!stopped) {
             showOsd(paused ? uiTr("Пауза") : uiTr("Воспроизведение"));
@@ -555,6 +577,10 @@ Window::Window(Profile &p, std::function<void(const QString &)> systemHandler,
         } else if (name == "media-title") {
           titleMetadata = v.toString();
         } else if (name == "idle-active" && v.toBool()) {
+#ifdef Q_OS_LINUX
+          pausedChapterSeek = -1;
+#endif
+          localMp4Chapters.clear();
           stopped = true;
           refreshPlaybackControls();
           timeline->setEnabled(!stdinPlayback);
@@ -608,6 +634,14 @@ bool Window::nativeEvent(const QByteArray &eventType, void *message,
                          qintptr *result) {
   if (eventType == "windows_generic_MSG" || eventType == "windows_dispatcher_MSG") {
     auto *msg = static_cast<MSG *>(message);
+    if (msg && msg->message == foxicmp::WindowsWheelObserver::Message) {
+      Qt::KeyboardModifiers modifiers;
+      if (GET_KEYSTATE_WPARAM(msg->wParam) & MK_CONTROL) modifiers |= Qt::ControlModifier;
+      if (GET_KEYSTATE_WPARAM(msg->wParam) & MK_SHIFT) modifiers |= Qt::ShiftModifier;
+      outsideWheel(GET_WHEEL_DELTA_WPARAM(msg->wParam), modifiers);
+      if (result) *result = 0;
+      return true;
+    }
     if (msg && msg->message == WM_APPCOMMAND) {
       const auto command = GET_APPCOMMAND_LPARAM(msg->lParam);
       const auto trigger = [this](const char *id) {
@@ -766,10 +800,8 @@ void Window::buildActions() {
     addAction(a);
     connect(a, &QAction::triggered, this, [this, callback] {
       cancelMouseHold();
-      if (clickTimer) {
+      if (clickTimer)
         clickTimer->stop();
-        showFullscreenControls();
-      }
       callback();
     });
   };
@@ -830,7 +862,6 @@ void Window::buildActions() {
       [this] { navigateSkip(1); });
   add("playlist", uiTr("Плейлист"), "Ctrl+L", [this] {
     dock->setVisible(!dock->isVisible());
-    showFullscreenControls();
   });
   add("mute", uiTr("Отключить звук"), "M",
       [this] { player->command({"cycle", "mute"}); });
@@ -1151,7 +1182,6 @@ void Window::goToTime() {
     }
     dialog.accept();
   });
-  showFullscreenControls();
   dialog.exec();
 }
 void Window::resizeVideo(double scale) {
@@ -1162,14 +1192,6 @@ void Window::resizeVideo(double scale) {
     return;
   showNormal();
   resizeVideoArea(video * scale);
-}
-void Window::showFullscreenControls() {
-  applyPanelVisibility();
-  player->unsetCursor();
-  if (isFullScreen() && hideControls && hideControls->interval() > 0)
-    hideControls->start();
-  else if (hideControls)
-    hideControls->stop();
 }
 bool Window::eventFilter(QObject *object, QEvent *event) {
   auto *widget = qobject_cast<QWidget *>(object);
@@ -1225,11 +1247,25 @@ bool Window::eventFilter(QObject *object, QEvent *event) {
     });
     menu->popup(static_cast<QContextMenuEvent *>(event)->globalPos()); return true;
   }
-  if (object == player && event->type() == QEvent::Resize && osd)
-    positionOverlays();
+  if (event->type() == QEvent::Resize) {
+    if (object == player && osd)
+      positionOverlays();
+    if (object == centralWidget() && bottomPanelOverVideo)
+      positionBottomPanel();
+  }
+  if (isFullScreen() && bottomPanelOverVideo) {
+    if (event->type() == QEvent::MouseMove && widget->window() == this)
+      fullscreenPointerMoved(static_cast<QMouseEvent *>(event)->globalPosition().toPoint());
+    if ((event->type() == QEvent::WindowDeactivate && object == this) ||
+        (event->type() == QEvent::Leave && (object == this || object == centralWidget()) &&
+         !fullscreenPanelContains(QCursor::pos())))
+      hideFullscreenPanel();
+  }
   return inputEvent(object, event);
 }
 Window::~Window() {
+  delete outsideWheelMonitor;
+  outsideWheelMonitor = nullptr;
   cancelProgressiveOpening();
   delete webControl;
   webControl = nullptr;
@@ -1706,6 +1742,7 @@ void Window::playIndex(int index, double start, bool resetOrder,
   currentItem = playlist->item(index);
   currentId = currentItem->data(Qt::UserRole + 1).toString();
   current = currentItem->data(Qt::UserRole).toString();
+  localMp4Chapters.clear();
   titleMetadata.clear();
   updateWindowTitle();
   audioUserSelection = false;
@@ -1881,10 +1918,19 @@ bool Window::advanceDirectory(bool forward) {
   return true;
 }
 void Window::navigateSkip(int direction) {
-  if (stopped || stdinPlayback || preparedPlayback || DeviceSource::isLive(current))
+  if (stdinPlayback || preparedPlayback || DeviceSource::isLive(current))
     return;
+#ifdef Q_OS_LINUX
+  // Once a playlist item has failed to open, mpv is idle but the queue
+  // still has a current row from which both file directions can recover.
+  if (stopped && (!currentItem || !currentItem->data(PlaylistPanel::Invalid).toBool()))
+    return;
+#else
+  if (stopped)
+    return;
+#endif
   // Match Classic: toolbar buttons first move between chapters, then files.
-  if (!timeline->chapters.isEmpty() && changeChapter(direction, 3.))
+  if (!stopped && !timeline->chapters.isEmpty() && changeChapter(direction, 3.))
     return;
   if (advancePlaylist(direction > 0) || advanceDirectory(direction > 0))
     return;
@@ -1900,7 +1946,7 @@ void Window::savePosition() {
   if (!stopped) {
     // A seek may finish before its queued property notification reaches Qt.
     const auto time = player->get("time-pos");
-    profile.savePosition(current, time.isValid() ? time.toDouble() : pos,
+    profile.savePosition(current, time.isValid() ? seekClockPosition(time.toDouble()) : pos,
                          duration);
   }
 }

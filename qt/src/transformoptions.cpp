@@ -99,7 +99,6 @@ void Window::buildTransformActions() {
       cancelMouseHold();
       if (clickTimer)
         clickTimer->stop();
-      showFullscreenControls();
       fn();
     });
     return action;

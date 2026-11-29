@@ -217,6 +217,13 @@ def run(args, exercise_case=None, source_file=None):
                     cleanup_errors.append(traceback.format_exc())
             for peer in peers:
                 try:
+                    for log in peer.logs:
+                        if not log.closed:
+                            log.flush()
+                    # Keep owned launch/decoder logs even when a scenario fails;
+                    # the surrounding TemporaryDirectory is removed below.
+                    saved = report / ('peer-logs-%d' % peers.index(peer))
+                    shutil.copytree(peer.directory, saved, dirs_exist_ok=True)
                     peer.cleanup()
                     cache = Path(str(peer.registry)+'.continuous-cache')
                     if cache.exists():

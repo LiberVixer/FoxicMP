@@ -17,7 +17,7 @@ int main(int argc,char** argv)try{
  if(at<0 || at+1>=args.size())return 2;
  const auto directory=QFileInfo(args[at+1]).absoluteFilePath();
  if(args.contains("--progressive-api-info")){
-  const auto json=QJsonDocument(ProgressiveApi::information(directory)).toJson(QJsonDocument::Compact);
+  const auto json=ProgressiveApi::discoveryJson(directory);
   std::fwrite(json.constData(),1,json.size(),stdout);return 0;
  }
  Profile profile(directory);

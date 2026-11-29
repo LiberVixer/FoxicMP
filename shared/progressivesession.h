@@ -132,7 +132,7 @@ struct Snapshot {
     unsigned numerator=0,denominator=0;
     std::map<std::string,Resource> resources;
     std::map<std::string,Track> tracks;
-    std::string metadata;
+    std::string metadata,coverResource;
 };
 inline void PlainName(const std::string& name,const std::string& p) {
     Require(name!="." && name!=".." && name.find_first_of("/\\:<>|?*\"")==std::string::npos && name.back()!='.' && name.back()!=' ',p,"Expected a portable plain local filename");
@@ -293,7 +293,10 @@ inline Snapshot Parse(const std::string& json,SnapshotScope scope=SnapshotScope:
     if(d.HasMember("metadata")) {
         const auto& meta=d["metadata"];Keys(meta,"$.metadata",{"revision"},{"title","chapters","coverResourceId"});s.metadataRevision=Unsigned(meta["revision"],"$.metadata.revision",UINT64_MAX,true);
         if(meta.HasMember("title"))Text(meta["title"],"$.metadata.title",4096,true);
-        if(meta.HasMember("coverResourceId"))Require(s.resources.count(Id(meta["coverResourceId"],"$.metadata.coverResourceId"))!=0,"$.metadata.coverResourceId","Unknown cover resource");
+        if(meta.HasMember("coverResourceId")) {
+            s.coverResource=Id(meta["coverResourceId"],"$.metadata.coverResourceId");
+            Require(s.resources.count(s.coverResource)!=0,"$.metadata.coverResourceId","Unknown cover resource");
+        }
         if(meta.HasMember("chapters")) {
             const auto& chapters=meta["chapters"];Require(chapters.IsArray() && chapters.Size()<=128,"$.metadata.chapters","Too many chapters");std::set<std::string> ids;int64_t last=INT64_MIN;
             for(const auto& ch:chapters.GetArray()) {

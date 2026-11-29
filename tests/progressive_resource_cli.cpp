@@ -24,6 +24,15 @@ int main(int argc,char** argv) {
         try {
             rapidjson::Document d;d.Parse(line.c_str());p::Require(!d.HasParseError() && d.IsObject(),"$","Invalid command");
             const auto action=p::Text(d["action"],"action");
+            if(action=="dumpDecoder") {
+                auto artifact=probes.stagedDecoder(p::Text(d["probeId"],"probeId"));if(artifact){std::ofstream file(std::filesystem::u8path(p::Text(d["path"],"path",8192)),std::ios::binary);file.write(artifact->bytes->data(),std::streamsize(artifact->bytes->size()));file.close();p::Require(file.good(),"test","Cannot dump decoder stage");}
+                std::cout<<"{\"ok\":true,\"retained\":"<<(artifact?"true":"false")<<"}"<<std::endl;continue;
+            }
+            if(action=="dumpPackets") {
+                auto artifact=probes.stagedPackets(p::Text(d["probeId"],"probeId"));rapidjson::Document output;output.SetObject();auto& a=output.GetAllocator();output.AddMember("ok",true,a);output.AddMember("retained",bool(artifact),a);rapidjson::Value events(rapidjson::kArrayType);
+                if(artifact)for(const auto& event:artifact->events){rapidjson::Value item(rapidjson::kObjectType);item.AddMember("kind",p::Value(event.kind.c_str(),a),a);rapidjson::Document metadata;metadata.Parse(event.metadata.c_str());item.AddMember("metadata",p::Value(metadata,a),a);rapidjson::Value blobs(rapidjson::kArrayType);for(const auto& blob:event.blobs){std::string hex;const char* digits="0123456789abcdef";for(unsigned char c:blob){hex+=digits[c>>4];hex+=digits[c&15];}blobs.PushBack(p::Value(hex.c_str(),a),a);}item.AddMember("blobs",blobs,a);events.PushBack(item,a);}
+                output.AddMember("events",events,a);std::ofstream file(std::filesystem::u8path(p::Text(d["path"],"path",8192)),std::ios::binary);file<<p::lease_detail::Encode(output);file.close();p::Require(file.good(),"test","Cannot dump packets");std::cout<<"{\"ok\":true}"<<std::endl;continue;
+            }
             if(action=="dumpRemux") {
                 auto bytes=probes.stagedRemux(p::Text(d["probeId"],"probeId"));
                 if(bytes){std::ofstream file(std::filesystem::u8path(p::Text(d["path"],"path",8192)),std::ios::binary);file.write(bytes->data(),std::streamsize(bytes->size()));file.close();p::Require(file.good(),"test","Cannot dump stage");}

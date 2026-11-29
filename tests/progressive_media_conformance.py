@@ -83,7 +83,7 @@ def run(runner,fixtures):
     def reject_edit(name,edit,code='unsupported_media'):
         def check(v,paths,rpc,open_,read,readers,next_):
             edit(v,paths);reply=rpc('open',directory=str(paths[0].parent),session=v)
-            assert not reply['ok'] and reply['code']==code,reply;assert readers()==[]
+            assert not reply['ok'] and reply['code']==code,(name,reply);assert readers()==[]
         case(name,check)
     reject_edit('unsupported-clock',lambda v,p:v['timeline']['timebase'].update(numerator=2))
     reject_edit('negative-timestamp-offset',lambda v,p:v['timeline'].update(timestampOffset='-1'))
@@ -289,8 +289,16 @@ def run(runner,fixtures):
         reject_edit('webm-'+name,lambda v,p,t=track,k=tag,b=value:ebml_mutate(p,t,k,b))
     def zero_number(paths,track,tag):
         data=bytearray(paths[track].read_bytes());_,at,end=locate(data,tag);data[at:end]=bytes(end-at);paths[track].write_bytes(data)
-    for name,track,tag in (('zero-scale',0,0x2ad7b1),('zero-width',0,0xb0),('zero-duration',0,0x23e383),('opus-delay-mismatch',1,0x56aa),('opus-seek-preroll',1,0x56bb)):
+    for name,track,tag in (('zero-scale',0,0x2ad7b1),('zero-width',0,0xb0),('opus-delay-mismatch',1,0x56aa),('opus-seek-preroll',1,0x56bb)):
         reject_edit('webm-'+name,lambda v,p,t=track,k=tag:zero_number(p,t,k))
+    def missing_video_duration(v,paths,rpc,open_,read,readers,next_):
+        # VP9 may omit DefaultDuration when BlockDuration supplies it. A header
+        # alone cannot reject this: these SimpleBlocks fail during indexing.
+        zero_number(paths,0,0x23e383);open_()
+        reply=rpc('index')
+        assert not reply['ok'] and reply['code']=='media_error' and 'BlockDuration' in reply['error'],reply
+        rpc('release');assert readers()==[]
+    case('webm-missing-nominal-and-block-duration-rejected-by-index',missing_video_duration)
     def opus_header(paths,offset,value):
         data=bytearray(paths[1].read_bytes());_,at,end=locate(data,0x63a2);data[at+offset]=value;paths[1].write_bytes(data)
     reject_edit('webm-opus-header-version',lambda v,p:opus_header(p,8,2))

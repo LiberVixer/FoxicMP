@@ -127,6 +127,18 @@ QJsonObject ProgressiveApi::information(const QString &directory) {
           {"separateTracksRequired", true}, {"initializedTracksRequired", true},
           {"startBufferSeconds", 10}, {"resumeBufferSeconds", 5}, {"pauseBufferSeconds", 1}};
 }
+QByteArray ProgressiveApi::discoveryJson(const QString &directory) {
+  auto info = information(directory);
+  auto json = QJsonDocument(info).toJson(QJsonDocument::Compact);
+  if (json.size() > limit) {
+    // The response includes the caller's absolute profile path. Keep the
+    // connection fields within the legacy client budget even for long paths.
+    info.remove("continuousRemux");
+    info["capabilitiesViaIpc"] = QJsonArray{"continuousRemux"};
+    json = QJsonDocument(info).toJson(QJsonDocument::Compact);
+  }
+  return json;
+}
 bool ProgressiveApi::listen(const QString &directory) {
   readerRegistry = readerRegistryFor(directory);
   const auto endpoint = endpointFor(directory);
@@ -228,12 +240,12 @@ QJsonObject ProgressiveApi::execute(const QJsonObject &input, Preparation *prepa
       if(command.action=="previewRemux"){
         if(preview && previewRequest==QString::fromStdString(command.requestId)){if(previewFingerprint!=QString::fromStdString(command.fingerprint))return failure("preview_conflict","Preview request token was reused");return previewStatus();}
         if(window->hasPlayback() && !command.replace)return failure("session_busy","Playback replacement must be explicit");
-        auto bytes=resourceProbes?resourceProbes->stagedRemux(command.id):nullptr;if(!bytes)return failure("prepared_clip_not_ready","A retained prepared clip is required");
+        auto adapter=command.packets && resourceProbes?resourceProbes->stagedDecoder(command.id):nullptr;auto bytes=command.packets?(adapter?adapter->bytes:nullptr):(resourceProbes?resourceProbes->stagedRemux(command.id):nullptr);if(!bytes)return failure("prepared_clip_not_ready","A retained prepared clip is required");
         auto metadata=QJsonDocument::fromJson(QByteArray::fromStdString(resourceProbes->request(std::filesystem::u8path(readerRegistry.toUtf8().toStdString()),"{\"version\":1,\"action\":\"resourceProbeStatus\",\"probeId\":\""+command.id+"\"}"))).object();
         if(metadata["state"]!="finished")return failure("prepared_clip_not_ready","Prepared clip is closing");
-        auto next=foxicmp::progressive::PreparedClips::create(bytes);
+        auto next=foxicmp::progressive::PreparedClips::create(bytes,adapter?adapter->container:"mp4",bool(adapter));
         if(!window->openPreparedClip(next,QString::fromStdString(command.title)))return failure("preview_start_failed","Cannot start prepared clip");
-        preview=next;previewRequest=QString::fromStdString(command.requestId);previewFingerprint=QString::fromStdString(command.fingerprint);previewProbe=QString::fromStdString(command.id);previewSession=metadata["sessionId"].toString();previewSourceEof=metadata["media"].toObject()["remux"].toObject()["sourceEof"].toBool();
+        preview=next;previewRequest=QString::fromStdString(command.requestId);previewFingerprint=QString::fromStdString(command.fingerprint);previewProbe=QString::fromStdString(command.id);previewSession=metadata["sessionId"].toString();previewSourceEof=adapter?adapter->sourceEof:metadata["media"].toObject()["remux"].toObject()["sourceEof"].toBool();
         if(command.activate)window->restoreFromTray();return previewStatus();
       }
       if(!preview || (command.byRequest?previewRequest!=QString::fromStdString(command.id):preview->id!=command.id))return failure("unknown_preview","Preview identifier does not match");
@@ -545,8 +557,9 @@ void ProgressiveApi::acceptClients() {
 
 QJsonObject ProgressiveApi::previewStatus()const{
   if(!preview)return failure("unknown_preview","No prepared preview");
+  preview->releaseIfIdle();
   auto result=window->preparedClipStatus(QString::fromStdString(preview->uri()));if(preview->cancelled.load()){result["state"]="closed";result["active"]=false;}
-  result["version"]=1;result["ok"]=true;result["mode"]="prepared-remux-clip";result["previewId"]=QString::fromStdString(preview->id);result["requestId"]=previewRequest;result["probeId"]=previewProbe;result["sourceSessionId"]=previewSession;result["sourceComplete"]=previewSourceEof;result["boundedClip"]=true;result["continuousPlayback"]=false;result["decoderBytesRead"]=QString::number(preview->bytesRead.load());result["readerCount"]=int(preview->readers.load());result["released"]=preview->readers.load()==0 && (preview->cancelled.load() || result["state"]=="finished" || result["state"]=="error");return result;
+  result["version"]=1;result["ok"]=true;result["mode"]=preview->packetAdapter?"prepared-packet-copy":"prepared-remux-clip";if(preview->packetAdapter)result["decoderContainer"]=QString::fromStdString(preview->container);result["previewId"]=QString::fromStdString(preview->id);result["requestId"]=previewRequest;result["probeId"]=previewProbe;result["sourceSessionId"]=previewSession;result["sourceComplete"]=previewSourceEof;result["boundedClip"]=true;result["continuousPlayback"]=false;result["decoderBytesRead"]=QString::number(preview->bytesRead.load());result["readerCount"]=int(preview->readers.load());result["released"]=preview->readers.load()==0 && (preview->cancelled.load() || result["state"]=="finished" || result["state"]=="error");return result;
 }
 QJsonObject ProgressiveApi::continuousStatus()const{
   if(!continuousPlayback)return failure("unknown-continuous-playback","No continuous playback");

@@ -29,6 +29,11 @@ class PlaylistFormatsTest : public QObject {
   QAction *action(QObject &root, const QString &id) {
     return root.findChild<QAction *>("action_" + id);
   }
+  void clickFileSkip(Window &window, const QString &direction) {
+    auto *button = window.findChild<QToolButton *>("control_" + direction);
+    QVERIFY(button);
+    QTest::mouseClick(button, Qt::RightButton);
+  }
 private slots:
   void roundTrip_data() {
     QTest::addColumn<QString>("extension");
@@ -197,21 +202,35 @@ private slots:
              QString("Середина"));
     QTRY_VERIFY(player->get("seekable").toBool());
     QVERIFY(window.seekTo(.25));
-    QTRY_VERIFY(std::abs(player->get("time-pos").toDouble() - .25) < .1);
+    const auto position = [&] {
+#ifdef Q_OS_LINUX
+      return timeline->position;
+#else
+      return player->get("time-pos").toDouble();
+#endif
+    };
+    QTRY_VERIFY(std::abs(position() - .25) < .04);
+#ifdef Q_OS_LINUX
+    // The requested position must also reach the decoder when resumed.
+    QVERIFY(player->set("pause", false));
+    QTRY_VERIFY_WITH_TIMEOUT(player->get("time-pos").toDouble() >= .24 &&
+                            player->get("time-pos").toDouble() < .45, 2000);
+    QVERIFY(player->set("pause", true));
+#endif
     action(window, "chapterNext")->trigger();
     const double expected = 2 + 37 / 75.;
-    QTest::qWait(200);
-    qInfo() << "CUE seek actual" << player->get("time-pos") << "expected"
-            << expected;
-    QTRY_VERIFY(std::abs(player->get("time-pos").toDouble() - expected) < .04);
+    QTRY_VERIFY(std::abs(position() - expected) < .04);
+    // The previous-chapter command uses a three-second look-back.
+    QVERIFY(window.seekTo(3.25));
+    QTRY_VERIFY(std::abs(position() - 3.25) < .04);
     action(window, "chapterPrevious")->trigger();
-    QTRY_VERIFY(player->get("time-pos").toDouble() < .05);
+    QTRY_VERIFY(position() < .05);
     auto *chapters = window.findChild<QMenu *>("chaptersMenu");
     chapters->actions()[1]->trigger();
-    QTRY_VERIFY(std::abs(player->get("time-pos").toDouble() - expected) < .04);
+    QTRY_VERIFY(std::abs(position() - expected) < .04);
     const auto exported = temp.filePath("with-chapters.mpcpl");
     QVERIFY(window.savePlaylist(exported));
-    action(window, "next")->trigger();
+    clickFileSkip(window, "next");
     QTRY_COMPARE(loaded.size(), 2);
     player->set("pause", true);
     QTRY_COMPARE(timeline->chapters.size(), 1);
@@ -253,11 +272,11 @@ private slots:
           .first()
           ->trigger();
       QTRY_VERIFY(!player->get("sid").toBool());
-      action(window, "next")->trigger();
+      clickFileSkip(window, "next");
       QTRY_COMPARE(loaded.size(), 2);
       player->set("pause", true);
       QCOMPARE(player->get("aid").toInt(), 1);
-      action(window, "previous")->trigger();
+      clickFileSkip(window, "previous");
       QTRY_COMPARE(loaded.size(), 3);
       player->set("pause", true);
       QTRY_COMPARE(player->get("aid").toInt(), 2);
@@ -404,6 +423,9 @@ private slots:
     QTRY_COMPARE(failed.size(), 1);
     QVERIFY(
         panel->activeList()->item(1)->data(PlaylistPanel::Invalid).toBool());
+#ifdef Q_OS_LINUX
+    QTRY_VERIFY(player->get("idle-active").toBool());
+#endif
     action(window, "previous")->trigger();
     QTRY_COMPARE(loaded.size(), 2);
     player->set("pause", true);

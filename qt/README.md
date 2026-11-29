@@ -165,7 +165,7 @@ Physical equipment trials have been cancelled by the user; Wayland is excluded.
 Install runtime dependencies:
 
 ```sh
-sudo apt install libmpv2 liblcms2-2 libqt6dbus6 libqt6widgets6 libqt6openglwidgets6 qt6-qpa-plugins mint-meta-codecs ffmpeg yt-dlp
+sudo apt install libmpv2 liblcms2-2 libxi6 libqt6dbus6 libqt6widgets6 libqt6openglwidgets6 qt6-qpa-plugins mint-meta-codecs ffmpeg yt-dlp
 ```
 
 Extract the portable archive into a writable folder (for example `~/Programs/FoxicMPQt`),
@@ -202,11 +202,17 @@ contain history and saved URLs. Backups are manual and have no automatic retenti
 ## Build
 
 ```sh
-sudo apt install build-essential cmake qt6-base-dev libmpv-dev liblcms2-dev
+sudo apt install build-essential cmake qt6-base-dev libmpv-dev liblcms2-dev libxi-dev libavformat-dev libavcodec-dev libavutil-dev
 cmake -S qt -B build/qt -DCMAKE_BUILD_TYPE=Release
 cmake --build build/qt --parallel
 cmake --install build/qt --prefix "$HOME/Programs/FoxicMPQt"
 ```
+
+Linux packages include both FFmpeg workers. CMake requires the matching FFmpeg
+development headers by default. Set `FOXICMP_AVFORMAT_INCLUDE_DIR` for headers
+in a local dependency tree. For a standalone player build without the workers,
+pass `-DFOXICMP_ENABLE_FFMPEG_WORKERS=OFF`. That build cannot produce the
+standard Linux portable or Debian package.
 
 C++17; Qt >= 6.4. Software Render API is the default. Preferences also offers
 experimental OpenGL (applied on the next startup). libmpv uses an isolated GL
@@ -249,7 +255,8 @@ Right click the video for playback, tracks, chapters, aspect ratio, image zoom a
 Preferences. The menu bar starts hidden, matching the Classic profile; Ctrl+0
 shows it. Preferences includes keyboard bindings (with conflict checking and
 reset) and mouse switches: single click pauses, double click toggles full screen,
-wheel adjusts volume. Full screen hides controls and the cursor after inactivity;
+wheel adjusts volume over the video and controls, and outside the window while
+the player is active on Windows or X11. Full screen hides controls and the cursor after inactivity;
 mouse movement restores them. Dialogs, open menus and interaction with controls
 keep them visible.
 
@@ -434,7 +441,7 @@ The preflight command is intentional: CTest expects the generated corpus and
 reports missing media as test failures otherwise. Add `--display` and
 `--audio` when running the corresponding groups directly outside CI.
 
-The runner requires `xvfb`, `xauth`, `dbus-daemon`, `pulseaudio` and
+The runner requires `xvfb`, `xauth`, `libxtst6`, `dbus-daemon`, `pulseaudio` and
 `pulseaudio-utils`. It creates a virtual X11 display, a private D-Bus session
 and a separate PulseAudio server with a null sink. Its socket and daemon are
 removed on exit; the desktop audio server and stored stream settings are untouched. This also prevents

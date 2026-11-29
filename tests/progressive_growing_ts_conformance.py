@@ -14,6 +14,37 @@ from pathlib import Path
 from progressive_growing_ts_fixture import fixture, publish
 from progressive_mux_ts_conformance import Rpc
 from progressive_integrity import protect_snapshot
+from progressive_ts_conformance import packet, pmt, psi
+
+
+def timed_id3_transport(raw, *, declared=True, metadata_pcr=None, empty_start=False):
+    descriptor = b'\x26\x0d\xff\xffID3 \xffID3 \x00\x0f'
+    metadata = b'\x15\xe1\x02\xf0\x0f' + descriptor if declared else b''
+    result = []
+    id3_written = stuffed = False
+    for at in range(0, len(raw), 188):
+        current = bytearray(raw[at:at+188])
+        pid = (current[1] & 31) << 8 | current[2]
+        counter = current[3] & 15
+        if pid == 4096:
+            result.append(psi(pid, pmt(extra=b'\x0f\xe1\x01\xf0\x00' + metadata), counter=counter))
+            if not id3_written:
+                result.append(packet(258, b'\0\0\x01\xbd\0\x0d\x80\0\0ID3\x04\0\0\0\0\0\0',
+                                     start=True, pcr=metadata_pcr))
+                id3_written = True
+            continue
+        if pid == 256 and stuffed:
+            current[3] = (current[3] & 0xf0) | ((counter+1) & 15)
+        result.append(current)
+        if pid == 256 and not stuffed:
+            padding = bytearray(packet(pid, counter=(counter+1) & 15))
+            padding[3] |= 0x10
+            if empty_start:
+                padding[1] |= 0x40
+            result.append(padding)
+            stuffed = True
+    assert id3_written and stuffed
+    return b''.join(result)
 
 
 def run(stream_runner, media_runner):
@@ -139,6 +170,31 @@ def run(stream_runner, media_runner):
     with tempfile.TemporaryDirectory(prefix='foxicmp-growing-faults-') as tmp:
         root = Path(tmp)
         model, raw, _, groups = fixture(root, seconds=4)
+        for name, options, error in (
+            ('timed-id3-and-empty-media-payload', {}, None),
+            ('undeclared-metadata-pid', dict(declared=False), 'Undeclared growing TS PID'),
+            ('timed-id3-cannot-carry-pcr', dict(metadata_pcr=0), 'Timed ID3 PID cannot carry PCR'),
+            ('empty-media-payload-cannot-start-pes', dict(empty_start=True), 'Payload start without payload'),
+        ):
+            data = root/name
+            data.mkdir()
+            modified = timed_id3_transport(raw, **options)
+            rpc = Rpc([stream_runner, '--registry', str(root/(name+'-registry'))])
+            try:
+                value = publish(model, modified, data, len(modified), complete=True)
+                answer = rpc('open', directory=str(data), session=value)
+                if error:
+                    assert not answer['ok'] and answer['error']==error, (name, answer)
+                else:
+                    assert answer['ok'], answer
+                    for kind, group in enumerate(groups):
+                        assert rpc('status')['tracks'][kind]['units']==len(group)
+                        for index, source in enumerate(group):
+                            sample=rpc('sample', track=kind, index=str(index), encoded=True)
+                            assert sample['sha256']==source['data_hash'].split(':')[1].lower(), (kind,index,sample)
+                checks.append(name)
+            finally:
+                rpc.close()
         first_stop = len(raw)//2
         def fault(name, change, *, metadata=False):
             data = root / name

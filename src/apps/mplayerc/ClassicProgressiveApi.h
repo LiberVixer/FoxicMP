@@ -31,10 +31,11 @@ public:
     static std::wstring ProfileDirectory();
     static std::wstring Endpoint();
     static std::wstring ReaderRegistry();
-    static std::string Information();
+    static std::string Information(bool discovery = false);
     static bool SettleContinuousExit(); // After the frame/graph/API owners are gone.
     std::string Handle(const std::string&, Request* = nullptr);
     void PlaybackIntentChanged(const CStringW& incoming = CStringW(),bool retainCurrentPlayback=false);
+    void PlaybackOpened(const std::shared_ptr<CHarvesterSession>&);
     bool PreparedCompleted();
     void SeekIntentChanged();
     bool CanCommitQueuedSeek() const;
@@ -60,6 +61,7 @@ private:
     HANDLE stop = nullptr;
     std::thread worker;
     std::weak_ptr<CHarvesterSession> source;
+    std::weak_ptr<CHarvesterSession> activateWhenLoaded;
     std::string sessionId, lastOutcome, readerId;
     uint64_t sessionGeneration=0;
     int sessionSchema=1;

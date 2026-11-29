@@ -1,21 +1,22 @@
 # FoxicMP: что ещё нужно сделать
 
-Из 537 конечных пунктов готово 319, не завершено 218.
-Активный план: 193; внешние условия: 13; отложено: 12.
+Из 545 конечных пунктов готово 330, не завершено 215.
+Активный план: 191; внешние условия: 12; отложено: 12.
 Общие родители здесь служат навигацией; они не добавляются к числу конечных пунктов.
 [Полный счётчик и выполненные работы](FoxicMPWorkChecklist.md).
 
 «Внешнее условие» и «отложено» не разрешают автоматически менять Harvester,
 проводить аппаратные испытания или возвращаться к исключённому Wayland.
 
-**Следующий конкретный пункт очереди:** P15.C146.01 — Свести waiting/replay/replacement/re-arm/failure сценарии всего поддержанного continuous корпуса.
+Активная ограниченная поставка: [linux-practical-preview-20261123](FoxicMPLinuxPreviewPlan-2026-11-23.md).
+Полный список ниже сохраняет прежние обязательства; он не является целиком release gate этой поставки.
+
+**Следующий конкретный пункт очереди:** P16.C350.01 — Реальный Harvester → Linux Qt: start/update/complete/error/cancel/release.
 
 ## P02. Demux и непрерывный remux контейнеров
 
 **P02.C148. Проверенные backend demuxers через управляемый local I/O; платформенные адаптеры Qt/Classic**
 
-- **P02.C148.01** — осталось: Подключить production demux через confirmed local I/O для ещё не поддержанных входов. [Основание](ProgressiveCompletionChecklist.md).
-- **P02.C148.02** — осталось: Подключить оставшиеся Qt/Classic decoder adapters без открытия частичного файла как обычного. [Основание](ProgressiveCompletionChecklist.md).
 - **P02.C148.03** — осталось: Проверить limits/cancel/malformed/EOF для каждого вновь подключённого demux path. [Основание](ProgressiveCompletionChecklist.md).
 
 **P02.C150. Явные native-progressive, progressive-remux, waiting, post-download и unsupported результаты**
@@ -119,6 +120,8 @@
 - **P06.C258.01** — осталось: Проверить start10s/restart5s/low-water1s и короткие законченные источники во всей матрице. [Основание](ProgressiveCompletionChecklist.md).
 - **P06.C258.02** — осталось: Сохранить ручную паузу при append/complete во всём корпусе. [Основание](ProgressiveCompletionChecklist.md).
 - **P06.C258.03** — осталось: Восстановить A/V sync после ожидания/seek без постоянного offset workaround. [Основание](ProgressiveCompletionChecklist.md).
+- **P06.C258.04** — осталось: Спроектировать совместимую adaptive-buffer capability и ограниченные настройки с сохранением базового режима 10/5/1 s. [Основание](foxicmp-expansion-spec-20261122-ru.md).
+- **P06.C258.05** — осталось: Подключить и проверить adaptive buffer по bitrate/rate/stall history с min/max, без смены качества/дорожки и снятия ручной паузы. [Основание](foxicmp-expansion-spec-20261122-ru.md).
 
 
 ## P07. Конечные HLS/DASH
@@ -205,6 +208,7 @@
 - **P10.C283.01** — осталось: UTF-8/UTF-16/BOM на границах обновления bytes. [Основание](ProgressiveCompletionChecklist.md).
 - **P10.C283.02** — осталось: Отбрасывать неполный cue до подтверждения. [Основание](ProgressiveCompletionChecklist.md).
 - **P10.C283.03** — осталось: Повторные revisions не дублируют subtitle events. [Основание](ProgressiveCompletionChecklist.md).
+- **P10.C283.04** — осталось: Реализовать отдельный bounded indexed/paged subtitle профиль сверх 4 МиБ / 65536 событий без ослабления текущего complete-SRT профиля. [Основание](foxicmp-expansion-spec-20261122-ru.md).
 
 **P10.C284. Embedded mov_text/WebVTT/ASS/SubRip; PGS/DVD subtitles с нужными headers/palettes в локальных контейнерах**
 
@@ -240,7 +244,6 @@
 
 **P11.C292. Covers/preview, названия дорожек, rotation/aspect ratio и HDR/color metadata**
 
-- **P11.C292.01** — осталось: Covers/preview не блокируют required A/V. [Основание](ProgressiveCompletionChecklist.md).
 - **P11.C292.02** — осталось: Названия дорожек и сохранение metadata при remux/finalize. [Основание](ProgressiveCompletionChecklist.md).
 - **P11.C292.03** — осталось: Rotation/aspect ratio из контейнера/writer. [Основание](ProgressiveCompletionChecklist.md).
 - **P11.C292.04** — осталось: Сохранить и диагностировать HDR/color metadata; physical output отдельно. [Основание](ProgressiveCompletionChecklist.md).
@@ -290,6 +293,8 @@
 - **P13.C308.02** — осталось: Изоляция нескольких readers при crash/Stop/reopen. [Основание](ProgressiveCompletionChecklist.md).
 - **P13.C308.03** — осталось: Rename/finalize для всех допущенных контейнеров. [Основание](ProgressiveCompletionChecklist.md).
 - **P13.C308.04** — осталось: Переход к итоговому файлу с сохранением позиции/паузы. [Основание](ProgressiveCompletionChecklist.md).
+- **P13.C308.05** — осталось: Определить устойчивую media identity, формат обмена позицией и срок хранения progressive-истории. [Основание](foxicmp-expansion-spec-20261122-ru.md).
+- **P13.C308.06** — осталось: Сохранять и восстанавливать progressive-историю по media identity при reopen/final handoff с независимыми профилями. [Основание](foxicmp-expansion-spec-20261122-ru.md).
 
 **P13.C309. Ошибка preview не отменяет download; merge/writer errors не становятся успешным EOF**
 
@@ -355,14 +360,12 @@
 
 **P15.C146. Полные waiting/replay/shutdown/crash/stress проверки публичного continuous-remux SDK трёх редакций. Далее — Linux release latency, зависший OS I/O/cancellation и расширенная race/stress matrix**
 
-- **P15.C146.01** — осталось: Свести waiting/replay/replacement/re-arm/failure сценарии всего поддержанного continuous корпуса. [Основание](ProgressiveCompletionChecklist.md).
 - **P15.C146.02** — осталось: Проверить worker/player crash и shutdown всего поддержанного корпуса. [Основание](ProgressiveCompletionChecklist.md).
 - **P15.C146.03** — осталось: Проверить длительный и циклический stress всего корпуса без замены немедленных budget поздним idle. [Основание](ProgressiveCompletionChecklist.md).
 - **P15.C146.04** — осталось: Повторить release latency и реальные OS-I/O cancellation границы отдельно от успешных file/null тестов. [Основание](ProgressiveCompletionChecklist.md).
 
 **P15.C334. Общая positive/negative matrix трёх редакций, минимум 10 секунд просмотра до complete**
 
-- **P15.C334.01** — осталось: Зафиксировать каждую обязательную positive/negative строку и её expected result. [Основание](ProgressiveCompletionChecklist.md).
 - **P15.C334.02** — осталось: Positive playback ≥10s до complete во всех трёх редакциях. [Основание](ProgressiveCompletionChecklist.md).
 - **P15.C334.03** — осталось: Проверить неполученные bytes/ложный EOF/исходники/metadata на всём корпусе. [Основание](ProgressiveCompletionChecklist.md).
 - **P15.C334.04** — осталось: У каждой negative/SKIP строки точная причина и подтверждённая ОС; запрет collector-only PASS. [Основание](ProgressiveCompletionChecklist.md).
@@ -388,17 +391,12 @@
 - **P15.C344.03** — осталось: Несколько readers и смешанные редакции. [Основание](ProgressiveCompletionChecklist.md).
 - **P15.C344.04** — осталось: Проверить RAM/cache/temp/CPU/handles/threads budgets без нарастающих утечек. [Основание](ProgressiveCompletionChecklist.md).
 
-**P15.C345. Обычные завершённые файлы, пользовательские профили и shell registration не регрессировали**
-
-- **P15.C345.01** — осталось: Регрессия обычного completed-file corpus. [Основание](ProgressiveCompletionChecklist.md).
-- **P15.C345.02** — осталось: Сохранность пользовательских профилей и соседних установок. [Основание](ProgressiveCompletionChecklist.md).
-- **P15.C345.03** — осталось: Shell registration/HKCU до/после и независимость IPC/EXE/INI. [Основание](ProgressiveCompletionChecklist.md).
-
 **P15.C368. Старт после готового буфера ≤3 s, resume ≤2 s на согласованном эталонном ПК; remux preparation измеряется отдельно**
 
 - **P15.C368.01** — осталось: Согласовать эталонный ПК и измерительную методику start/resume. [Основание](ProgressiveCompletionChecklist.md).
 - **P15.C368.02** — осталось: Измерить ready-buffer start ≤3s и resume ≤2s во всей матрице. [Основание](ProgressiveCompletionChecklist.md).
 - **P15.C368.03** — осталось: Измерить remux preparation отдельно от ready-start. [Основание](ProgressiveCompletionChecklist.md).
+- **P15.C368.04** — осталось: Измерить принятие Pause/Stop/Cancel интерфейсом ≤200 ms при медленном I/O отдельно от фактического release во всех трёх редакциях. [Основание](foxicmp-expansion-spec-20261122-ru.md).
 
 **P15.C369. Абсолютная A/V ошибка ≤80 ms; накопленный drift за 30 min ≤40 ms, с описанной методикой физического выхода**
 
@@ -415,16 +413,14 @@
 **P16.C349. Отдельное разрешение/задача на подключение реальных download events и кнопки preview в Harvester**
 
 - **P16.C349.01** — внешнее условие: Получить отдельную задачу/разрешение на реальные Harvester events/button. [Основание](ProgressiveCompletionChecklist.md).
-  Внешний проект/условие вне разрешённой работы FoxicMP; не менять Harvester, Python или Windows.
+  Linux bridge уже подключён по новому отчёту Harvester: partial real YouTube H.264/AAC и long SRT, generated AV1/reopen. Это не полный conformance. Оставшийся E2E и расширенные writer capabilities требуют работы/проверки в Harvester, который этой задачей запрещено менять.
 
-**P16.C350. Сквозные start/update/complete/error/cancel/release из реального Harvester во всех трёх редакциях**
+**P16.C350. Сквозные start/update/complete/error/cancel/release из реального Harvester: Linux Qt и Windows Classic**
 
 - **P16.C350.01** — внешнее условие: Реальный Harvester → Linux Qt: start/update/complete/error/cancel/release. [Основание](ProgressiveCompletionChecklist.md).
-  Внешний проект/условие вне разрешённой работы FoxicMP; не менять Harvester, Python или Windows.
-- **P16.C350.02** — внешнее условие: Реальный Harvester → Windows Qt: тот же conformance. [Основание](ProgressiveCompletionChecklist.md).
-  Внешний проект/условие вне разрешённой работы FoxicMP; не менять Harvester, Python или Windows.
+  Linux bridge уже подключён по новому отчёту Harvester: partial real YouTube H.264/AAC и long SRT, generated AV1/reopen. Это не полный conformance. Оставшийся E2E и расширенные writer capabilities требуют работы/проверки в Harvester, который этой задачей запрещено менять.
 - **P16.C350.03** — внешнее условие: Реальный Harvester → Classic: тот же conformance. [Основание](ProgressiveCompletionChecklist.md).
-  Внешний проект/условие вне разрешённой работы FoxicMP; не менять Harvester, Python или Windows.
+  Windows E2E нового Linux handoff и расширенного контракта не подтверждён; результат Linux не переносится. Изменения Harvester вне этой задачи.
 
 
 ## P17. Итоговые пакеты и GitHub release

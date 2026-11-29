@@ -30,6 +30,9 @@ int main() {
         clip->cancelled = true;
         check(clip->read(0, output.data(), 1) == -1);
         check(!PreparedClips::find(uri));
+        ++clip->readers;clip->releaseIfIdle();check(clip->size()==2097152);
+        --clip->readers;clip->releaseIfIdle();check(clip->size()==0);
+        std::thread late([&]{for(unsigned i=0;i<1000;++i){check(clip->read(0,output.data(),1)==-1);check(clip->size()==0);}});clip->releaseIfIdle();late.join();
         clip.reset();
         check(!PreparedClips::find(uri));
         rejected([] { PreparedClips::create(nullptr); });
@@ -40,6 +43,9 @@ int main() {
         for (unsigned i=0;i<16;++i) retained.push_back(PreparedClips::create(small));
         rejected([&] { PreparedClips::create(small); });
         retained.clear();
+        auto packet=PreparedClips::create(std::make_shared<const std::vector<char>>(16777217),"matroska",true);
+        check(packet->packetAdapter && packet->container=="matroska");packet->cancelled=true;packet->releaseIfIdle();check(packet->size()==0);packet.reset();
+
         check(bool(PreparedClips::create(small)));
         const std::string start = R"({"version":1,"action":"previewRemux","probeId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","requestId":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"})";
         auto command = ParsePreviewCommand(start);

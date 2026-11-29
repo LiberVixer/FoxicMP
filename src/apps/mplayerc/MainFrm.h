@@ -39,6 +39,7 @@
 #include "OpenMediaData.h"
 #include "DSUtil/HarvesterSession.h"
 #include "ClassicProgressiveApi.h"
+#include "../../../shared/windowswheelobserver.h"
 #include "FileDropTarget.h"
 #include "KeyProvider.h"
 #include "PlayerYtDlp.h"
@@ -393,7 +394,6 @@ public:
 	enum {
 		TIMER_STREAMPOSPOLLER = 1,
 		TIMER_STREAMPOSPOLLER2,
-		TIMER_FULLSCREENCONTROLBARHIDER,
 		TIMER_MOUSEHIDER,
 		TIMER_STATS,
 		TIMER_STATUSERASER,
@@ -818,6 +818,12 @@ private: // control bar embedded members
 	CPlayerInfoBar m_wndStatsBar;
 	CPlayerStatusBar m_wndStatusBar;
 	std::vector<CControlBar*> m_bars;
+	CWnd m_wndFullscreenPanel;
+	CPoint m_lastFullscreenPointer;
+	void AttachFullscreenPanel(bool fullscreen);
+	CRect FullscreenPanelRect();
+	void LayoutFullscreenPanel();
+	void UpdateFullscreenPanel(bool mouseMoved);
 	bool m_bMergedStatusVisible = false;
 
 	CPlayerSubresyncBar m_wndSubresyncBar;
@@ -908,6 +914,9 @@ public:
 	afx_msg void OnRButtonUp(UINT nFlags, CPoint point);
 	afx_msg LRESULT OnXButtonDown(WPARAM wParam, LPARAM lParam);
 	afx_msg LRESULT OnXButtonUp(WPARAM wParam, LPARAM lParam);
+	foxicmp::WindowsWheelObserver m_wheelObserver;
+	void ApplyVolumeWheel(WORD command);
+	afx_msg LRESULT OnOutsideWheel(WPARAM wParam, LPARAM lParam);
 	afx_msg BOOL OnMouseWheel(UINT nFlags, short zDelta, CPoint pt);
 	afx_msg void OnMouseHWheel(UINT nFlags, short zDelta, CPoint pt);
 	afx_msg void OnMouseMove(UINT nFlags, CPoint point);

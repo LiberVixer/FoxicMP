@@ -81,9 +81,18 @@ private:
         }
         std::vector<Packet> out(count);
         for(uint32_t i=0;i<count;++i){out[i].size=fixed?fixed:sizes.U32(12+size_t(i)*4);out[i].sync=k!=0;Check(out[i].size && out[i].size<=16777216,"Invalid indexed MP4 sample size");}
+        const auto edits=track.One("edts",true);
         const auto times=table.One("stts");const auto runs=times.U32(4);Check(times.U32(0)==0 && runs && runs<=count && times.size==8+size_t(runs)*8,"Invalid indexed MP4 time table");
         size_t at=0;uint64_t ticks=0;
-        for(uint32_t i=0;i<runs;++i){const auto n=times.U32(8+size_t(i)*8),delta=times.U32(12+size_t(i)*8);Check(n && n<=count-at && delta,"Invalid indexed MP4 time run");
+        bool terminalDurationMissing=false;
+        for(uint32_t i=0;i<runs;++i){const auto n=times.U32(8+size_t(i)*8);auto delta=times.U32(12+size_t(i)*8);
+            if(!delta && extended && !k && !edits.data && n==1 && i+1==runs && at && at+1==count && ticks==duration){
+                // The media clock ends at the last DTS. There is no next DTS
+                // to constrain the fragment duration, so use the preceding step.
+                delta=out[at-1].duration;
+                terminalDurationMissing=true;
+            }
+            Check(n && n<=count-at && delta,"Invalid indexed MP4 time run");
             for(uint32_t j=0;j<n;++j){Check(ticks<=uint64_t(INT64_MAX)-delta,"Indexed MP4 decode clock overflow");out[at].decode=ticks;out[at++].duration=delta;ticks+=delta;}}
         Check(at==count,"Indexed MP4 samples do not cover the time table");
         const auto ctts=table.One("ctts",true);
@@ -95,7 +104,14 @@ private:
         // VFR/B-frame MP4 can legitimately have sum(stts) != mdhd.duration.
         uint64_t mediaEnd=duration;
         if(extended)trackEnd[k]=Time100ns(int64_t(duration),scale);
-        const auto edits=track.One("edts",true);
+        if(terminalDurationMissing){
+            for(const auto& packet:out){
+                const auto pts=AddTime(int64_t(packet.decode),packet.composition);
+                const auto end=AddTime(pts,packet.duration);
+                if(end>0)mediaEnd=(std::max)(mediaEnd,uint64_t(end));
+            }
+            trackEnd[0]=Time100ns(int64_t(mediaEnd),scale);
+        }
         if(edits.data){const auto list=edits.One("elst");const auto v=list.U32(0)>>24,n=list.U32(4);const size_t width=v?20:12;
             Check(v<=1 && (list.U32(0)&0xffffff)==0 && n>0 && n<=2 && list.size==8+n*width && movieScale,"Unsupported indexed edit list");bool found=false;
             if(extended)trackEnd[k]=0;
@@ -180,7 +196,8 @@ private:
             if(at>total || n>total-at)return false;uint64_t cursor=at,end=at+n;
             for(const auto& r:confirmed){if(r.first>cursor)break;if(r.first+r.second>cursor)cursor=(std::min)(end,r.first+r.second);if(cursor==end)return true;}return n==0;};
         harvester::mp4index::Located found;
-        try{found=harvester::mp4index::Locate(read,available,total,tailAllowed,quickTime,extended);}
+        try{found=harvester::mp4index::Locate(read,available,total,tailAllowed,quickTime,extended,
+            extended?harvester::mp4index::IndexedMetadataLimit:harvester::mp4index::LegacyMetadataLimit);}
         catch(const harvester::mp4index::NeedRange&){if(tailAllowed || extended)throw;return false;}
         const auto& ftyp=found.ftyp;const auto& movie=found.movie;payloadStart=found.payloadStart;payloadEnd=found.payloadEnd;
         ValidateRanges(prefix);

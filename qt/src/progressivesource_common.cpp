@@ -51,7 +51,31 @@ bool ProgressiveSource::confirmedByteSeek() const {
   // A decoder opened while downloading may still have an unseekable stream.
   // Once every required track is complete, reload against the same pinned
   // source instead of limiting ordinary seeks to that decoder's packet cache.
+#ifdef Q_OS_LINUX
+  // These schema-2 fMP4 tracks already have verified fragment indexes and the
+  // same seekable ResourceSource used by multi-track sessions. Reading on
+  // demand avoids retaining the entire growing history in libmpv's 128 MiB
+  // packet back-cache. Backward seeks reload against confirmed source bytes.
+  if (v2Bridge && snapshot.tracks.size() == 2 &&
+      !v2Bridge->isWebm(0) && !v2Bridge->isWebm(1) &&
+      snapshot.tracks[0].fragmented && snapshot.tracks[1].fragmented &&
+      (v2Bridge->videoCodec() == "h264" || v2Bridge->videoCodec() == "av1") &&
+      v2Bridge->audioCodec() == "aac-lc")
+    return true;
+#endif
   return currentStatus.complete || (v2Bridge && (snapshot.tracks.size()>2 || v2Bridge->isSegmented() || v2Bridge->isGrowing() || v2Bridge->isStandalone()));
+}
+uint64_t ProgressiveSource::completeIndexedSize() const {
+  std::lock_guard<std::mutex> lock(mutex);
+  return v2Bridge && currentStatus.complete && currentStatus.error.isEmpty() && !stopping.load()
+      ? v2Bridge->completeIndexedSize() : 0;
+}
+int64_t ProgressiveSource::readCompleteIndexed(uint64_t offset, char *buffer, uint64_t count) {
+  if (!completeIndexedSize()) return -1;
+  const auto read = v2Bridge->readCompleteIndexed(offset, buffer, size_t(std::min(count, uint64_t(65536))));
+  if (read < 0 && !stopping.load())
+    fail(uiTr("Ошибка чтения подтверждённых данных"));
+  return read;
 }
 ProgressiveSource::DecoderWindow ProgressiveSource::decoderWindow(double seconds) const {
   if (!std::isfinite(seconds) || seconds <= 0) return {};
@@ -209,6 +233,8 @@ struct StreamReader {
   uint64_t position = 0;
   std::atomic<bool> cancelled{false};
   ProgressiveSource::DecoderWindow window;
+  // Nonzero only for a fully verified, original indexed MP4 with both tracks.
+  uint64_t indexedSize = 0;
   uint64_t mapped(uint64_t at) const {
     return at<window.initialization ? at : at+window.fragment-window.initialization;
   }
@@ -237,11 +263,15 @@ int ProgressiveStreams::open(void *self, char *uri, mpv_stream_cb_info *info) {
     source = streams->source;
   }
   const QUrl url(QString::fromUtf8(uri));
-  int track=url.path()=="/video"?0:url.path()=="/audio"?1:-1;
+  const bool completedIndexed=url.path()=="/indexed";
+  int track=url.path()=="/video" || completedIndexed?0:url.path()=="/audio"?1:-1;
   if(url.path().startsWith("/track/")){bool ok=false;const auto index=url.path().mid(7).toInt(&ok);if(ok && source && index>=0 && source->size(index)>=0)track=index;}
   if (!source || track < 0 || url.host() != source->streamId())
     return MPV_ERROR_LOADING_FAILED;
+  const uint64_t indexedSize=completedIndexed?source->completeIndexedSize():0;
+  if(completedIndexed && !indexedSize)return MPV_ERROR_LOADING_FAILED;
   auto *reader = new StreamReader{source, track};
+  reader->indexedSize=indexedSize;
   if(track==0)reader->window=source->decoderWindow(QUrlQuery(url).queryItemValue("start").toDouble());
   *info = {};
   info->cookie = reader;
@@ -251,15 +281,21 @@ int ProgressiveStreams::open(void *self, char *uri, mpv_stream_cb_info *info) {
       return -1;
     if(reader->position<reader->window.initialization)
       count=std::min(count,reader->window.initialization-reader->position);
-    const auto result =
-        reader->source->read(reader->track, reader->mapped(reader->position), buffer, count, &reader->cancelled);
+    const auto result = reader->indexedSize
+        ? reader->source->readCompleteIndexed(reader->position,buffer,count)
+        : reader->source->read(reader->track, reader->mapped(reader->position), buffer, count, &reader->cancelled);
+    if(reader->cancelled.load())return -1;
     if (result > 0)
       reader->position += uint64_t(result);
     return result;
   };
   info->seek_fn = [](void *cookie, int64_t position) -> int64_t {
     auto *reader = static_cast<StreamReader *>(cookie);
-    if (reader->cancelled.load() || position < 0 ||
+    if (reader->cancelled.load() || position < 0)
+      return MPV_ERROR_UNSUPPORTED;
+    if (reader->indexedSize) {
+      if (uint64_t(position)>reader->indexedSize)return MPV_ERROR_UNSUPPORTED;
+    } else if (
         uint64_t(position)>uint64_t(INT64_MAX)-(reader->window.fragment-reader->window.initialization) ||
         !reader->source->seekable(reader->track, reader->mapped(uint64_t(position))))
       return MPV_ERROR_UNSUPPORTED;
@@ -274,6 +310,7 @@ int ProgressiveStreams::open(void *self, char *uri, mpv_stream_cb_info *info) {
     info->seek_fn = nullptr;
   info->size_fn = [](void *cookie) -> int64_t {
     auto *reader = static_cast<StreamReader *>(cookie);
+    if(reader->indexedSize)return int64_t(reader->indexedSize);
     const auto size = reader->source->size(reader->track);
     return size > 0 ? size-int64_t(reader->window.fragment-reader->window.initialization) : int64_t(MPV_ERROR_UNSUPPORTED);
   };

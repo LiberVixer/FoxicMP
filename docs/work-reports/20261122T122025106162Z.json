@@ -1,0 +1,77 @@
+{
+  "reportedAtUtc": "2026-11-22T12:20:25.105982+00:00",
+  "levels": {
+    "1": {
+      "total": 26,
+      "done": 6,
+      "remaining": 20,
+      "active": 17,
+      "blocked": 2,
+      "deferred": 1
+    },
+    "2": {
+      "total": 268,
+      "done": 181,
+      "remaining": 87,
+      "active": 71,
+      "blocked": 7,
+      "deferred": 9
+    },
+    "3": {
+      "total": 361,
+      "done": 161,
+      "remaining": 200,
+      "active": 182,
+      "blocked": 13,
+      "deferred": 5
+    }
+  },
+  "total": {
+    "total": 655,
+    "done": 348,
+    "remaining": 307,
+    "active": 270,
+    "blocked": 22,
+    "deferred": 15
+  },
+  "leaves": {
+    "total": 545,
+    "done": 327,
+    "remaining": 218,
+    "active": 193,
+    "blocked": 13,
+    "deferred": 12
+  },
+  "changes": {
+    "added": [],
+    "removed": [],
+    "closed": [
+      "P15.C344.05"
+    ],
+    "reopened": [],
+    "moved": [],
+    "retitled": [],
+    "addedByLevel": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+    },
+    "addedByType": {},
+    "closedByLevel": {
+      "1": 0,
+      "2": 0,
+      "3": 1
+    }
+  },
+  "definitions": {
+    "P15.C344.05": {
+      "level": 3,
+      "status": "done",
+      "title": "До stress/soak зафиксировать численные RAM/cache/handles/threads/workers/queue/time budgets по обязательным профилям",
+      "terminal": true,
+      "additionType": "decomposition",
+      "changeReason": "22.11.2026: до новых stress/soak зафиксирована revision1 численных resource budgets:143 bounded+619 expanded rows,2286 независимых edition cells,6 классов; main/child/tree RAM,32/8 MiB growth,cache/temp/handles/threads/workers/queues и latency/CPU/clock цели. Прогрев,100 циклов,7200s playing,Stop/late-idle и process-tree методика явные. Существующий1h/128MiB/64MiB/50000packet continuous cap отделён от2h single-session acceptance. Закрыта только фиксация и статическая проверка; все новые runtime outcomes NOT_MEASURED, C344.01…04 открыты. Production,установки и Harvester не менялись, новых IDs нет."
+    }
+  },
+  "registrySha256": "132580950af3e3613e0c11e673ae19c0af667e6604b6a17789183b4c73c9dd39"
+}

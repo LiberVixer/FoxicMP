@@ -1,0 +1,77 @@
+{
+  "reportedAtUtc": "2026-11-22T14:24:58.568321+00:00",
+  "levels": {
+    "1": {
+      "total": 26,
+      "done": 6,
+      "remaining": 20,
+      "active": 17,
+      "blocked": 2,
+      "deferred": 1
+    },
+    "2": {
+      "total": 268,
+      "done": 181,
+      "remaining": 87,
+      "active": 71,
+      "blocked": 7,
+      "deferred": 9
+    },
+    "3": {
+      "total": 361,
+      "done": 162,
+      "remaining": 199,
+      "active": 181,
+      "blocked": 13,
+      "deferred": 5
+    }
+  },
+  "total": {
+    "total": 655,
+    "done": 349,
+    "remaining": 306,
+    "active": 269,
+    "blocked": 22,
+    "deferred": 15
+  },
+  "leaves": {
+    "total": 545,
+    "done": 328,
+    "remaining": 217,
+    "active": 192,
+    "blocked": 13,
+    "deferred": 12
+  },
+  "changes": {
+    "added": [],
+    "removed": [],
+    "closed": [
+      "P02.C148.01"
+    ],
+    "reopened": [],
+    "moved": [],
+    "retitled": [],
+    "addedByLevel": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+    },
+    "addedByType": {},
+    "closedByLevel": {
+      "1": 0,
+      "2": 0,
+      "3": 1
+    }
+  },
+  "definitions": {
+    "P02.C148.01": {
+      "level": 3,
+      "status": "done",
+      "title": "Подключить production demux через confirmed local I/O для ещё не поддержанных входов",
+      "terminal": true,
+      "additionType": "migration",
+      "changeReason": "22.11.2026: общий production packet demux через parent-owned confirmed ResourceSource подключён к asynchronous preparation в настоящих LQ/WQ/WC.17 hints/19 inputs, extradata/payload/PTS/DTS/flags/side data, bounded pipes/consumer, waiting update и cancel/release.7512 Linux и7230 Windows native packets сверены со своими bounded ffprobe; actual apps19cases each, normal exits0. Первые duration/discovery/transport отказы1/8/1 и Xvfb PATH2 сохранены, лимиты не повышены. Linux EXE+demux worker обновлены атомарно,727 остальных файлов неизменны, Windows installed trees/HKCU1772keys сохранены, задача удалена. Закрыта demux foundation, не decoder adapters C148.02, path matrix C148.03 или619-row playback. Harvester не менялся, новых IDs/профилей нет."
+    }
+  },
+  "registrySha256": "70a52e8c3b2ecc8eb341213e2f6fd7f14a4921a748afff141c33199e4d3a071c"
+}

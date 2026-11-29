@@ -28,7 +28,7 @@ struct Pes {
 struct Program {
     uint16_t number=0,pmtPid=0,streamPid=0,pcrPid=0;
     uint8_t streamType=0;
-    uint16_t otherPid=0;uint8_t otherType=0;
+    uint16_t otherPid=0,timedId3Pid=0;uint8_t otherType=0;
     std::vector<uint8_t> pat,pmt;
 };
 struct Segment {std::vector<Pes> packets;uint64_t firstPcr=0,lastPcr=0;size_t pcrCount=0;};
@@ -48,6 +48,18 @@ inline void Descriptors(Data d) {
     }
 }
 inline bool VideoType(unsigned type){return type==0x1b || type==0x24 || type==0x02;}
+inline bool TimedId3(Data descriptors) {
+    // metadata_descriptor with ID3 registration for both the application
+    // and format, no decoder configuration or DSM-CC.
+    constexpr uint8_t id3[]={0x26,0x0d,0xff,0xff,'I','D','3',' ',0xff,'I','D','3',' '};
+    for(size_t at=0;at<descriptors.size;){
+        const auto size=size_t(descriptors.bytes[at+1])+2;
+        if(size==15 && !std::memcmp(descriptors.bytes+at,id3,sizeof(id3)) &&
+            descriptors.bytes[at+14]==0x0f)return true;
+        at+=size;
+    }
+    return false;
+}
 inline unsigned DolbyType(Data descriptors) {
     unsigned type=0;
     for(size_t at=0;at<descriptors.size;){
@@ -173,12 +185,21 @@ public:
         Check(info<=d.size-4-at,"Truncated program descriptors");Descriptors({d.bytes+at,info});at+=info;
         unsigned streams=0;
         while(at<d.size-4) {
-            Check(d.size-4-at>=5 && ++streams<=(muxed?2u:1u),"Unexpected elementary stream count");
+            Check(d.size-4-at>=5,"Truncated PMT elementary stream");
             Check((d.bytes[at+1]&0xe0)==0xe0 && (d.bytes[at+3]&0xf0)==0xf0,"Invalid elementary stream reserved bits");
             unsigned type=d.bytes[at];const auto pid=uint16_t(U16(d.bytes+at+1)&8191);
             const auto length=size_t(U16(d.bytes+at+3)&4095);at+=5;
             Check(length<=d.size-4-at,"Truncated stream descriptors");
             const Data descriptors{d.bytes+at,length};Descriptors(descriptors);at+=length;
+            Check(pid>=32 && pid<8191 && pid!=program.pmtPid,"Invalid elementary PID");
+            if(extended && muxed && type==0x15 && TimedId3(descriptors)){
+                Check(!program.timedId3Pid && pid!=program.streamPid && pid!=program.otherPid &&
+                      pid!=program.pcrPid,"Invalid timed ID3 PID");
+                program.timedId3Pid=pid;
+                continue;
+            }
+            Check(++streams<=(muxed?2u:1u),"Unexpected elementary stream count");
+            Check(pid!=program.timedId3Pid,"Media PID duplicates timed ID3 PID");
             if(extended && (type==6 || type==0x81 || type==0x87)){
                 const auto signalled=DolbyType(descriptors);
                 Check(!signalled || type==6 || type==signalled,"Dolby stream type disagrees with PMT descriptor");
@@ -186,7 +207,6 @@ public:
             }
             Check(type==0x1b || type==0x0f ||
                   (extended && (VideoType(type) || type==0x81 || type==0x87)),"Unsupported TS stream type");
-            Check(pid>=32 && pid<8191 && pid!=program.pmtPid,"Invalid elementary PID");
             if(streams==1){program.streamType=type;program.streamPid=pid;}
             else {Check(VideoType(type)!=VideoType(program.streamType) && pid!=program.streamPid,
                         "Muxed TS requires distinct video and audio PIDs");program.otherType=type;program.otherPid=pid;}
@@ -202,9 +222,10 @@ public:
 };
 struct Packet {
     uint16_t pid=0;uint8_t counter=0;bool start=false,payload=false,hasPcr=false;
+    bool emptyPayload=false;
     uint64_t pcr=0;Data data;
 };
-inline Packet Transport(Data d) {
+inline Packet Transport(Data d,bool allowEmptyPayload=false) {
     Check(d.size==188 && d.bytes[0]==0x47,"Expected whole 188-byte TS packets","ts-truncated");
     const auto* b=d.bytes;
     Check(!(b[1]&128) && !(b[3]&192),"Errored or scrambled TS packet");
@@ -212,7 +233,12 @@ inline Packet Transport(Data d) {
     const auto control=(b[3]>>4)&3;Check(control!=0,"Reserved TS adaptation control");p.payload=(control&1)!=0;
     size_t at=4;
     if(control&2) {
-        const auto length=size_t(b[at++]);Check(length<=188-at && (p.payload?length<=182:length==183),"Invalid adaptation field size");
+        const auto length=size_t(b[at++]);
+        Check(length<=188-at && (p.payload?length<=182 || allowEmptyPayload:length==183),"Invalid adaptation field size");
+        // Some HLS muxers set the payload bit on a fully stuffed packet.
+        // It consumes a continuity counter but contributes no PES bytes.
+        p.emptyPayload=p.payload && length==183;
+        if(p.emptyPayload)p.payload=false;
         const auto end=at+length;
         if(length) {
             const auto flags=b[at++];Check(!(flags&0x8f),"TS discontinuity or unsupported adaptation extension");
@@ -236,8 +262,9 @@ public:
     void append(const Packet& p) {
         if(p.pid==8191)return;
         auto& before=last[p.pid];
-        if(before.payload)Check(p.counter==((before.counter+(p.payload?1:0))&15),"TS continuity counter gap/duplicate","ts-continuity");
-        if(p.payload){before.payload=true;before.counter=p.counter;}
+        const bool advances=p.payload || p.emptyPayload;
+        if(before.payload)Check(p.counter==((before.counter+(advances?1:0))&15),"TS continuity counter gap/duplicate","ts-continuity");
+        if(advances){before.payload=true;before.counter=p.counter;}
     }
 };
 inline uint64_t Timestamp(const uint8_t* b,unsigned prefix) {

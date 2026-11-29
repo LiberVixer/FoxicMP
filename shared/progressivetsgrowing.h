@@ -5,6 +5,7 @@
 #include "DSUtil/HarvesterTSGrowing.h"
 #include <string_view>
 namespace foxicmp { namespace progressive {
+enum class GrowingTsStorage { Default, SharedIndexBlocks };
 struct GrowingTsProfile {
     struct Pair {const char* video;const char* audio;const char* mode;};
     static constexpr Pair profiles[]={
@@ -36,7 +37,15 @@ inline const char* GrowingTsCodecCapabilities(){
     return R"({"ok":true,"version":1,"containerHint":"mpegts-growing","profiles":["growing-muxed-mpegts-h264-aac-lc","growing-mpegts-hevc-video","growing-mpegts-hevc-aac-lc","growing-mpegts-hevc-ac3","growing-mpegts-hevc-eac3","growing-mpegts-h264-he-aac","growing-mpegts-h264-ac3","growing-mpegts-h264-eac3","growing-mpegts-mpeg2-video","growing-mpegts-mpeg2-aac-lc","growing-separate-mpegts-h264-aac-lc"],"separateResources":true,"independentTrackEof":true,"decoderContainer":"fmp4","integrityRequired":true,"closedGopPublication":true,"singleProgram":true,"maxExtendedInputBytes":268435456,"maxAppendBytes":16777216,"heAacDeclaration":"explicit-adts-core-22050-or-24000","discontinuity":false,"clockRollover":false})";
 }
 class TsGrowingStream {
+    // Scratch used only while building a publication. Decoder reads continue
+    // to verify the pinned file on demand, including after a backwards seek.
+    struct VerifiedWindow {
+        static constexpr uint64_t Capacity=65536;
+        std::vector<char> bytes;
+        uint64_t offset=0;
+    };
     using Parser=harvester::ts::GrowingTransport;
+    const GrowingTsStorage storage;
     struct Parsing {
         std::array<Parser,2> transports{Parser(),Parser(true)};harvester::ts::Segment video;
         size_t videoBytes=0;std::array<std::shared_ptr<harvester::ts::AccessIndex>,2> index;
@@ -106,19 +115,58 @@ class TsGrowingStream {
     void exact(const std::string& id,uint64_t at,void* data,size_t count) {
         auto* out=static_cast<char*>(data);for(size_t n=0;n<count;){check();const auto part=(std::min)(size_t(65536),count-n);const auto r=source->read(id,at+n,out+n,part);Require(r.data() && r.bytes==part,"growingTs",r.reason.c_str(),r.data()?"source-truncated":r.code.c_str());n+=part;}check();
     }
-    std::vector<uint8_t> gather(const std::string& id,const harvester::ts::Pes& pes) {
+    void copyVerified(const std::string& id,uint64_t prefix,VerifiedWindow& window,
+                      uint64_t offset,uint8_t* out,size_t size) {
+        supported(offset<=prefix && size<=prefix-offset,"PES exceeds the confirmed TS prefix");
+        while(size){
+            check();
+            const auto base=offset-offset%VerifiedWindow::Capacity;
+            if(window.bytes.empty() || window.offset!=base){
+                window.offset=base;
+                window.bytes.resize(size_t((std::min)(VerifiedWindow::Capacity,prefix-base)));
+                exact(id,base,window.bytes.data(),window.bytes.size());
+            }
+            const auto inside=size_t(offset-base);
+            const auto count=(std::min)(size,window.bytes.size()-inside);
+            std::memcpy(out,window.bytes.data()+inside,count);
+            offset+=count;out+=count;size-=count;
+        }
+    }
+    std::vector<uint8_t> gather(const std::string& id,const harvester::ts::Pes& pes,
+                                VerifiedWindow* verified=nullptr,uint64_t prefix=0) {
+        if(verified){
+            std::vector<uint8_t> bytes(pes.size);
+            size_t at=0;
+            for(const auto& range:pes.payload){
+                supported(range.offset>=pes.transportOffset && range.offset<=pes.transportEnd &&
+                          range.size<=pes.transportEnd-range.offset && range.size<=bytes.size()-at,
+                          "Growing PES ranges exceed bounds");
+                copyVerified(id,prefix,*verified,range.offset,bytes.data()+at,range.size);
+                at+=range.size;
+            }
+            supported(at==bytes.size(),"Incomplete growing payload ranges");
+            return bytes;
+        }
         std::vector<uint8_t> bytes(pes.size),window(65536);size_t at=0,n=0;uint64_t start=0;
         for(const auto& range:pes.payload){supported(range.offset>=pes.transportOffset && range.offset<=pes.transportEnd && range.size<=pes.transportEnd-range.offset && range.size<=bytes.size()-at,"Growing PES ranges exceed bounds");size_t copied=0;
             while(copied<range.size){const auto pos=uint64_t(range.offset)+copied;if(!n || pos<start || pos-start>=n){start=pos;n=size_t((std::min)(uint64_t(65536),uint64_t(pes.transportEnd)-pos));exact(id,pos,window.data(),n);}const auto count=(std::min)(range.size-copied,n-size_t(pos-start));std::memcpy(bytes.data()+at,window.data()+size_t(pos-start),count);at+=count;copied+=count;}}
         supported(at==bytes.size(),"Incomplete growing payload ranges");return bytes;
     }
-    void accept(Parsing& p,const Parser& transport,unsigned kind,harvester::ts::Segment batch,const Published& state) {
+    void accept(Parsing& p,const Parser& transport,unsigned kind,harvester::ts::Segment batch,const Published& state,
+                VerifiedWindow* verified) {
         if(batch.packets.empty())return;
-        const auto& program=transport.program(kind);if(!p.index[kind])p.index[kind]=std::make_shared<harvester::ts::AccessIndex>(program,size_t(transport.initEnd()),origin(state.model));
-        auto next=harvester::ts::AccessPes(program,batch,[&](const harvester::ts::Pes& unit){return gather(state.resources[kind],unit);},origin(state.model),p.index[kind]->configuration(),kind==1 && std::string_view(state.profile->audio)=="he-aac");
+        const auto& program=transport.program(kind);
+        const bool shareBlocks=storage==GrowingTsStorage::SharedIndexBlocks;
+        if(!p.index[kind])p.index[kind]=std::make_shared<harvester::ts::AccessIndex>(
+            program,size_t(transport.initEnd()),origin(state.model),shareBlocks);
+        auto next=harvester::ts::AccessPes(program,batch,[&](const harvester::ts::Pes& unit){return gather(state.resources[kind],unit,verified,state.prefix[kind]);},
+            origin(state.model),p.index[kind]->configuration(),kind==1 && std::string_view(state.profile->audio)=="he-aac",
+            true,harvester::ts::CacheAvcPacketSize || shareBlocks);
         supported(next.start>=(kind?-10000000:0) && (!p.index[kind]->samples().empty() || next.start<=(kind?112:10000000)),"Growing track must start near timeline zero");
         supported(next.end<=state.model.duration || uint64_t(next.end)-uint64_t(state.model.duration)<=uint64_t(harvester::ts::ClockTolerance),"Growing packet exceeds declared duration");
-        uint64_t end=0;for(const auto& unit:batch.packets)end=(std::max)(end,uint64_t(unit.transportEnd));p.index[kind]->appendParsed(std::move(next),end);check();
+        uint64_t end=0;for(const auto& unit:batch.packets)end=(std::max)(end,uint64_t(unit.transportEnd));
+        const bool alignAacClock=kind==1 && !state.separate && next.config.type==0x0f && !next.config.heAac;
+        p.index[kind]->appendParsed(std::move(next),end,alignAacClock);check();
     }
     void materialize(Published& next,const Published* old) {
         auto p=old?std::make_shared<Parsing>(*old->parser):std::make_shared<Parsing>();
@@ -133,10 +181,13 @@ class TsGrowingStream {
             const auto position=transport.parsedBytes()+transport.pendingPacketBytes();
             supported(next.prefix[input]>=position && next.prefix[input]-position<=harvester::ts::MaxSegmentBytes,
                       "Publish growing bytes in increments of at most 16 MiB per resource");
+            VerifiedWindow readWindow;
+            auto* verified=harvester::ts::CacheAvcPacketSize || storage==GrowingTsStorage::SharedIndexBlocks
+                ? &readWindow : nullptr;
             const auto flushVideo=[&]{
                 if(p->video.packets.empty())return;
                 supported(transport.hasClock(),"Growing video GOP needs a PCR");
-                accept(*p,transport,0,std::move(p->video),next);p->video={};p->videoBytes=0;
+                accept(*p,transport,0,std::move(p->video),next,verified);p->video={};p->videoBytes=0;
             };
             const auto verifyProgram=[&]{
                 const auto video=input==1?0:GrowingTsProfile::Type(next.profile->video);
@@ -148,9 +199,9 @@ class TsGrowingStream {
                 verifyProgram();
                 if(kind){
                     harvester::ts::Segment batch;batch.packets.push_back(std::move(unit));
-                    accept(*p,transport,1,std::move(batch),next);return;
+                    accept(*p,transport,1,std::move(batch),next,verified);return;
                 }
-                const auto bytes=gather(next.resources[0],unit);
+                const auto bytes=gather(next.resources[0],unit,verified,next.prefix[0]);
                 const auto boundary=harvester::ts::VideoBoundary(transport.program(0).streamType,{bytes.data(),bytes.size()});
                 if(boundary)flushVideo();
                 supported(!p->video.packets.empty() || boundary,"Growing video must begin at a closed random-access point");
@@ -178,7 +229,9 @@ public:
     using Status=TsResourceStream::Status;using Packet=TsResourceStream::Packet;
     static bool Declared(const std::string& json){const auto d=catalog_detail::Json(json,harvester::MaxManifestBytes,"$");if(d.HasMember("tracks") && d["tracks"].IsArray())for(const auto& t:d["tracks"].GetArray())if(t.IsObject() && t.HasMember("containerHint") && t["containerHint"].IsString() && std::string(t["containerHint"].GetString(),t["containerHint"].GetStringLength())=="mpegts-growing")return true;return false;}
     static void CheckProfile(const std::string& json){plan(Parse(json));}
-    TsGrowingStream(const std::filesystem::path& root,const std::filesystem::path& receipts,const std::string& json):registry(receipts){auto next=plan(Parse(json));source=std::make_shared<ResourceSource>(root,receipts,json);try{materialize(*next,nullptr);current=std::move(next);}catch(const harvester::ts::Error& e){cleanup();throw Error(e.code.c_str(),"growingTs",e.what());}catch(const Error&){cleanup();throw;}catch(const std::exception& e){cleanup();throw Error("unsupported_media","growingTs",e.what());}}
+    TsGrowingStream(const std::filesystem::path& root,const std::filesystem::path& receipts,const std::string& json,
+                    GrowingTsStorage indexStorage=GrowingTsStorage::Default)
+        :storage(indexStorage),registry(receipts){auto next=plan(Parse(json));source=std::make_shared<ResourceSource>(root,receipts,json);try{materialize(*next,nullptr);current=std::move(next);}catch(const harvester::ts::Error& e){cleanup();throw Error(e.code.c_str(),"growingTs",e.what());}catch(const Error&){cleanup();throw;}catch(const std::exception& e){cleanup();throw Error("unsupported_media","growingTs",e.what());}}
     ~TsGrowingStream(){cancel();cleanup();}
     void cancel(){cancelled.store(true);if(source)source->cancel();}
     void publish(const std::string& json){
@@ -263,7 +316,11 @@ public:
     using Status=TsResourceStream::Status;using Packet=TsResourceStream::Packet;
     static bool Declared(const std::string& json){return TsGrowingStream::Declared(json) || TsResourceStream::Declared(json);}
     static void CheckProfile(const std::string& json){if(TsGrowingStream::Declared(json))TsGrowingStream::CheckProfile(json);else TsResourceStream::CheckProfile(json);}
-    TsPlaybackInput(const std::filesystem::path& root,const std::filesystem::path& registry,const std::string& json){if(TsGrowingStream::Declared(json))growing=std::make_unique<TsGrowingStream>(root,registry,json);else segments=std::make_unique<TsResourceStream>(root,registry,json);}
+    TsPlaybackInput(const std::filesystem::path& root,const std::filesystem::path& registry,const std::string& json,
+                    GrowingTsStorage storage=GrowingTsStorage::Default) {
+        if(TsGrowingStream::Declared(json))growing=std::make_unique<TsGrowingStream>(root,registry,json,storage);
+        else segments=std::make_unique<TsResourceStream>(root,registry,json);
+    }
     bool isGrowing() const{return bool(growing);}
     bool isMuxed() const{return growing?growing->isMuxed():segments->isMuxed();}
     const GrowingTsProfile::Pair& profile() const{return growing?growing->profile():GrowingTsProfile::profiles[0];}

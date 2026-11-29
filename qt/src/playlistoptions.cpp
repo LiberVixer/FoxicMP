@@ -113,8 +113,17 @@ void Window::updatePlaylistChapters() {
                                   .value("chapters")
                                   .toList()
                             : QVariantList{};
-  timeline->chapters =
-      chapters.isEmpty() ? player->get("chapter-list").toList() : chapters;
+  // A damaged QuickTime text-track clock can overwrite valid Nero chpl times
+  // in libavformat's merged chapter list. Use the complete independent table
+  // consistently for markers, menu, hover/status and previous/next navigation.
+  const auto decoded = player->get("chapter-list").toList();
+  // Nero tables are limited to 255 entries. Do not truncate a richer decoder
+  // list (for example an audiobook with more than 255 QuickTime chapters).
+  const auto embedded = !progressive && !stdinPlayback && !preparedPlayback &&
+                                !localMp4Chapters.isEmpty() &&
+                                localMp4Chapters.size() >= decoded.size()
+                            ? localMp4Chapters : decoded;
+  timeline->chapters = chapters.isEmpty() ? embedded : chapters;
   if(progressive) {
     const auto metadata=progressive->playbackDetails().value("metadata").toObject();
     if(metadata.contains("chapters")) {
@@ -131,7 +140,7 @@ void Window::updatePlaylistChapters() {
   refreshChapters();
 }
 bool Window::changeChapter(int direction, double backThreshold) {
-  const double now = progressive ? pos : player->get("time-pos").toDouble();
+  const double now = progressive ? pos : seekClockPosition(player->get("time-pos").toDouble());
   double target = -1;
   if (direction > 0) {
     for (const auto &chapter : timeline->chapters) {

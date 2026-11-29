@@ -80,14 +80,6 @@ BEGIN_MESSAGE_MAP(CPPageFullscreen, CPPageBase)
 	ON_UPDATE_COMMAND_UI(IDC_EDIT2, OnUpdateFullscreenRes)
 	ON_UPDATE_COMMAND_UI(IDC_SPIN2, OnUpdateFullscreenRes)
 
-	ON_UPDATE_COMMAND_UI(IDC_CHECK4, OnUpdateShowBarsWhenFullScreen)
-	ON_UPDATE_COMMAND_UI(IDC_EDIT1, OnUpdateShowBarsWhenFullScreenTimeOut)
-
-	ON_UPDATE_COMMAND_UI(IDC_STATIC1, OnUpdateStatic1)
-	ON_UPDATE_COMMAND_UI(IDC_STATIC2, OnUpdateStatic2)
-
-	ON_UPDATE_COMMAND_UI(IDC_SPIN1, OnUpdateTimeout)
-	ON_UPDATE_COMMAND_UI(IDC_EDIT1, OnUpdateTimeout)
 
 	ON_BN_CLICKED(IDC_BUTTON2, OnRemove)
 	ON_UPDATE_COMMAND_UI(IDC_BUTTON2, OnUpdateRemove)
@@ -119,6 +111,13 @@ BOOL CPPageFullscreen::OnInitDialog()
 	m_edtTimeOut						= s.nShowBarsWhenFullScreenTimeOut;
 	m_edtTimeOut.SetRange(-1, 10);
 	m_nTimeOutCtrl.SetRange(-1, 10);
+	const bool russian = s.iCurrentLanguage == CMPlayerCApp::GetLanguageIndex(ID_LANGUAGE_RUSSIAN);
+	GetDlgItem(IDC_CHECK4)->SetWindowTextW(russian
+		? L"Показывать панель при наведении на нижний край"
+		: L"Show controls at the bottom edge");
+	GetDlgItem(IDC_STATIC2)->SetWindowTextW(russian
+		? L"Задержка скрытия курсора (минимум 2 с)"
+		: L"Cursor hide delay (minimum 2 s)");
 	m_bExitFullScreenAtTheEnd			= s.fExitFullScreenAtTheEnd;
 	m_bExitFullScreenAtFocusLost		= s.fExitFullScreenAtFocusLost;
 	m_edDMChangeDelay					= s.iDMChangeDelay;
@@ -395,36 +394,10 @@ void CPPageFullscreen::OnUpdateFullscreenRes(CCmdUI* pCmdUI)
 	pCmdUI->Enable(m_bEnableAutoMode);
 }
 
-void CPPageFullscreen::OnUpdateShowBarsWhenFullScreen(CCmdUI* pCmdUI)
-{
-	pCmdUI->Enable(!AfxGetAppSettings().ExclusiveFSAllowed());
-}
-
-void CPPageFullscreen::OnUpdateShowBarsWhenFullScreenTimeOut(CCmdUI* pCmdUI)
-{
-	pCmdUI->Enable(!AfxGetAppSettings().ExclusiveFSAllowed());
-}
-
-void CPPageFullscreen::OnUpdateStatic1(CCmdUI* pCmdUI)
-{
-	pCmdUI->Enable(!AfxGetAppSettings().ExclusiveFSAllowed());
-}
-
-void CPPageFullscreen::OnUpdateStatic2(CCmdUI* pCmdUI)
-{
-	pCmdUI->Enable(!AfxGetAppSettings().ExclusiveFSAllowed());
-}
-
 void CPPageFullscreen::OnUpdateFullScrCombo()
 {
 	ModesUpdate();
 	SetModified();
-}
-
-void CPPageFullscreen::OnUpdateTimeout(CCmdUI* pCmdUI)
-{
-	UpdateData();
-	pCmdUI->Enable(m_bShowBarsWhenFullScreen);
 }
 
 void CPPageFullscreen::ModesUpdate()

@@ -43,6 +43,30 @@ class DebianPortableTest(unittest.TestCase):
             launcher.stage_payload(source, target)
             self.assertEqual((target / '.payload-id').read_text(), 'new')
 
+    def test_same_payload_repairs_missing_exe_and_worker(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / 'system'
+            target = Path(temp) / 'app'
+            source.mkdir()
+            (source / '.payload-id').write_text('same version')
+            missing = ('foxicmp-qt', 'foxicmp-remux-stream-worker')
+            for name in missing:
+                path = source / name
+                path.write_text(name)
+                path.chmod(0o755)
+            (source / 'LICENSE.txt').write_text('license')
+            launcher.stage_payload(source, target)
+            (target / 'FoxicMPQt.ini').write_text('personal profile')
+            license_inode = (target / 'LICENSE.txt').stat().st_ino
+            for name in missing:
+                (target / name).unlink()
+            launcher.stage_payload(source, target)
+            for name in missing:
+                self.assertEqual((target / name).read_text(), name)
+                self.assertEqual((target / name).stat().st_mode & 0o777, 0o755)
+            self.assertEqual((target / 'LICENSE.txt').stat().st_ino, license_inode)
+            self.assertEqual((target / 'FoxicMPQt.ini').read_text(), 'personal profile')
+
     def test_personal_profile_in_payload_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             source = Path(temp) / 'system'; source.mkdir()

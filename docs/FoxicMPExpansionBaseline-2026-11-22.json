@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-22",
+  "purpose": "Planning baseline before importing FX-01..FX-14; no new runtime tests",
+  "commit": "6a6478b661bbcb14265288130ec53212efbd1012",
+  "dirty": true,
+  "workingDiff": {
+    "path": "_bin/expansion-baseline-2026-11-22/working-tree.patch",
+    "sha256": "97821d8c0bd1b1d3f10bf5b20809e4bbd53560f908d7399b0ff8646841a27354"
+  },
+  "dirtyFiles": [
+    {
+      "path": "docs/FoxicMPFamilyMatrix.md",
+      "bytes": 238106,
+      "sha256": "b99ed84ddabf6805e0830d5d40ea47111eb4827ee4501f76953cada1e1e86c03"
+    },
+    {
+      "path": "docs/FoxicMPWorkChecklist.md",
+      "bytes": 202247,
+      "sha256": "b0685237e8c15d02f329d0f73856fea528955a8ba811c099c5cd36a0446234ca"
+    },
+    {
+      "path": "docs/FoxicMPWorkLastReport.json",
+      "bytes": 205987,
+      "sha256": "346948b911c22f542a5b2ca6cb1bc5240d7e663b98e1aba734290fda94fae8a6"
+    },
+    {
+      "path": "docs/FoxicMPWorkRegistry.json",
+      "bytes": 340127,
+      "sha256": "5270662678f1d9976ba017c7c5d3d5dcab13081049da9113ba7aa0e210a9cdcd"
+    },
+    {
+      "path": "docs/FoxicMPWorkRemaining.md",
+      "bytes": 60583,
+      "sha256": "dfaaf26b9412ccddcaf87e939fcae7109dabecba50dbc0dc90f0b168b358c204"
+    },
+    {
+      "path": "docs/HarvesterPublicIntegration-2026-11-21.md",
+      "bytes": 9431,
+      "sha256": "2b2b5fe343d57a2fc494350d76f8b42e571bf2f4585aef1ca13caad5acf8a230"
+    },
+    {
+      "path": "docs/ProgressiveAdditionalMp4WebmLayouts.md",
+      "bytes": 7720,
+      "sha256": "7532315867ef410b8313a6a73ec634a0755519d900c8f6a3043d1b195ca58a3a"
+    },
+    {
+      "path": "docs/ProgressiveLongSrtValidation-2026-11-21.md",
+      "bytes": 4981,
+      "sha256": "adff9a826f360ade9c6c152dd0a27e26214f58fddeb93dad8d7c5ac7e80aae97"
+    },
+    {
+      "path": "docs/ProgressiveOptionalSrt.md",
+      "bytes": 5619,
+      "sha256": "a607fb3898454c1e9cb9e97e9841312cd549cd7121b07abece5a442052fc72c2"
+    },
+    {
+      "path": "docs/ProgressivePublicServices-2026-11-21.md",
+      "bytes": 11268,
+      "sha256": "41789592ea383630d8396282399e76090094dea001745df69c148f20b506e86d"
+    },
+    {
+      "path": "docs/ProgressiveRequiredMediaMatrix.json",
+      "bytes": 175541,
+      "sha256": "bf03aa91e7c8ed55b6a41f61b1248189a3c3a7f89bb7f979fb88184f53d7049a"
+    },
+    {
+      "path": "docs/work-reports/20261121T044640320285Z.json",
+      "bytes": 1164,
+      "sha256": "0df6942a1181243bc33085a274ac211e3131e3908de1ab8917a108b91208c098"
+    },
+    {
+      "path": "docs/work-reports/20261121T051813002524Z.json",
+      "bytes": 1164,
+      "sha256": "e7445cff0abc17ee84920156e6d5c3c7985c0f164f41030bb9bc135e2f0b405b"
+    },
+    {
+      "path": "docs/work-reports/20261121T071004059653Z.json",
+      "bytes": 1164,
+      "sha256": "68753c5282c0dc31110b075ad356abd2e49922d5f15547a9b5e96c9a025acf09"
+    },
+    {
+      "path": "docs/work-reports/20261121T072438115473Z.json",
+      "bytes": 1164,
+      "sha256": "53bd1a323791ce7722db726d6b37182e52981c29234b431dc8fc731aa218fa3e"
+    },
+    {
+      "path": "docs/work-reports/20261121T103822329434Z.json",
+      "bytes": 1164,
+      "sha256": "b94af13cfc33264aecb15a4e17ab70fff2afba6f15902d461484472296f2d0fe"
+    },
+    {
+      "path": "qt/CMakeLists.txt",
+      "bytes": 146802,
+      "sha256": "8b159dfb67b5271699f2ee8cb8f173ce36332095aaff3e94d395f55b38e2e9e2"
+    },
+    {
+      "path": "qt/src/progressiveplayback.cpp",
+      "bytes": 39857,
+      "sha256": "cbcd582f8503a0d4ff1ba56bbc1dfaee5b73810bfa6ab89dde31aafce1fefd56"
+    },
+    {
+      "path": "qt/src/progressivesource.h",
+      "bytes": 4870,
+      "sha256": "f76814b8fea1d5d3a2491158a3646ddcc9d080104772b414f82da8a853dd0597"
+    },
+    {
+      "path": "qt/src/progressivesource_common.cpp",
+      "bytes": 15615,
+      "sha256": "d906f9947e8f9b6139921ac31c13992b07663c15e5a7458c3701fe285d86c40f"
+    },
+    {
+      "path": "shared/progressivefmp4bridge.h",
+      "bytes": 98405,
+      "sha256": "13ea452cf55193f43e2356eefba36f29ad6a40e437d0e7cc28fba551c828a71d"
+    },
+    {
+      "path": "shared/progressivemp4indexprobe.h",
+      "bytes": 2772,
+      "sha256": "a9c1b356ee3be2e081f9d76504fdeba82afbac494deeab7c73a471380378a4df"
+    },
+    {
+      "path": "shared/progressivemuxscalar.h",
+      "bytes": 16340,
+      "sha256": "1b3545e6d5dcecdc9c40b81b756313be4e3fd1ef9ca87831d425c5649d693abb"
+    },
+    {
+      "path": "shared/progressivesubtitles.h",
+      "bytes": 5976,
+      "sha256": "8e568822b3d7439641f5c396e3fb7feb4038efa9ebab965a90a6b117eb420f4e"
+    },
+    {
+      "path": "shared/progressivetsgrowing.h",
+      "bytes": 23966,
+      "sha256": "c92a985e00a3a08e2537351974f9af29378fa7b05c75b5cd739f379450c775c9"
+    },
+    {
+      "path": "src/DSUtil/HarvesterMP4IndexLocator.h",
+      "bytes": 3863,
+      "sha256": "7e5a65598c39ee6632ba6d29989348babd8f5566ea06610dccbd778fc4e8ae1e"
+    },
+    {
+      "path": "src/DSUtil/HarvesterMP4IndexedMux.h",
+      "bytes": 26427,
+      "sha256": "5673caf3937441d6becf0d7a76ed4912528700524fa564282efb8adfeae969da"
+    },
+    {
+      "path": "src/DSUtil/HarvesterTS.h",
+      "bytes": 20764,
+      "sha256": "fae4993e8f22353388f4a439a620e19f0485a6d6cb277a680a078c4b748d19b2"
+    },
+    {
+      "path": "src/DSUtil/HarvesterTSCodec.h",
+      "bytes": 38326,
+      "sha256": "7cdb0047887e9a3e8859b9b3ae1786e0844dd09dac9eb36da8ed4557d02c64aa"
+    },
+    {
+      "path": "src/DSUtil/HarvesterTSGrowing.h",
+      "bytes": 5075,
+      "sha256": "8ec46c5840be59ae5d5d1912c47035c85811d9a0137084ff52f0c478946e219d"
+    },
+    {
+      "path": "tests/progressive_additional_mp4_test.py",
+      "bytes": 8831,
+      "sha256": "8fed5c76e6dcfd3567de23869b88829d252d80bce8c95a9d8e227bae5982443e"
+    },
+    {
+      "path": "tests/progressive_growing_ts_conformance.py",
+      "bytes": 18392,
+      "sha256": "270d2ac69123537dba6c0e53722285c5a555ef0d3a3fa32d0cdd4d3d2c897753"
+    },
+    {
+      "path": "tests/progressive_long_srt_test.cpp",
+      "bytes": 4140,
+      "sha256": "e7a30cf5ea16575b497bd6825eae05049581ba8ab232d9f56f5727966585655f"
+    },
+    {
+      "path": "tools/harvester_linux/HANDOFF.ru.md",
+      "bytes": 9510,
+      "sha256": "45de7e87880adfd3177e040bdd7fd56f001b67b8fb43d49bed864b37eb71c7d1"
+    },
+    {
+      "path": "tools/harvester_linux/README.ru.md",
+      "bytes": 5231,
+      "sha256": "af9a759c6201782ecad2ba792bf86a4b065d14f1a75fef655181f26ced3e44eb"
+    },
+    {
+      "path": "tools/harvester_linux/session-example.json",
+      "bytes": 1915,
+      "sha256": "29bfe5c03a6d05c79d2ddbdecf4298552d04b4e5e238ea8fcccc63a5dff013d6"
+    },
+    {
+      "path": "tools/harvester_linux/test_youtube_134_140.py",
+      "bytes": 17035,
+      "sha256": "32f2f399cfac558006dc4fb475bfcac8110916ea754f7761f92956c3ed3bb215"
+    },
+    {
+      "path": "tools/package_harvester_linux.py",
+      "bytes": 1950,
+      "sha256": "b7cf5313006d9222c599d920399d40511e30c149c0d9db17c0ff016f5195f34f"
+    }
+  ],
+  "received": [
+    {
+      "source": "/home/redmin/YTD/docs/foxicmp-expansion-spec-20261122-ru.md",
+      "copy": "docs/foxicmp-expansion-spec-20261122-ru.md",
+      "sha256": "be9dca1025b258efc9ae4aa3ae8d0e2147c5a826cf009e57699ac22bc933b60d"
+    },
+    {
+      "source": "/home/redmin/YTD/docs/foxicmp-linux-integration-20261121.md",
+      "copy": "docs/foxicmp-linux-integration-20261121.md",
+      "sha256": "15857d30130a77261b2790c0160ac949ff4917bca4f38a52a689c8aee45b3ed6"
+    }
+  ],
+  "limitations": [
+    "Local snapshot contains uncommitted prior work; HEAD alone does not identify the tested builds.",
+    "Full regression baseline for all three editions is still open, not established by this inventory.",
+    "Runtime statements in the received report are attributed evidence; no new playback runs performed."
+  ]
+}

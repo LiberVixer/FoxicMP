@@ -29,7 +29,11 @@ struct StreamInput {
  }
  static int read(void* opaque,uint8_t* data,int count) noexcept {auto& s=*static_cast<StreamInput*>(opaque);try{
   need(count>0,"invalid-backend-read");count=(std::min)(count,65536);
-  for(;;){if(interrupt(opaque)){if(s.failure.empty())s.failure="stream-time-limit";return AVERROR_EXIT;}need(s.readBytes+uint64_t(count)<=InputLimit,"backend-byte-limit");
+  for(;;){if(interrupt(opaque)){if(s.failure.empty())s.failure="stream-time-limit";return AVERROR_EXIT;}
+   // Completion can be published while the last data reply is in flight.
+   // Synchronize it explicitly at the known end; EOF alone is not proof.
+   if(s.at==s.length && !s.complete){s.wait("source-complete",0);continue;}
+   need(s.readBytes+uint64_t(count)<=InputLimit,"backend-byte-limit");
    std::cout<<"{\"io\":\"read\",\"offset\":\""<<s.at<<"\",\"length\":"<<count<<"}"<<std::endl;auto d=receive(140000);auto c=code(d);
    if(c=="waiting-range"){s.wait("waiting-range",unsigned(count));continue;}
    need(c!="cancelled","cancelled");

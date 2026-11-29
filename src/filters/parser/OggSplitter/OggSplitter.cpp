@@ -611,7 +611,8 @@ void COggSplitterFilter::DemuxSeek(REFERENCE_TIME rt)
 		__int64 seekpos   = 0;
 
 		const bool bHasVideo = m_bitstream_serial_number_Video != DWORD_MAX;
-		const REFERENCE_TIME rtmax = rt - UNITS * (bHasVideo ? 4 : 0);
+		// Preroll before the first page must not search negative timestamps.
+		const REFERENCE_TIME rtmax = std::max<REFERENCE_TIME>(0, rt - UNITS * (bHasVideo ? 4 : 0));
 
 		m_pFile->Seek(currpos);
 
@@ -642,9 +643,14 @@ void COggSplitterFilter::DemuxSeek(REFERENCE_TIME rt)
 		};
 
 		REFERENCE_TIME rtSeek = ReadPage();
-		while (rtSeek > rtmax) {
-			REFERENCE_TIME dt = std::max(rtSeek - rtmax, UNITS);
-			currpos -= CalcPos(dt);
+		while (rtSeek != INVALID_TIME && rtSeek > rtmax) {
+			if (currpos <= 0) {
+				m_pFile->Seek(0);
+				return;
+			}
+			const REFERENCE_TIME dt = std::max(rtSeek - rtmax, UNITS);
+			const __int64 step = std::max<__int64>(CalcPos(dt), 1);
+			currpos = std::max<__int64>(0, currpos - step);
 
 			m_pFile->Seek(currpos);
 			rtSeek = ReadPage();
@@ -660,6 +666,10 @@ void COggSplitterFilter::DemuxSeek(REFERENCE_TIME rt)
 		REFERENCE_TIME savedrt = rtSeek;
 		for (;;) {
 			rtSeek = ReadPage();
+			// EOF is a terminal result, not another page before the target.
+			if (rtSeek == INVALID_TIME) {
+				break;
+			}
 			if (rtSeek < rtmax) {
 				savedpos = seekpos;
 				savedrt = rtSeek;

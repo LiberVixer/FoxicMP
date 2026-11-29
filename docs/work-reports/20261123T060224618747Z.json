@@ -1,0 +1,66 @@
+{
+  "reportedAtUtc": "2026-11-23T06:02:24.618524+00:00",
+  "levels": {
+    "1": {
+      "total": 26,
+      "done": 6,
+      "remaining": 20,
+      "active": 17,
+      "blocked": 2,
+      "deferred": 1
+    },
+    "2": {
+      "total": 268,
+      "done": 181,
+      "remaining": 87,
+      "active": 71,
+      "blocked": 7,
+      "deferred": 9
+    },
+    "3": {
+      "total": 361,
+      "done": 163,
+      "remaining": 198,
+      "active": 180,
+      "blocked": 13,
+      "deferred": 5
+    }
+  },
+  "total": {
+    "total": 655,
+    "done": 350,
+    "remaining": 305,
+    "active": 268,
+    "blocked": 22,
+    "deferred": 15
+  },
+  "leaves": {
+    "total": 545,
+    "done": 329,
+    "remaining": 216,
+    "active": 191,
+    "blocked": 13,
+    "deferred": 12
+  },
+  "changes": {
+    "added": [],
+    "removed": [],
+    "closed": [],
+    "reopened": [],
+    "moved": [],
+    "retitled": [],
+    "addedByLevel": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+    },
+    "addedByType": {},
+    "closedByLevel": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+    }
+  },
+  "definitions": {},
+  "registrySha256": "a8640054ea7ad91a9dfd40cedb57de0aa5b2213ea5355df579e933b5c2aabf2d"
+}

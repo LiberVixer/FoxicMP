@@ -87,6 +87,7 @@ class TsMp4Bridge {
     struct Track {std::string id,init;tsmp4::Bytes initialization;std::vector<tsmp4::Entry> entries;uint64_t bytes=0,bias=0;int64_t decodeOrigin=0;};
     struct Published {Snapshot model;std::array<Track,2> tracks;harvester::Snapshot legacy;};
     TsPlaybackInput input;
+    const bool useIndexedPacketSizes;
     std::shared_ptr<const Published> current;
     std::mutex publication;
     std::atomic<bool> fatal{false};
@@ -112,12 +113,23 @@ class TsMp4Bridge {
                     track.bias=uint64_t((std::max)(int64_t(0),-track.decodeOrigin));track.initialization=tsmp4::Initialization(config,legacy.duration,track.bias);track.bytes=track.initialization.size();
                 }
                 for(size_t i=track.entries.size();i<units.size();++i) {
-                    const auto bytes=tsmp4::Payload(input.sample(kind,i),!kind && config.type!=0x02);
+                    const bool annexb=!kind && config.type!=0x02;
+                    size_t payloadSize=0;
+                    // The transport index already verified the payload ranges
+                    // and computed AVC length-prefix sizes. Read and verify
+                    // the actual payload when the decoder requests it.
+                    if(useIndexedPacketSizes && !annexb) {
+                        for(const auto& range:units[i].payload)payloadSize+=range.size;
+                    } else if(useIndexedPacketSizes && units[i].lengthPrefixedBytes) {
+                        payloadSize=units[i].lengthPrefixedBytes;
+                    } else {
+                        payloadSize=tsmp4::Payload(input.sample(kind,i),annexb).size();
+                    }
                     const auto start=kind?int64_t(i*config.samplesPerAudio):harvester::ts::Cadence(config,i);
                     const auto end=kind?start+config.samplesPerAudio:harvester::ts::Cadence(config,i+1);
                     const auto decode=harvester::AddTime(track.decodeOrigin,start);const auto pts=kind?decode:units[i].sample.start;const auto composition=pts-decode;
-                    tsmp4::Check(end>start && uint64_t(end-start)<=UINT32_MAX && composition>=INT32_MIN && composition<=INT32_MAX && bytes.size()<=UINT32_MAX && bytes.size() && track.bytes<=MaxByte-tsmp4::HeaderBytes-bytes.size(),"TS packet cannot be represented as bounded fMP4");
-                    track.entries.push_back({track.bytes,uint32_t(bytes.size()),uint32_t(end-start),decode,int32_t(composition),units[i].sample.sync});track.bytes+=tsmp4::HeaderBytes+bytes.size();
+                    tsmp4::Check(end>start && uint64_t(end-start)<=UINT32_MAX && composition>=INT32_MIN && composition<=INT32_MAX && payloadSize<=UINT32_MAX && payloadSize && track.bytes<=MaxByte-tsmp4::HeaderBytes-payloadSize,"TS packet cannot be represented as bounded fMP4");
+                    track.entries.push_back({track.bytes,uint32_t(payloadSize),uint32_t(end-start),decode,int32_t(composition),units[i].sample.sync});track.bytes+=tsmp4::HeaderBytes+payloadSize;
                 }
             }
             auto& mapped=legacy.tracks[kind];mapped.path=(input.isGrowing() || input.isMuxed())?(kind?"audio.fmp4":"video.fmp4"):next->model.resources.at(track.init).name;mapped.container=kind?"m4a":"mp4";mapped.initializationReady=!track.initialization.empty();mapped.fragmented=true;mapped.required=true;mapped.available=track.bytes;mapped.total=ready.trackComplete[kind]?track.bytes:0;mapped.state=State(declared.state);
@@ -143,7 +155,16 @@ class TsMp4Bridge {
         check();Require(copied==wanted,"tsMp4","Incomplete remux read","source-truncated");if(wanted)std::memcpy(data,out.data(),wanted);return {"data","Verified TS remux bytes",wanted};
     }
 public:
-    TsMp4Bridge(const std::filesystem::path& root,const std::filesystem::path& registry,const std::string& json):input(root,registry,json){rebuild();const auto s=snapshot();Require(s.tracks[0].initializationReady && (s.tracks.size()==1 || s.tracks[1].initializationReady),"tsMp4","Wait for the first complete TS GOP and required audio","waiting_initialization");}
+    TsMp4Bridge(const std::filesystem::path& root,const std::filesystem::path& registry,const std::string& json,
+                GrowingTsStorage storage=GrowingTsStorage::Default)
+        :input(root,registry,json,storage),
+         useIndexedPacketSizes(harvester::ts::CacheAvcPacketSize ||
+                               (storage==GrowingTsStorage::SharedIndexBlocks && input.isGrowing())) {
+        rebuild();
+        const auto s=snapshot();
+        Require(s.tracks[0].initializationReady && (s.tracks.size()==1 || s.tracks[1].initializationReady),
+                "tsMp4","Wait for the first complete TS GOP and required audio","waiting_initialization");
+    }
     harvester::Snapshot snapshot() const {return std::atomic_load(&current)->legacy;}
     std::vector<BoundResource> bindings() const {return input.bindings();}
     bool usesCatalog() const {return input.usesCatalog();}

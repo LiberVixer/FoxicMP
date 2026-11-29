@@ -1,4 +1,4 @@
-# FoxicMP 0.2.0
+# FoxicMP
 
 FoxicMP — свободный аудио- и видеоплеер в трёх самостоятельных редакциях.
 Windows Classic сохраняет MFC/DirectShow и основу [MPC-BE](https://github.com/Aleksoid1978/MPC-BE).
@@ -14,7 +14,18 @@ Classic использует оранжево-синюю лису, Qt — ора
 редакции содержит её платформу и подпись **#LiberVixer**.
 Имена EXE и INI сохранены для совместимости. [Правила оформления](branding/README.md).
 
-## Скачать 0.2.0
+## Выпуск 0.2.1
+
+Три редакции x64 доступны в одном выпуске. Для Windows Classic и Windows Qt
+подготовлены MSI, EXE и portable ZIP. Для Linux Mint 22.x — DEB и TAR.GZ.
+Для предпросмотра Harvester используются Classic на Windows и Qt на Linux.
+
+[Скачать 0.2.1](https://github.com/LiberVixer/FoxicMP/releases/tag/v0.2.1) ·
+[Заметки выпуска](docs/ReleaseNotes-0.2.1.md) ·
+[Аудит](docs/FoxicMPFamilyAudit-2026-11-29.ru.md) ·
+[Подключение Harvester](docs/FoxicMPHarvester-0.2.1.ru.md).
+
+## Архив выпуска 0.2.0
 
 | Редакция | Установщики | Portable |
 | --- | --- | --- |
@@ -43,7 +54,7 @@ Windows MSI/EXE по умолчанию устанавливает отдель�
 Для Linux Mint 22.x можно установить `.deb` вместе с зависимостями:
 
 ```sh
-sudo apt install ./foxiqmp-qt_0.2.0-1_amd64.deb
+sudo apt install ./foxiqmp-qt_0.2.1-1_amd64.deb
 ```
 
 Запуск — из меню или командой `foxiqmp-qt`. При первом запуске создаётся

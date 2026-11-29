@@ -29,6 +29,7 @@
 #include "DSUtil/FileHandle.h"
 #include "DSUtil/SysVersion.h"
 #include "DSUtil/std_helper.h"
+#include "DSUtil/text.h"
 #include "filters/switcher/AudioSwitcher/IAudioSwitcherFilter.h"
 #include "AppSettings.h"
 #include "DSUtil/HTTPAsync.h"

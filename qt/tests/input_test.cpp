@@ -13,6 +13,7 @@
 #include <QDBusObjectPath>
 #include <QDBusPendingCallWatcher>
 #include <QDBusVariant>
+#include <QLibrary>
 #include <QProcess>
 #include <QScopeGuard>
 #include <QtTest>
@@ -299,6 +300,67 @@ private slots:
     action(window, "information")->trigger();
     QVERIFY(seen);
     window.closeCurrent();
+  }
+  void wheelVolumeOnControlsAndOutsideActiveWindow() {
+    QTemporaryDir directory;
+    Profile profile(directory.path());
+    prepare(profile);
+    profile.settings.setValue("audio/volume", 50);
+    profile.settings.setValue("ui/startFullscreen", false);
+    QWidget other;
+    other.setGeometry(12, 12, 100, 80);
+    other.show();
+    Window window(profile);
+    window.resize(480, 320);
+    window.move(250, 140);
+    window.show();
+    window.activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&window));
+    auto *player = window.findChild<Player *>();
+    auto *button = window.findChild<QToolButton *>("control_play");
+    QVERIFY(player && button);
+    const auto send = [button](int delta) {
+      const auto point = button->rect().center();
+      QWheelEvent event(point, button->mapToGlobal(point), {}, QPoint(0, delta),
+                        Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+      QApplication::sendEvent(button, &event);
+    };
+    send(120);
+    QCOMPARE(player->get("volume").toDouble(), 55.);
+    send(-120);
+    QCOMPARE(player->get("volume").toDouble(), 50.);
+
+    auto *x11 = qApp->nativeInterface<QNativeInterface::QX11Application>();
+    QVERIFY(x11 && x11->display());
+    using FakeButton = int (*)(decltype(x11->display()), unsigned int, int, unsigned long);
+    using Flush = int (*)(decltype(x11->display()));
+    QLibrary xtst("Xtst", 6), xlib("X11", 6);
+    const auto fake = reinterpret_cast<FakeButton>(xtst.resolve("XTestFakeButtonEvent"));
+    const auto flush = reinterpret_cast<Flush>(xlib.resolve("XFlush"));
+    QVERIFY(fake && flush);
+    const auto cursor = QCursor::pos();
+    const auto restore = qScopeGuard([cursor] { QCursor::setPos(cursor); });
+    const auto outside = other.mapToGlobal(other.rect().center());
+    QVERIFY(!window.frameGeometry().contains(outside));
+    QCursor::setPos(outside);
+    QTest::qWait(80);
+    const auto scroll = [&](unsigned int detail) {
+      QVERIFY(fake(x11->display(), detail, 1, 0));
+      QVERIFY(fake(x11->display(), detail, 0, 0));
+      flush(x11->display());
+      QTest::qWait(150);
+    };
+    scroll(4);
+    QCOMPARE(player->get("volume").toDouble(), 55.);
+    scroll(5);
+    QCOMPARE(player->get("volume").toDouble(), 50.);
+    profile.settings.setValue("mouse/window/wheelUp", "none");
+    scroll(4);
+    QCOMPARE(player->get("volume").toDouble(), 50.);
+    other.activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&other));
+    scroll(5);
+    QCOMPARE(player->get("volume").toDouble(), 50.);
   }
   void mouseBindingsDoubleClickAndWheel() {
     QTemporaryDir directory;

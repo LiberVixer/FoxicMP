@@ -1,0 +1,2793 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-22",
+  "workId": "P15.C345.03",
+  "result": "PASS",
+  "productionChanged": false,
+  "harvesterChanged": false,
+  "physicalAvMeasured": false,
+  "runtime": {
+    "linux": {
+      "process": {
+        "command": [
+          "python3",
+          "-B",
+          "/media/sf_Studio/Programs/MPMY-src/tests/shell_ipc_isolation_test.py",
+          "--qt-player",
+          "/media/sf_Studio/Programs/MPMY-src/_bin/FoxicMPQt-linux-x64/foxicmp-qt",
+          "--reader-runner",
+          "/media/sf_Studio/Programs/MPMY-src/_bin/release-build-0.2.0/foxicmp-progressive-reader-tests",
+          "--exit-media",
+          "/media/sf_Studio/Programs/MPMY-src/_bin/qt-media-matrix/Русский H264.mp4",
+          "--report-directory",
+          "/media/sf_Studio/Programs/MPMY-src/_bin/shell-ipc-isolation-20261122/linux-runtime"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 13.75491541903466
+      },
+      "report": {
+        "result": "PASS",
+        "editions": [
+          "linux-qt"
+        ],
+        "simultaneousPlayers": 2,
+        "distinctEndpoints": 2,
+        "independentReaders": 2,
+        "crossReaderRejections": [
+          {
+            "caller": 0,
+            "owner": 1,
+            "code": "unknown_reader"
+          },
+          {
+            "caller": 1,
+            "owner": 0,
+            "code": "unknown_reader"
+          }
+        ],
+        "normalProcessReceipts": [
+          {
+            "kind": "qt-cli-pause",
+            "peer": 0,
+            "exitCode": 0
+          },
+          {
+            "kind": "qt-cli-play",
+            "peer": 0,
+            "exitCode": 0
+          },
+          {
+            "kind": "qt-cli-exit-file",
+            "peer": 0,
+            "exitCode": 0
+          },
+          {
+            "kind": "player-normal-exit",
+            "peer": 0,
+            "exitCode": 0
+          },
+          {
+            "kind": "qt-cli-exit-file",
+            "peer": 1,
+            "exitCode": 0
+          },
+          {
+            "kind": "player-normal-exit",
+            "peer": 1,
+            "exitCode": 0
+          }
+        ],
+        "events": [
+          {
+            "name": "launched",
+            "peer": 0,
+            "edition": "qt",
+            "pid": 2146971,
+            "endpoint": "/run/user/1000/FoxicMPQt-1000-df13c0c357cd0503b06b9813dd8d8b02.sock.progressive",
+            "profile": "/tmp/foxicmp-shell-ipc-0w75t2_u/peer-0/profile",
+            "executableSha256": "ae617d02ccea3d15a9254c65837ccd18848831a3849219e2982147645fc502c0",
+            "capabilityPid": 2146971
+          },
+          {
+            "name": "launched",
+            "peer": 1,
+            "edition": "qt",
+            "pid": 2147054,
+            "endpoint": "/run/user/1000/FoxicMPQt-1000-0e232d78c90b8842e34dc8dbb28db615.sock.progressive",
+            "profile": "/tmp/foxicmp-shell-ipc-0w75t2_u/peer-1/profile",
+            "executableSha256": "ae617d02ccea3d15a9254c65837ccd18848831a3849219e2982147645fc502c0",
+            "capabilityPid": 2147054
+          },
+          {
+            "name": "independent-playback",
+            "states": [
+              {
+                "active": true,
+                "appliedMetadata": {
+                  "chapters": [],
+                  "revision": "",
+                  "title": "Private endpoint isolation"
+                },
+                "audioCodec": "pcm-s16le",
+                "audioContainer": "rf64-pcm16",
+                "audioSelection": {
+                  "count": 1,
+                  "index": 0
+                },
+                "availableSeconds": 40,
+                "complete": true,
+                "confirmedPhysicalBytes": "7680080",
+                "confirmedPrefixBytes": "7680080",
+                "confirmedRangeCount": 1,
+                "connected": true,
+                "controls": {
+                  "muted": true,
+                  "speed": 1,
+                  "volumePercent": 0
+                },
+                "decoderContainer": "fmp4",
+                "decoderIoBytes": {
+                  "audio": "327680",
+                  "video": "0"
+                },
+                "durationSeconds": 40,
+                "error": "",
+                "generation": "1",
+                "mediaMode": "standalone-rf64-pcm16",
+                "mediaTracks": [
+                  {
+                    "codec": "pcm-s16le",
+                    "container": "rf64-pcm16",
+                    "decoderIoBytes": "327680",
+                    "default": true,
+                    "error": "",
+                    "errorCode": "",
+                    "id": "main",
+                    "index": 0,
+                    "kind": "audio",
+                    "label": "",
+                    "language": "",
+                    "loaded": true,
+                    "ready": true,
+                    "required": true,
+                    "selected": true,
+                    "state": "ready"
+                  }
+                ],
+                "ok": true,
+                "pendingOutOfOrderBytes": "0",
+                "physicalReadMaxEndBytes": "326699",
+                "physicalResources": 1,
+                "positionSeconds": 0.4342816666666667,
+                "readerId": "adf6da7ccdc28749e389ea65a53f4539",
+                "released": false,
+                "revision": "1",
+                "rf64RangeMap": {
+                  "geometryOnly": true,
+                  "intervalCount": 1,
+                  "intervals": [
+                    {
+                      "endFrame": "1920000",
+                      "endTicks": "400000000",
+                      "firstFrame": "0",
+                      "length": "7680000",
+                      "offset": "80",
+                      "prefix": true,
+                      "startTicks": "0"
+                    }
+                  ],
+                  "islandSeek": false,
+                  "packetFrames": 16384,
+                  "payloadVerified": false,
+                  "sampleRate": 48000,
+                  "truncated": false,
+                  "version": 1
+                },
+                "schemaVersion": 2,
+                "seeking": false,
+                "segments": false,
+                "sessionId": "c81e7f25a48844d8ab0eacdfafe41578",
+                "singleTrack": true,
+                "sparsePlayback": false,
+                "state": "playing",
+                "subtitleTracks": [],
+                "version": 1,
+                "videoCodec": "",
+                "videoContainer": "",
+                "wavPackets": 118,
+                "writerInstanceId": "4184a39fadfc48d799e01c24729de646"
+              },
+              {
+                "active": true,
+                "appliedMetadata": {
+                  "chapters": [],
+                  "revision": "",
+                  "title": "Private endpoint isolation"
+                },
+                "audioCodec": "pcm-s16le",
+                "audioContainer": "rf64-pcm16",
+                "audioSelection": {
+                  "count": 1,
+                  "index": 0
+                },
+                "availableSeconds": 40,
+                "complete": true,
+                "confirmedPhysicalBytes": "7680080",
+                "confirmedPrefixBytes": "7680080",
+                "confirmedRangeCount": 1,
+                "connected": true,
+                "controls": {
+                  "muted": true,
+                  "speed": 1,
+                  "volumePercent": 0
+                },
+                "decoderContainer": "fmp4",
+                "decoderIoBytes": {
+                  "audio": "327680",
+                  "video": "0"
+                },
+                "durationSeconds": 40,
+                "error": "",
+                "generation": "1",
+                "mediaMode": "standalone-rf64-pcm16",
+                "mediaTracks": [
+                  {
+                    "codec": "pcm-s16le",
+                    "container": "rf64-pcm16",
+                    "decoderIoBytes": "327680",
+                    "default": true,
+                    "error": "",
+                    "errorCode": "",
+                    "id": "main",
+                    "index": 0,
+                    "kind": "audio",
+                    "label": "",
+                    "language": "",
+                    "loaded": true,
+                    "ready": true,
+                    "required": true,
+                    "selected": true,
+                    "state": "ready"
+                  }
+                ],
+                "ok": true,
+                "pendingOutOfOrderBytes": "0",
+                "physicalReadMaxEndBytes": "326699",
+                "physicalResources": 1,
+                "positionSeconds": 0.1836768333333333,
+                "readerId": "3bc4954fb799eaa9564e2e433148edde",
+                "released": false,
+                "revision": "1",
+                "rf64RangeMap": {
+                  "geometryOnly": true,
+                  "intervalCount": 1,
+                  "intervals": [
+                    {
+                      "endFrame": "1920000",
+                      "endTicks": "400000000",
+                      "firstFrame": "0",
+                      "length": "7680000",
+                      "offset": "80",
+                      "prefix": true,
+                      "startTicks": "0"
+                    }
+                  ],
+                  "islandSeek": false,
+                  "packetFrames": 16384,
+                  "payloadVerified": false,
+                  "sampleRate": 48000,
+                  "truncated": false,
+                  "version": 1
+                },
+                "schemaVersion": 2,
+                "seeking": false,
+                "segments": false,
+                "sessionId": "c81e7f25a48844d8ab0eacdfafe41578",
+                "singleTrack": true,
+                "sparsePlayback": false,
+                "state": "playing",
+                "subtitleTracks": [],
+                "version": 1,
+                "videoCodec": "",
+                "videoContainer": "",
+                "wavPackets": 118,
+                "writerInstanceId": "4184a39fadfc48d799e01c24729de646"
+              }
+            ]
+          },
+          {
+            "name": "cross-reader-queries-rejected",
+            "rows": [
+              {
+                "caller": 0,
+                "owner": 1,
+                "code": "unknown_reader"
+              },
+              {
+                "caller": 1,
+                "owner": 0,
+                "code": "unknown_reader"
+              }
+            ]
+          },
+          {
+            "name": "pause-isolated",
+            "peer": 0,
+            "states": [
+              {
+                "active": true,
+                "appliedMetadata": {
+                  "chapters": [],
+                  "revision": "",
+                  "title": "Private endpoint isolation"
+                },
+                "audioCodec": "pcm-s16le",
+                "audioContainer": "rf64-pcm16",
+                "audioSelection": {
+                  "count": 1,
+                  "index": 0
+                },
+                "availableSeconds": 40,
+                "complete": true,
+                "confirmedPhysicalBytes": "7680080",
+                "confirmedPrefixBytes": "7680080",
+                "confirmedRangeCount": 1,
+                "connected": true,
+                "controls": {
+                  "muted": true,
+                  "speed": 1,
+                  "volumePercent": 0
+                },
+                "decoderContainer": "fmp4",
+                "decoderIoBytes": {
+                  "audio": "393216",
+                  "video": "0"
+                },
+                "durationSeconds": 40,
+                "error": "",
+                "generation": "1",
+                "mediaMode": "standalone-rf64-pcm16",
+                "mediaTracks": [
+                  {
+                    "codec": "pcm-s16le",
+                    "container": "rf64-pcm16",
+                    "decoderIoBytes": "393216",
+                    "default": true,
+                    "error": "",
+                    "errorCode": "",
+                    "id": "main",
+                    "index": 0,
+                    "kind": "audio",
+                    "label": "",
+                    "language": "",
+                    "loaded": true,
+                    "ready": true,
+                    "required": true,
+                    "selected": true,
+                    "state": "ready"
+                  }
+                ],
+                "ok": true,
+                "pendingOutOfOrderBytes": "0",
+                "physicalReadMaxEndBytes": "392131",
+                "physicalResources": 1,
+                "positionSeconds": 0.868573,
+                "readerId": "adf6da7ccdc28749e389ea65a53f4539",
+                "released": false,
+                "revision": "1",
+                "rf64RangeMap": {
+                  "geometryOnly": true,
+                  "intervalCount": 1,
+                  "intervals": [
+                    {
+                      "endFrame": "1920000",
+                      "endTicks": "400000000",
+                      "firstFrame": "0",
+                      "length": "7680000",
+                      "offset": "80",
+                      "prefix": true,
+                      "startTicks": "0"
+                    }
+                  ],
+                  "islandSeek": false,
+                  "packetFrames": 16384,
+                  "payloadVerified": false,
+                  "sampleRate": 48000,
+                  "truncated": false,
+                  "version": 1
+                },
+                "schemaVersion": 2,
+                "seeking": false,
+                "segments": false,
+                "sessionId": "c81e7f25a48844d8ab0eacdfafe41578",
+                "singleTrack": true,
+                "sparsePlayback": false,
+                "state": "paused",
+                "subtitleTracks": [],
+                "version": 1,
+                "videoCodec": "",
+                "videoContainer": "",
+                "wavPackets": 118,
+                "writerInstanceId": "4184a39fadfc48d799e01c24729de646"
+              },
+              {
+                "active": true,
+                "appliedMetadata": {
+                  "chapters": [],
+                  "revision": "",
+                  "title": "Private endpoint isolation"
+                },
+                "audioCodec": "pcm-s16le",
+                "audioContainer": "rf64-pcm16",
+                "audioSelection": {
+                  "count": 1,
+                  "index": 0
+                },
+                "availableSeconds": 40,
+                "complete": true,
+                "confirmedPhysicalBytes": "7680080",
+                "confirmedPrefixBytes": "7680080",
+                "confirmedRangeCount": 1,
+                "connected": true,
+                "controls": {
+                  "muted": true,
+                  "speed": 1,
+                  "volumePercent": 0
+                },
+                "decoderContainer": "fmp4",
+                "decoderIoBytes": {
+                  "audio": "458752",
+                  "video": "0"
+                },
+                "durationSeconds": 40,
+                "error": "",
+                "generation": "1",
+                "mediaMode": "standalone-rf64-pcm16",
+                "mediaTracks": [
+                  {
+                    "codec": "pcm-s16le",
+                    "container": "rf64-pcm16",
+                    "decoderIoBytes": "458752",
+                    "default": true,
+                    "error": "",
+                    "errorCode": "",
+                    "id": "main",
+                    "index": 0,
+                    "kind": "audio",
+                    "label": "",
+                    "language": "",
+                    "loaded": true,
+                    "ready": true,
+                    "required": true,
+                    "selected": true,
+                    "state": "ready"
+                  }
+                ],
+                "ok": true,
+                "pendingOutOfOrderBytes": "0",
+                "physicalReadMaxEndBytes": "457563",
+                "physicalResources": 1,
+                "positionSeconds": 0.8700861666666666,
+                "readerId": "3bc4954fb799eaa9564e2e433148edde",
+                "released": false,
+                "revision": "1",
+                "rf64RangeMap": {
+                  "geometryOnly": true,
+                  "intervalCount": 1,
+                  "intervals": [
+                    {
+                      "endFrame": "1920000",
+                      "endTicks": "400000000",
+                      "firstFrame": "0",
+                      "length": "7680000",
+                      "offset": "80",
+                      "prefix": true,
+                      "startTicks": "0"
+                    }
+                  ],
+                  "islandSeek": false,
+                  "packetFrames": 16384,
+                  "payloadVerified": false,
+                  "sampleRate": 48000,
+                  "truncated": false,
+                  "version": 1
+                },
+                "schemaVersion": 2,
+                "seeking": false,
+                "segments": false,
+                "sessionId": "c81e7f25a48844d8ab0eacdfafe41578",
+                "singleTrack": true,
+                "sparsePlayback": false,
+                "state": "playing",
+                "subtitleTracks": [],
+                "version": 1,
+                "videoCodec": "",
+                "videoContainer": "",
+                "wavPackets": 118,
+                "writerInstanceId": "4184a39fadfc48d799e01c24729de646"
+              }
+            ]
+          },
+          {
+            "name": "exit-isolated",
+            "peer": 0,
+            "released": true
+          },
+          {
+            "name": "exit-isolated",
+            "peer": 1,
+            "released": true
+          }
+        ],
+        "sourceUnchanged": true
+      }
+    },
+    "windows": {
+      "process": {
+        "name": "windows-actual-ipc",
+        "command": [
+          "C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+          "-B",
+          "E:\\Programs\\MPMY-src\\tests\\shell_ipc_isolation_test.py",
+          "--qt-player",
+          "E:\\Programs\\MPMY-src\\_bin\\continuous-aac-qt-windows\\FoxicMPq.exe",
+          "--classic-player",
+          "E:\\Programs\\MPMY-src\\_bin\\completed-files-20261122\\classic-stage\\FoxicMP64.exe",
+          "--reader-runner",
+          "E:\\Programs\\MPMY-src\\_bin\\continuous-aac-qt-windows\\foxicmp-progressive-reader-tests.exe",
+          "--exit-media",
+          "E:\\Programs\\MPMY-src\\_bin\\qt-media-matrix\\Русский H264.mp4",
+          "--report-directory",
+          "E:\\Programs\\MPMY-src\\_bin\\shell-ipc-isolation-20261122\\windows-runtime"
+        ],
+        "exitCode": 0,
+        "elapsedSeconds": 14.047000000020489
+      },
+      "report": {
+        "result": "PASS",
+        "editions": [
+          "windows-qt",
+          "windows-classic"
+        ],
+        "simultaneousPlayers": 4,
+        "distinctEndpoints": 4,
+        "independentReaders": 4,
+        "crossReaderRejections": [
+          {
+            "caller": 0,
+            "owner": 1,
+            "code": "unknown_reader"
+          },
+          {
+            "caller": 0,
+            "owner": 2,
+            "code": "unknown_reader"
+          },
+          {
+            "caller": 0,
+            "owner": 3,
+            "code": "unknown_reader"
+          },
+          {
+            "caller": 1,
+            "owner": 0,
+            "code": "unknown_reader"
+          },
+          {
+            "caller": 1,
+            "owner": 2,
+            "code": "unknown_reader"
+          },
+          {
+            "caller": 1,
+            "owner": 3,
+            "code": "unknown_reader"
+          },
+          {
+            "caller": 2,
+            "owner": 0,
+            "code": "unknown_reader"
+          },
+          {
+            "caller": 2,
+            "owner": 1,
+            "code": "unknown_reader"
+          },
+          {
+            "caller": 2,
+            "owner": 3,
+            "code": "unknown_reader"
+          },
+          {
+            "caller": 3,
+            "owner": 0,
+            "code": "unknown_reader"
+          },
+          {
+            "caller": 3,
+            "owner": 1,
+            "code": "unknown_reader"
+          },
+          {
+            "caller": 3,
+            "owner": 2,
+            "code": "unknown_reader"
+          }
+        ],
+        "normalProcessReceipts": [
+          {
+            "kind": "qt-cli-pause",
+            "peer": 0,
+            "exitCode": 0
+          },
+          {
+            "kind": "qt-cli-play",
+            "peer": 0,
+            "exitCode": 0
+          },
+          {
+            "kind": "qt-cli-exit-file",
+            "peer": 0,
+            "exitCode": 0
+          },
+          {
+            "kind": "player-normal-exit",
+            "peer": 0,
+            "exitCode": 0
+          },
+          {
+            "kind": "qt-cli-exit-file",
+            "peer": 1,
+            "exitCode": 0
+          },
+          {
+            "kind": "player-normal-exit",
+            "peer": 1,
+            "exitCode": 0
+          },
+          {
+            "kind": "player-normal-exit",
+            "peer": 2,
+            "exitCode": 0
+          },
+          {
+            "kind": "player-normal-exit",
+            "peer": 3,
+            "exitCode": 0
+          }
+        ],
+        "events": [
+          {
+            "name": "launched",
+            "peer": 0,
+            "edition": "qt",
+            "pid": 10204,
+            "endpoint": "\\\\.\\pipe\\FoxicMPq-3ea68dbd9e949909-ded1ea2ac73bedc0d4407b7f549de1cc.progressive",
+            "profile": "C:/Users/User/AppData/Local/Temp/foxicmp-shell-ipc-jbndzkxy/peer-0/profile",
+            "executableSha256": "e09c1a2c5a05d32633f68de0872ea6adeb4cefdae6ee086701bd48ab8e6fcdd2",
+            "capabilityPid": 10204
+          },
+          {
+            "name": "launched",
+            "peer": 1,
+            "edition": "qt",
+            "pid": 12952,
+            "endpoint": "\\\\.\\pipe\\FoxicMPq-3ea68dbd9e949909-3b9cb64cc548fd606687144ed3f24789.progressive",
+            "profile": "C:/Users/User/AppData/Local/Temp/foxicmp-shell-ipc-jbndzkxy/peer-1/profile",
+            "executableSha256": "e09c1a2c5a05d32633f68de0872ea6adeb4cefdae6ee086701bd48ab8e6fcdd2",
+            "capabilityPid": 12952
+          },
+          {
+            "name": "launched",
+            "peer": 2,
+            "edition": "classic",
+            "pid": 13804,
+            "endpoint": "\\\\.\\pipe\\FoxicMPClassic-8bef421957c28683.progressive",
+            "profile": "C:\\Users\\User\\AppData\\Local\\Temp\\foxicmp-shell-ipc-jbndzkxy\\peer-2",
+            "executableSha256": "f5695e60bbbb89f39b7bd641d503b500ad045e73650f3a6ad465ff712eeafa3f",
+            "capabilityPid": 13804
+          },
+          {
+            "name": "launched",
+            "peer": 3,
+            "edition": "classic",
+            "pid": 12408,
+            "endpoint": "\\\\.\\pipe\\FoxicMPClassic-d544fd0c93c8c9fc.progressive",
+            "profile": "C:\\Users\\User\\AppData\\Local\\Temp\\foxicmp-shell-ipc-jbndzkxy\\peer-3",
+            "executableSha256": "f5695e60bbbb89f39b7bd641d503b500ad045e73650f3a6ad465ff712eeafa3f",
+            "capabilityPid": 12408
+          },
+          {
+            "name": "independent-playback",
+            "states": [
+              {
+                "active": true,
+                "appliedMetadata": {
+                  "chapters": [],
+                  "revision": "",
+                  "title": "Private endpoint isolation"
+                },
+                "audioCodec": "pcm-s16le",
+                "audioContainer": "rf64-pcm16",
+                "audioSelection": {
+                  "count": 1,
+                  "index": 0
+                },
+                "availableSeconds": 40,
+                "complete": true,
+                "confirmedPhysicalBytes": "7680080",
+                "confirmedPrefixBytes": "7680080",
+                "confirmedRangeCount": 1,
+                "connected": true,
+                "controls": {
+                  "muted": true,
+                  "speed": 1,
+                  "volumePercent": 0
+                },
+                "decoderContainer": "fmp4",
+                "decoderIoBytes": {
+                  "audio": "458752",
+                  "video": "0"
+                },
+                "durationSeconds": 40,
+                "error": "",
+                "generation": "1",
+                "mediaMode": "standalone-rf64-pcm16",
+                "mediaTracks": [
+                  {
+                    "codec": "pcm-s16le",
+                    "container": "rf64-pcm16",
+                    "decoderIoBytes": "458752",
+                    "default": true,
+                    "error": "",
+                    "errorCode": "",
+                    "id": "main",
+                    "index": 0,
+                    "kind": "audio",
+                    "label": "",
+                    "language": "",
+                    "loaded": true,
+                    "ready": true,
+                    "required": true,
+                    "selected": true,
+                    "state": "ready"
+                  }
+                ],
+                "ok": true,
+                "pendingOutOfOrderBytes": "0",
+                "physicalReadMaxEndBytes": "457563",
+                "physicalResources": 1,
+                "positionSeconds": 1.160238975,
+                "readerId": "1b82511ac69359679e54e88972899154",
+                "released": false,
+                "revision": "1",
+                "rf64RangeMap": {
+                  "geometryOnly": true,
+                  "intervalCount": 1,
+                  "intervals": [
+                    {
+                      "endFrame": "1920000",
+                      "endTicks": "400000000",
+                      "firstFrame": "0",
+                      "length": "7680000",
+                      "offset": "80",
+                      "prefix": true,
+                      "startTicks": "0"
+                    }
+                  ],
+                  "islandSeek": false,
+                  "packetFrames": 16384,
+                  "payloadVerified": false,
+                  "sampleRate": 48000,
+                  "truncated": false,
+                  "version": 1
+                },
+                "schemaVersion": 2,
+                "seeking": false,
+                "segments": false,
+                "sessionId": "0fbcfcf80a6d4e70928b88d97e9bca46",
+                "singleTrack": true,
+                "sparsePlayback": false,
+                "state": "playing",
+                "subtitleTracks": [],
+                "version": 1,
+                "videoCodec": "",
+                "videoContainer": "",
+                "wavPackets": 118,
+                "writerInstanceId": "a2d39643d2ae47bfb58f301b7a3c2d73"
+              },
+              {
+                "active": true,
+                "appliedMetadata": {
+                  "chapters": [],
+                  "revision": "",
+                  "title": "Private endpoint isolation"
+                },
+                "audioCodec": "pcm-s16le",
+                "audioContainer": "rf64-pcm16",
+                "audioSelection": {
+                  "count": 1,
+                  "index": 0
+                },
+                "availableSeconds": 40,
+                "complete": true,
+                "confirmedPhysicalBytes": "7680080",
+                "confirmedPrefixBytes": "7680080",
+                "confirmedRangeCount": 1,
+                "connected": true,
+                "controls": {
+                  "muted": true,
+                  "speed": 1,
+                  "volumePercent": 0
+                },
+                "decoderContainer": "fmp4",
+                "decoderIoBytes": {
+                  "audio": "393216",
+                  "video": "0"
+                },
+                "durationSeconds": 40,
+                "error": "",
+                "generation": "1",
+                "mediaMode": "standalone-rf64-pcm16",
+                "mediaTracks": [
+                  {
+                    "codec": "pcm-s16le",
+                    "container": "rf64-pcm16",
+                    "decoderIoBytes": "393216",
+                    "default": true,
+                    "error": "",
+                    "errorCode": "",
+                    "id": "main",
+                    "index": 0,
+                    "kind": "audio",
+                    "label": "",
+                    "language": "",
+                    "loaded": true,
+                    "ready": true,
+                    "required": true,
+                    "selected": true,
+                    "state": "ready"
+                  }
+                ],
+                "ok": true,
+                "pendingOutOfOrderBytes": "0",
+                "physicalReadMaxEndBytes": "392131",
+                "physicalResources": 1,
+                "positionSeconds": 0.9309525580000002,
+                "readerId": "8e489ccc1f5635b20fd719f64c19b2cd",
+                "released": false,
+                "revision": "1",
+                "rf64RangeMap": {
+                  "geometryOnly": true,
+                  "intervalCount": 1,
+                  "intervals": [
+                    {
+                      "endFrame": "1920000",
+                      "endTicks": "400000000",
+                      "firstFrame": "0",
+                      "length": "7680000",
+                      "offset": "80",
+                      "prefix": true,
+                      "startTicks": "0"
+                    }
+                  ],
+                  "islandSeek": false,
+                  "packetFrames": 16384,
+                  "payloadVerified": false,
+                  "sampleRate": 48000,
+                  "truncated": false,
+                  "version": 1
+                },
+                "schemaVersion": 2,
+                "seeking": false,
+                "segments": false,
+                "sessionId": "0fbcfcf80a6d4e70928b88d97e9bca46",
+                "singleTrack": true,
+                "sparsePlayback": false,
+                "state": "playing",
+                "subtitleTracks": [],
+                "version": 1,
+                "videoCodec": "",
+                "videoContainer": "",
+                "wavPackets": 118,
+                "writerInstanceId": "a2d39643d2ae47bfb58f301b7a3c2d73"
+              },
+              {
+                "version": 1,
+                "ok": true,
+                "active": true,
+                "sessionId": "0fbcfcf80a6d4e70928b88d97e9bca46",
+                "state": "playing",
+                "error": "",
+                "released": false,
+                "connected": true,
+                "complete": true,
+                "readerId": "2c97deae2e018702605c511b6cc3feca",
+                "schemaVersion": 2,
+                "generation": "1",
+                "revision": "1",
+                "writerInstanceId": "a2d39643d2ae47bfb58f301b7a3c2d73",
+                "mediaMode": "standalone-rf64-pcm16",
+                "physicalReadMaxEndBytes": "852048",
+                "sparsePlayback": false,
+                "singleTrack": true,
+                "segments": false,
+                "physicalResources": 1,
+                "videoContainer": "",
+                "audioContainer": "rf64-pcm16",
+                "decoderContainer": "fmp4",
+                "videoCodec": "",
+                "audioCodec": "pcm-s16le",
+                "decoderIoBytes": {
+                  "video": "0",
+                  "audio": "852510"
+                },
+                "confirmedPrefixBytes": "7680080",
+                "confirmedPhysicalBytes": "7680080",
+                "pendingOutOfOrderBytes": "0",
+                "confirmedRangeCount": 1,
+                "rf64RangeMap": {
+                  "version": 1,
+                  "geometryOnly": true,
+                  "islandSeek": false,
+                  "payloadVerified": false,
+                  "sampleRate": 48000,
+                  "packetFrames": 16384,
+                  "intervalCount": 1,
+                  "truncated": false,
+                  "intervals": [
+                    {
+                      "firstFrame": "0",
+                      "endFrame": "1920000",
+                      "offset": "80",
+                      "length": "7680000",
+                      "startTicks": "0",
+                      "endTicks": "400000000",
+                      "prefix": true
+                    }
+                  ]
+                },
+                "mediaTracks": [
+                  {
+                    "index": 0,
+                    "id": "main",
+                    "kind": "audio",
+                    "codec": "pcm-s16le",
+                    "container": "rf64-pcm16",
+                    "required": true,
+                    "default": true,
+                    "ready": true,
+                    "state": "ready",
+                    "error": "",
+                    "errorCode": "",
+                    "label": "",
+                    "language": "",
+                    "decoderIoBytes": "852510",
+                    "loaded": true,
+                    "selected": true
+                  }
+                ],
+                "subtitleTracks": [],
+                "wavPackets": 118,
+                "audioSelection": {
+                  "count": 1,
+                  "index": 0
+                },
+                "loadedSubtitleCount": 0,
+                "appliedMetadata": {
+                  "revision": "",
+                  "title": "Private endpoint isolation",
+                  "chapters": []
+                },
+                "controls": {
+                  "speed": 1.0,
+                  "volumePercent": 0,
+                  "muted": false
+                },
+                "positionSeconds": 0.545,
+                "availableSeconds": 40.0,
+                "durationSeconds": 40.0
+              },
+              {
+                "version": 1,
+                "ok": true,
+                "active": true,
+                "sessionId": "0fbcfcf80a6d4e70928b88d97e9bca46",
+                "state": "playing",
+                "error": "",
+                "released": false,
+                "connected": true,
+                "complete": true,
+                "readerId": "031e0f868f72b2b34fa7b5a327704bb7",
+                "schemaVersion": 2,
+                "generation": "1",
+                "revision": "1",
+                "writerInstanceId": "a2d39643d2ae47bfb58f301b7a3c2d73",
+                "mediaMode": "standalone-rf64-pcm16",
+                "physicalReadMaxEndBytes": "786512",
+                "sparsePlayback": false,
+                "singleTrack": true,
+                "segments": false,
+                "physicalResources": 1,
+                "videoContainer": "",
+                "audioContainer": "rf64-pcm16",
+                "decoderContainer": "fmp4",
+                "videoCodec": "",
+                "audioCodec": "pcm-s16le",
+                "decoderIoBytes": {
+                  "video": "0",
+                  "audio": "786974"
+                },
+                "confirmedPrefixBytes": "7680080",
+                "confirmedPhysicalBytes": "7680080",
+                "pendingOutOfOrderBytes": "0",
+                "confirmedRangeCount": 1,
+                "rf64RangeMap": {
+                  "version": 1,
+                  "geometryOnly": true,
+                  "islandSeek": false,
+                  "payloadVerified": false,
+                  "sampleRate": 48000,
+                  "packetFrames": 16384,
+                  "intervalCount": 1,
+                  "truncated": false,
+                  "intervals": [
+                    {
+                      "firstFrame": "0",
+                      "endFrame": "1920000",
+                      "offset": "80",
+                      "length": "7680000",
+                      "startTicks": "0",
+                      "endTicks": "400000000",
+                      "prefix": true
+                    }
+                  ]
+                },
+                "mediaTracks": [
+                  {
+                    "index": 0,
+                    "id": "main",
+                    "kind": "audio",
+                    "codec": "pcm-s16le",
+                    "container": "rf64-pcm16",
+                    "required": true,
+                    "default": true,
+                    "ready": true,
+                    "state": "ready",
+                    "error": "",
+                    "errorCode": "",
+                    "label": "",
+                    "language": "",
+                    "decoderIoBytes": "786974",
+                    "loaded": true,
+                    "selected": true
+                  }
+                ],
+                "subtitleTracks": [],
+                "wavPackets": 118,
+                "audioSelection": {
+                  "count": 1,
+                  "index": 0
+                },
+                "loadedSubtitleCount": 0,
+                "appliedMetadata": {
+                  "revision": "",
+                  "title": "Private endpoint isolation",
+                  "chapters": []
+                },
+                "controls": {
+                  "speed": 1.0,
+                  "volumePercent": 0,
+                  "muted": false
+                },
+                "positionSeconds": 0.181,
+                "availableSeconds": 40.0,
+                "durationSeconds": 40.0
+              }
+            ]
+          },
+          {
+            "name": "cross-reader-queries-rejected",
+            "rows": [
+              {
+                "caller": 0,
+                "owner": 1,
+                "code": "unknown_reader"
+              },
+              {
+                "caller": 0,
+                "owner": 2,
+                "code": "unknown_reader"
+              },
+              {
+                "caller": 0,
+                "owner": 3,
+                "code": "unknown_reader"
+              },
+              {
+                "caller": 1,
+                "owner": 0,
+                "code": "unknown_reader"
+              },
+              {
+                "caller": 1,
+                "owner": 2,
+                "code": "unknown_reader"
+              },
+              {
+                "caller": 1,
+                "owner": 3,
+                "code": "unknown_reader"
+              },
+              {
+                "caller": 2,
+                "owner": 0,
+                "code": "unknown_reader"
+              },
+              {
+                "caller": 2,
+                "owner": 1,
+                "code": "unknown_reader"
+              },
+              {
+                "caller": 2,
+                "owner": 3,
+                "code": "unknown_reader"
+              },
+              {
+                "caller": 3,
+                "owner": 0,
+                "code": "unknown_reader"
+              },
+              {
+                "caller": 3,
+                "owner": 1,
+                "code": "unknown_reader"
+              },
+              {
+                "caller": 3,
+                "owner": 2,
+                "code": "unknown_reader"
+              }
+            ]
+          },
+          {
+            "name": "pause-isolated",
+            "peer": 0,
+            "states": [
+              {
+                "active": true,
+                "appliedMetadata": {
+                  "chapters": [],
+                  "revision": "",
+                  "title": "Private endpoint isolation"
+                },
+                "audioCodec": "pcm-s16le",
+                "audioContainer": "rf64-pcm16",
+                "audioSelection": {
+                  "count": 1,
+                  "index": 0
+                },
+                "availableSeconds": 40,
+                "complete": true,
+                "confirmedPhysicalBytes": "7680080",
+                "confirmedPrefixBytes": "7680080",
+                "confirmedRangeCount": 1,
+                "connected": true,
+                "controls": {
+                  "muted": true,
+                  "speed": 1,
+                  "volumePercent": 0
+                },
+                "decoderContainer": "fmp4",
+                "decoderIoBytes": {
+                  "audio": "458752",
+                  "video": "0"
+                },
+                "durationSeconds": 40,
+                "error": "",
+                "generation": "1",
+                "mediaMode": "standalone-rf64-pcm16",
+                "mediaTracks": [
+                  {
+                    "codec": "pcm-s16le",
+                    "container": "rf64-pcm16",
+                    "decoderIoBytes": "458752",
+                    "default": true,
+                    "error": "",
+                    "errorCode": "",
+                    "id": "main",
+                    "index": 0,
+                    "kind": "audio",
+                    "label": "",
+                    "language": "",
+                    "loaded": true,
+                    "ready": true,
+                    "required": true,
+                    "selected": true,
+                    "state": "ready"
+                  }
+                ],
+                "ok": true,
+                "pendingOutOfOrderBytes": "0",
+                "physicalReadMaxEndBytes": "457563",
+                "physicalResources": 1,
+                "positionSeconds": 1.3602209420000002,
+                "readerId": "1b82511ac69359679e54e88972899154",
+                "released": false,
+                "revision": "1",
+                "rf64RangeMap": {
+                  "geometryOnly": true,
+                  "intervalCount": 1,
+                  "intervals": [
+                    {
+                      "endFrame": "1920000",
+                      "endTicks": "400000000",
+                      "firstFrame": "0",
+                      "length": "7680000",
+                      "offset": "80",
+                      "prefix": true,
+                      "startTicks": "0"
+                    }
+                  ],
+                  "islandSeek": false,
+                  "packetFrames": 16384,
+                  "payloadVerified": false,
+                  "sampleRate": 48000,
+                  "truncated": false,
+                  "version": 1
+                },
+                "schemaVersion": 2,
+                "seeking": false,
+                "segments": false,
+                "sessionId": "0fbcfcf80a6d4e70928b88d97e9bca46",
+                "singleTrack": true,
+                "sparsePlayback": false,
+                "state": "paused",
+                "subtitleTracks": [],
+                "version": 1,
+                "videoCodec": "",
+                "videoContainer": "",
+                "wavPackets": 118,
+                "writerInstanceId": "a2d39643d2ae47bfb58f301b7a3c2d73"
+              },
+              {
+                "active": true,
+                "appliedMetadata": {
+                  "chapters": [],
+                  "revision": "",
+                  "title": "Private endpoint isolation"
+                },
+                "audioCodec": "pcm-s16le",
+                "audioContainer": "rf64-pcm16",
+                "audioSelection": {
+                  "count": 1,
+                  "index": 0
+                },
+                "availableSeconds": 40,
+                "complete": true,
+                "confirmedPhysicalBytes": "7680080",
+                "confirmedPrefixBytes": "7680080",
+                "confirmedRangeCount": 1,
+                "connected": true,
+                "controls": {
+                  "muted": true,
+                  "speed": 1,
+                  "volumePercent": 0
+                },
+                "decoderContainer": "fmp4",
+                "decoderIoBytes": {
+                  "audio": "458752",
+                  "video": "0"
+                },
+                "durationSeconds": 40,
+                "error": "",
+                "generation": "1",
+                "mediaMode": "standalone-rf64-pcm16",
+                "mediaTracks": [
+                  {
+                    "codec": "pcm-s16le",
+                    "container": "rf64-pcm16",
+                    "decoderIoBytes": "458752",
+                    "default": true,
+                    "error": "",
+                    "errorCode": "",
+                    "id": "main",
+                    "index": 0,
+                    "kind": "audio",
+                    "label": "",
+                    "language": "",
+                    "loaded": true,
+                    "ready": true,
+                    "required": true,
+                    "selected": true,
+                    "state": "ready"
+                  }
+                ],
+                "ok": true,
+                "pendingOutOfOrderBytes": "0",
+                "physicalReadMaxEndBytes": "457563",
+                "physicalResources": 1,
+                "positionSeconds": 1.3607310920000002,
+                "readerId": "8e489ccc1f5635b20fd719f64c19b2cd",
+                "released": false,
+                "revision": "1",
+                "rf64RangeMap": {
+                  "geometryOnly": true,
+                  "intervalCount": 1,
+                  "intervals": [
+                    {
+                      "endFrame": "1920000",
+                      "endTicks": "400000000",
+                      "firstFrame": "0",
+                      "length": "7680000",
+                      "offset": "80",
+                      "prefix": true,
+                      "startTicks": "0"
+                    }
+                  ],
+                  "islandSeek": false,
+                  "packetFrames": 16384,
+                  "payloadVerified": false,
+                  "sampleRate": 48000,
+                  "truncated": false,
+                  "version": 1
+                },
+                "schemaVersion": 2,
+                "seeking": false,
+                "segments": false,
+                "sessionId": "0fbcfcf80a6d4e70928b88d97e9bca46",
+                "singleTrack": true,
+                "sparsePlayback": false,
+                "state": "playing",
+                "subtitleTracks": [],
+                "version": 1,
+                "videoCodec": "",
+                "videoContainer": "",
+                "wavPackets": 118,
+                "writerInstanceId": "a2d39643d2ae47bfb58f301b7a3c2d73"
+              },
+              {
+                "version": 1,
+                "ok": true,
+                "active": true,
+                "sessionId": "0fbcfcf80a6d4e70928b88d97e9bca46",
+                "state": "playing",
+                "error": "",
+                "released": false,
+                "connected": true,
+                "complete": true,
+                "readerId": "2c97deae2e018702605c511b6cc3feca",
+                "schemaVersion": 2,
+                "generation": "1",
+                "revision": "1",
+                "writerInstanceId": "a2d39643d2ae47bfb58f301b7a3c2d73",
+                "mediaMode": "standalone-rf64-pcm16",
+                "physicalReadMaxEndBytes": "917584",
+                "sparsePlayback": false,
+                "singleTrack": true,
+                "segments": false,
+                "physicalResources": 1,
+                "videoContainer": "",
+                "audioContainer": "rf64-pcm16",
+                "decoderContainer": "fmp4",
+                "videoCodec": "",
+                "audioCodec": "pcm-s16le",
+                "decoderIoBytes": {
+                  "video": "0",
+                  "audio": "918046"
+                },
+                "confirmedPrefixBytes": "7680080",
+                "confirmedPhysicalBytes": "7680080",
+                "pendingOutOfOrderBytes": "0",
+                "confirmedRangeCount": 1,
+                "rf64RangeMap": {
+                  "version": 1,
+                  "geometryOnly": true,
+                  "islandSeek": false,
+                  "payloadVerified": false,
+                  "sampleRate": 48000,
+                  "packetFrames": 16384,
+                  "intervalCount": 1,
+                  "truncated": false,
+                  "intervals": [
+                    {
+                      "firstFrame": "0",
+                      "endFrame": "1920000",
+                      "offset": "80",
+                      "length": "7680000",
+                      "startTicks": "0",
+                      "endTicks": "400000000",
+                      "prefix": true
+                    }
+                  ]
+                },
+                "mediaTracks": [
+                  {
+                    "index": 0,
+                    "id": "main",
+                    "kind": "audio",
+                    "codec": "pcm-s16le",
+                    "container": "rf64-pcm16",
+                    "required": true,
+                    "default": true,
+                    "ready": true,
+                    "state": "ready",
+                    "error": "",
+                    "errorCode": "",
+                    "label": "",
+                    "language": "",
+                    "decoderIoBytes": "918046",
+                    "loaded": true,
+                    "selected": true
+                  }
+                ],
+                "subtitleTracks": [],
+                "wavPackets": 118,
+                "audioSelection": {
+                  "count": 1,
+                  "index": 0
+                },
+                "loadedSubtitleCount": 0,
+                "appliedMetadata": {
+                  "revision": "",
+                  "title": "Private endpoint isolation",
+                  "chapters": []
+                },
+                "controls": {
+                  "speed": 1.0,
+                  "volumePercent": 0,
+                  "muted": false
+                },
+                "positionSeconds": 1.014,
+                "availableSeconds": 40.0,
+                "durationSeconds": 40.0
+              },
+              {
+                "version": 1,
+                "ok": true,
+                "active": true,
+                "sessionId": "0fbcfcf80a6d4e70928b88d97e9bca46",
+                "state": "playing",
+                "error": "",
+                "released": false,
+                "connected": true,
+                "complete": true,
+                "readerId": "031e0f868f72b2b34fa7b5a327704bb7",
+                "schemaVersion": 2,
+                "generation": "1",
+                "revision": "1",
+                "writerInstanceId": "a2d39643d2ae47bfb58f301b7a3c2d73",
+                "mediaMode": "standalone-rf64-pcm16",
+                "physicalReadMaxEndBytes": "852048",
+                "sparsePlayback": false,
+                "singleTrack": true,
+                "segments": false,
+                "physicalResources": 1,
+                "videoContainer": "",
+                "audioContainer": "rf64-pcm16",
+                "decoderContainer": "fmp4",
+                "videoCodec": "",
+                "audioCodec": "pcm-s16le",
+                "decoderIoBytes": {
+                  "video": "0",
+                  "audio": "852510"
+                },
+                "confirmedPrefixBytes": "7680080",
+                "confirmedPhysicalBytes": "7680080",
+                "pendingOutOfOrderBytes": "0",
+                "confirmedRangeCount": 1,
+                "rf64RangeMap": {
+                  "version": 1,
+                  "geometryOnly": true,
+                  "islandSeek": false,
+                  "payloadVerified": false,
+                  "sampleRate": 48000,
+                  "packetFrames": 16384,
+                  "intervalCount": 1,
+                  "truncated": false,
+                  "intervals": [
+                    {
+                      "firstFrame": "0",
+                      "endFrame": "1920000",
+                      "offset": "80",
+                      "length": "7680000",
+                      "startTicks": "0",
+                      "endTicks": "400000000",
+                      "prefix": true
+                    }
+                  ]
+                },
+                "mediaTracks": [
+                  {
+                    "index": 0,
+                    "id": "main",
+                    "kind": "audio",
+                    "codec": "pcm-s16le",
+                    "container": "rf64-pcm16",
+                    "required": true,
+                    "default": true,
+                    "ready": true,
+                    "state": "ready",
+                    "error": "",
+                    "errorCode": "",
+                    "label": "",
+                    "language": "",
+                    "decoderIoBytes": "852510",
+                    "loaded": true,
+                    "selected": true
+                  }
+                ],
+                "subtitleTracks": [],
+                "wavPackets": 118,
+                "audioSelection": {
+                  "count": 1,
+                  "index": 0
+                },
+                "loadedSubtitleCount": 0,
+                "appliedMetadata": {
+                  "revision": "",
+                  "title": "Private endpoint isolation",
+                  "chapters": []
+                },
+                "controls": {
+                  "speed": 1.0,
+                  "volumePercent": 0,
+                  "muted": false
+                },
+                "positionSeconds": 0.647,
+                "availableSeconds": 40.0,
+                "durationSeconds": 40.0
+              }
+            ]
+          },
+          {
+            "name": "pause-isolated",
+            "peer": 2,
+            "states": [
+              {
+                "active": true,
+                "appliedMetadata": {
+                  "chapters": [],
+                  "revision": "",
+                  "title": "Private endpoint isolation"
+                },
+                "audioCodec": "pcm-s16le",
+                "audioContainer": "rf64-pcm16",
+                "audioSelection": {
+                  "count": 1,
+                  "index": 0
+                },
+                "availableSeconds": 40,
+                "complete": true,
+                "confirmedPhysicalBytes": "7680080",
+                "confirmedPrefixBytes": "7680080",
+                "confirmedRangeCount": 1,
+                "connected": true,
+                "controls": {
+                  "muted": true,
+                  "speed": 1,
+                  "volumePercent": 0
+                },
+                "decoderContainer": "fmp4",
+                "decoderIoBytes": {
+                  "audio": "524288",
+                  "video": "0"
+                },
+                "durationSeconds": 40,
+                "error": "",
+                "generation": "1",
+                "mediaMode": "standalone-rf64-pcm16",
+                "mediaTracks": [
+                  {
+                    "codec": "pcm-s16le",
+                    "container": "rf64-pcm16",
+                    "decoderIoBytes": "524288",
+                    "default": true,
+                    "error": "",
+                    "errorCode": "",
+                    "id": "main",
+                    "index": 0,
+                    "kind": "audio",
+                    "label": "",
+                    "language": "",
+                    "loaded": true,
+                    "ready": true,
+                    "required": true,
+                    "selected": true,
+                    "state": "ready"
+                  }
+                ],
+                "ok": true,
+                "pendingOutOfOrderBytes": "0",
+                "physicalReadMaxEndBytes": "522995",
+                "physicalResources": 1,
+                "positionSeconds": 1.7011723920000001,
+                "readerId": "1b82511ac69359679e54e88972899154",
+                "released": false,
+                "revision": "1",
+                "rf64RangeMap": {
+                  "geometryOnly": true,
+                  "intervalCount": 1,
+                  "intervals": [
+                    {
+                      "endFrame": "1920000",
+                      "endTicks": "400000000",
+                      "firstFrame": "0",
+                      "length": "7680000",
+                      "offset": "80",
+                      "prefix": true,
+                      "startTicks": "0"
+                    }
+                  ],
+                  "islandSeek": false,
+                  "packetFrames": 16384,
+                  "payloadVerified": false,
+                  "sampleRate": 48000,
+                  "truncated": false,
+                  "version": 1
+                },
+                "schemaVersion": 2,
+                "seeking": false,
+                "segments": false,
+                "sessionId": "0fbcfcf80a6d4e70928b88d97e9bca46",
+                "singleTrack": true,
+                "sparsePlayback": false,
+                "state": "playing",
+                "subtitleTracks": [],
+                "version": 1,
+                "videoCodec": "",
+                "videoContainer": "",
+                "wavPackets": 118,
+                "writerInstanceId": "a2d39643d2ae47bfb58f301b7a3c2d73"
+              },
+              {
+                "active": true,
+                "appliedMetadata": {
+                  "chapters": [],
+                  "revision": "",
+                  "title": "Private endpoint isolation"
+                },
+                "audioCodec": "pcm-s16le",
+                "audioContainer": "rf64-pcm16",
+                "audioSelection": {
+                  "count": 1,
+                  "index": 0
+                },
+                "availableSeconds": 40,
+                "complete": true,
+                "confirmedPhysicalBytes": "7680080",
+                "confirmedPrefixBytes": "7680080",
+                "confirmedRangeCount": 1,
+                "connected": true,
+                "controls": {
+                  "muted": true,
+                  "speed": 1,
+                  "volumePercent": 0
+                },
+                "decoderContainer": "fmp4",
+                "decoderIoBytes": {
+                  "audio": "589824",
+                  "video": "0"
+                },
+                "durationSeconds": 40,
+                "error": "",
+                "generation": "1",
+                "mediaMode": "standalone-rf64-pcm16",
+                "mediaTracks": [
+                  {
+                    "codec": "pcm-s16le",
+                    "container": "rf64-pcm16",
+                    "decoderIoBytes": "589824",
+                    "default": true,
+                    "error": "",
+                    "errorCode": "",
+                    "id": "main",
+                    "index": 0,
+                    "kind": "audio",
+                    "label": "",
+                    "language": "",
+                    "loaded": true,
+                    "ready": true,
+                    "required": true,
+                    "selected": true,
+                    "state": "ready"
+                  }
+                ],
+                "ok": true,
+                "pendingOutOfOrderBytes": "0",
+                "physicalReadMaxEndBytes": "588427",
+                "physicalResources": 1,
+                "positionSeconds": 1.8404012420000004,
+                "readerId": "8e489ccc1f5635b20fd719f64c19b2cd",
+                "released": false,
+                "revision": "1",
+                "rf64RangeMap": {
+                  "geometryOnly": true,
+                  "intervalCount": 1,
+                  "intervals": [
+                    {
+                      "endFrame": "1920000",
+                      "endTicks": "400000000",
+                      "firstFrame": "0",
+                      "length": "7680000",
+                      "offset": "80",
+                      "prefix": true,
+                      "startTicks": "0"
+                    }
+                  ],
+                  "islandSeek": false,
+                  "packetFrames": 16384,
+                  "payloadVerified": false,
+                  "sampleRate": 48000,
+                  "truncated": false,
+                  "version": 1
+                },
+                "schemaVersion": 2,
+                "seeking": false,
+                "segments": false,
+                "sessionId": "0fbcfcf80a6d4e70928b88d97e9bca46",
+                "singleTrack": true,
+                "sparsePlayback": false,
+                "state": "playing",
+                "subtitleTracks": [],
+                "version": 1,
+                "videoCodec": "",
+                "videoContainer": "",
+                "wavPackets": 118,
+                "writerInstanceId": "a2d39643d2ae47bfb58f301b7a3c2d73"
+              },
+              {
+                "version": 1,
+                "ok": true,
+                "active": true,
+                "sessionId": "0fbcfcf80a6d4e70928b88d97e9bca46",
+                "state": "paused",
+                "error": "",
+                "released": false,
+                "connected": true,
+                "complete": true,
+                "readerId": "2c97deae2e018702605c511b6cc3feca",
+                "schemaVersion": 2,
+                "generation": "1",
+                "revision": "1",
+                "writerInstanceId": "a2d39643d2ae47bfb58f301b7a3c2d73",
+                "mediaMode": "standalone-rf64-pcm16",
+                "physicalReadMaxEndBytes": "983120",
+                "sparsePlayback": false,
+                "singleTrack": true,
+                "segments": false,
+                "physicalResources": 1,
+                "videoContainer": "",
+                "audioContainer": "rf64-pcm16",
+                "decoderContainer": "fmp4",
+                "videoCodec": "",
+                "audioCodec": "pcm-s16le",
+                "decoderIoBytes": {
+                  "video": "0",
+                  "audio": "983582"
+                },
+                "confirmedPrefixBytes": "7680080",
+                "confirmedPhysicalBytes": "7680080",
+                "pendingOutOfOrderBytes": "0",
+                "confirmedRangeCount": 1,
+                "rf64RangeMap": {
+                  "version": 1,
+                  "geometryOnly": true,
+                  "islandSeek": false,
+                  "payloadVerified": false,
+                  "sampleRate": 48000,
+                  "packetFrames": 16384,
+                  "intervalCount": 1,
+                  "truncated": false,
+                  "intervals": [
+                    {
+                      "firstFrame": "0",
+                      "endFrame": "1920000",
+                      "offset": "80",
+                      "length": "7680000",
+                      "startTicks": "0",
+                      "endTicks": "400000000",
+                      "prefix": true
+                    }
+                  ]
+                },
+                "mediaTracks": [
+                  {
+                    "index": 0,
+                    "id": "main",
+                    "kind": "audio",
+                    "codec": "pcm-s16le",
+                    "container": "rf64-pcm16",
+                    "required": true,
+                    "default": true,
+                    "ready": true,
+                    "state": "ready",
+                    "error": "",
+                    "errorCode": "",
+                    "label": "",
+                    "language": "",
+                    "decoderIoBytes": "983582",
+                    "loaded": true,
+                    "selected": true
+                  }
+                ],
+                "subtitleTracks": [],
+                "wavPackets": 118,
+                "audioSelection": {
+                  "count": 1,
+                  "index": 0
+                },
+                "loadedSubtitleCount": 0,
+                "appliedMetadata": {
+                  "revision": "",
+                  "title": "Private endpoint isolation",
+                  "chapters": []
+                },
+                "controls": {
+                  "speed": 1.0,
+                  "volumePercent": 0,
+                  "muted": false
+                },
+                "positionSeconds": 1.221,
+                "availableSeconds": 40.0,
+                "durationSeconds": 40.0
+              },
+              {
+                "version": 1,
+                "ok": true,
+                "active": true,
+                "sessionId": "0fbcfcf80a6d4e70928b88d97e9bca46",
+                "state": "playing",
+                "error": "",
+                "released": false,
+                "connected": true,
+                "complete": true,
+                "readerId": "031e0f868f72b2b34fa7b5a327704bb7",
+                "schemaVersion": 2,
+                "generation": "1",
+                "revision": "1",
+                "writerInstanceId": "a2d39643d2ae47bfb58f301b7a3c2d73",
+                "mediaMode": "standalone-rf64-pcm16",
+                "physicalReadMaxEndBytes": "983120",
+                "sparsePlayback": false,
+                "singleTrack": true,
+                "segments": false,
+                "physicalResources": 1,
+                "videoContainer": "",
+                "audioContainer": "rf64-pcm16",
+                "decoderContainer": "fmp4",
+                "videoCodec": "",
+                "audioCodec": "pcm-s16le",
+                "decoderIoBytes": {
+                  "video": "0",
+                  "audio": "983582"
+                },
+                "confirmedPrefixBytes": "7680080",
+                "confirmedPhysicalBytes": "7680080",
+                "pendingOutOfOrderBytes": "0",
+                "confirmedRangeCount": 1,
+                "rf64RangeMap": {
+                  "version": 1,
+                  "geometryOnly": true,
+                  "islandSeek": false,
+                  "payloadVerified": false,
+                  "sampleRate": 48000,
+                  "packetFrames": 16384,
+                  "intervalCount": 1,
+                  "truncated": false,
+                  "intervals": [
+                    {
+                      "firstFrame": "0",
+                      "endFrame": "1920000",
+                      "offset": "80",
+                      "length": "7680000",
+                      "startTicks": "0",
+                      "endTicks": "400000000",
+                      "prefix": true
+                    }
+                  ]
+                },
+                "mediaTracks": [
+                  {
+                    "index": 0,
+                    "id": "main",
+                    "kind": "audio",
+                    "codec": "pcm-s16le",
+                    "container": "rf64-pcm16",
+                    "required": true,
+                    "default": true,
+                    "ready": true,
+                    "state": "ready",
+                    "error": "",
+                    "errorCode": "",
+                    "label": "",
+                    "language": "",
+                    "decoderIoBytes": "983582",
+                    "loaded": true,
+                    "selected": true
+                  }
+                ],
+                "subtitleTracks": [],
+                "wavPackets": 118,
+                "audioSelection": {
+                  "count": 1,
+                  "index": 0
+                },
+                "loadedSubtitleCount": 0,
+                "appliedMetadata": {
+                  "revision": "",
+                  "title": "Private endpoint isolation",
+                  "chapters": []
+                },
+                "controls": {
+                  "speed": 1.0,
+                  "volumePercent": 0,
+                  "muted": false
+                },
+                "positionSeconds": 1.117,
+                "availableSeconds": 40.0,
+                "durationSeconds": 40.0
+              }
+            ]
+          },
+          {
+            "name": "exit-isolated",
+            "peer": 0,
+            "released": true
+          },
+          {
+            "name": "exit-isolated",
+            "peer": 1,
+            "released": true
+          },
+          {
+            "name": "exit-isolated",
+            "peer": 2,
+            "released": true
+          },
+          {
+            "name": "exit-isolated",
+            "peer": 3,
+            "released": true
+          }
+        ],
+        "sourceUnchanged": true
+      }
+    }
+  },
+  "nativeProcesses": [
+    {
+      "command": [
+        "/media/sf_Studio/Programs/MPMY-src/_bin/release-build-0.2.0/foxicmp-associations-tests"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 5.1856722550000995
+    },
+    {
+      "command": [
+        "/media/sf_Studio/Programs/MPMY-src/_bin/release-build-0.2.0/foxicmp-desktop-tests",
+        "strictRequestsAndSenderPaths",
+        "processesForwardIsolationAndIndependent",
+        "malformedAndFragmentedPeers",
+        "nestedEventLoopKeepsDispatchSequential"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 3.8848007259657606
+    },
+    {
+      "name": "windows-qt-registry",
+      "command": [
+        "E:\\Programs\\MPMY-src\\_bin\\continuous-aac-qt-windows\\foxicmp-shell-isolation-tests.exe"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.125
+    },
+    {
+      "name": "windows-classic-registry",
+      "command": [
+        "E:\\Programs\\MPMY-src\\_bin\\shell-ipc-isolation-20261122\\classic-shell-test.exe"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.045999999972991645
+    },
+    {
+      "name": "windows-instance-forward",
+      "command": [
+        "E:\\Programs\\MPMY-src\\_bin\\continuous-aac-qt-windows\\foxicmp-windows-tests.exe",
+        "namedPipeCommandForwarding"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.3130000000237487
+    }
+  ],
+  "privateRegistry": {
+    "qt": {
+      "checks": [
+        "install",
+        "quoted-unicode-path",
+        "profile-binding",
+        "idempotent",
+        "repair-path",
+        "reject-missing-exe",
+        "remove",
+        "classic-preserved",
+        "mpc-preserved",
+        "userchoice-preserved"
+      ],
+      "cleanupCode": 0,
+      "edition": "windows-qt",
+      "privateRegistryRoot": "FoxicMP_C34503_8ca607eaab3e4cd6b7122d6cf9af35b5",
+      "privateRootRemoved": true,
+      "result": "PASS"
+    },
+    "classic": {
+      "result": "PASS",
+      "privateRootRemoved": true,
+      "cleanupCode": 0,
+      "checks": 7,
+      "scope": "exact-classic-source-with-private-profile-format-inputs"
+    }
+  },
+  "installedCommands": [
+    {
+      "key": "Software\\Classes\\FoxicMPq.Media\\shell\\open\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\Applications\\FoxicMPq.exe\\shell\\open\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.264\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.265\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.3g2\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.3g2\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.3ga\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.3gp\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.3gp\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.3gp2\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.3gpp\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.amv\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.asf\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.asf\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.avi\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.avi\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.bdmv\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.bik\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.dav\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.divx\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.drc\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.dsa\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.dsm\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.dss\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.dsv\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.dvr-ms\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.evo\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.f4v\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.f4v\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.flc\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.flc\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.fli\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.fli\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.flic\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.flv\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.flv\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.fvt\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.h261\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.h263\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.h264\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.h264\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.h265\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.hdmov\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.hevc\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.hm10\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.ifo\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.ismv\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.ivf\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.jng\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.jpgv\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.m1v\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.m1v\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.m2p\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.m2t\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.m2ts\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.m2v\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.m2v\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.m4s\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.m4u\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.m4v\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.m4v\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mj2\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mjp2\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mk3d\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mkv\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mkv\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mng\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mov\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mov\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.movie\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mp2v\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mp4\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mp4\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mp4v\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mp4v\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mpe\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mpe\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mpeg\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mpeg\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mpg\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mpg\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mpg4\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mpls\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mpv2\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mpv4\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mts\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mxf\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.mxu\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.nut\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.obu\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.ogm\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.ogm\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.ogv\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.ogv\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.pva\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.pyv\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.qt\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.ram\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.rec\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.rm\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.rmm\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.rmvb\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.roq\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.sfd\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.smk\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.ssif\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.tp\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.trp\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.ts\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.vc1\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.viv\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.vob\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.webm\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.webm\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.wm\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.wm\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.wmp\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.wmv\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.wmv\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.wmx\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.wtv\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.wvx\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\.y4m\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\video\\shell\\FoxicMP\\command",
+      "edition": "windows-classic",
+      "valid": true
+    },
+    {
+      "key": "Software\\Classes\\SystemFileAssociations\\video\\shell\\FoxicMPq\\command",
+      "edition": "windows-qt",
+      "valid": true
+    }
+  ],
+  "preservation": {
+    "linuxUnchanged": true,
+    "linuxFilesCompared": 733,
+    "windowsInstalledTreesUnchanged": true,
+    "windowsRegistryUnchanged": true,
+    "windowsRegistryKeysCompared": 1772,
+    "windowsTestSourcesUnchanged": true,
+    "windowsNeighbors": [
+      {
+        "path": "C:\\FoxBroxer\\Prg\\FoxicMP",
+        "filesCompared": 428,
+        "existedBefore": true,
+        "existsAfter": true,
+        "unchanged": true
+      },
+      {
+        "path": "C:\\FoxBroxer\\Prg\\FoxicMPq",
+        "filesCompared": 444,
+        "existedBefore": true,
+        "existsAfter": true,
+        "unchanged": true
+      },
+      {
+        "path": "C:\\FoxBroxer\\Prg\\MPMY",
+        "filesCompared": 0,
+        "existedBefore": false,
+        "existsAfter": false,
+        "unchanged": true
+      },
+      {
+        "path": "C:\\FoxBroxer\\Prg\\MPC-FB",
+        "filesCompared": 94,
+        "existedBefore": true,
+        "existsAfter": true,
+        "unchanged": true
+      },
+      {
+        "path": "C:\\FoxBroxer\\Prg\\MPC-BE",
+        "filesCompared": 102,
+        "existedBefore": true,
+        "existsAfter": true,
+        "unchanged": true
+      }
+    ],
+    "windowsFilesCompared": 1068,
+    "windowsDriverExitCode": 0,
+    "windowsTaskCleanupExitCode": 0,
+    "windowsTaskRemoved": true,
+    "linuxInstalledMatchesBuild": true,
+    "snapshots": [
+      {
+        "path": "_bin/shell-ipc-isolation-20261122/linux-before.json",
+        "sha256": "e5f165a4f977643d7942e5e1cad5f17f39ea4a55bbc1b4416f491ace5536c39c"
+      },
+      {
+        "path": "_bin/shell-ipc-isolation-20261122/windows-before.json",
+        "sha256": "cda98b1574c086f332084cec7443b657469ca7de313206da49418d886d529539"
+      },
+      {
+        "path": "_bin/shell-ipc-isolation-20261122/windows-preservation.json",
+        "sha256": "5bd62da9e9cb20e3d0bd5b8da3c7e1cd9fdb8498c4d90775655e3aefa66b945d"
+      }
+    ]
+  },
+  "previousAttempts": {
+    "bootstrap": {
+      "taskLastResult": 1,
+      "reason": "Read-only expanded HKCU snapshot contained REG_BINARY bytes; JSON serializer failed before native tests/player launches. Snapshot now represents bytes as hex. Owned one-shot task was removed before retry.",
+      "error": {
+        "path": "_bin/shell-ipc-isolation-20261122/bootstrap-attempt/windows-bootstrap-error.txt",
+        "sha256": "d5311d3534388bde9f81dcb92230dc86510174df1102406e4aa9167c7cf5dcf3"
+      }
+    }
+  },
+  "testSources": [
+    {
+      "path": "qt/CMakeLists.txt",
+      "sha256": "2c7987241e72963b7898326591af1277fcb9efa0ddf686a5df4d3ffad200862f"
+    },
+    {
+      "path": "qt/tests/shellisolation_win_test.cpp",
+      "sha256": "d6db0e2aa7bfed48a83b8c4cdccd27c45d990433d5b3a5998cbd8057f0cb6bdf"
+    },
+    {
+      "path": "tests/windows/prepare_classic_shell_test.py",
+      "sha256": "860c279966b931c4b1914d59b28b2368b246012ab3118003d229aeeb54f74f85"
+    },
+    {
+      "path": "tests/windows/installed_shell_snapshot.py",
+      "sha256": "2f48340c9d599e2d62c3c0c14b1ede38f0df18da8babf68f16afaa50c892765a"
+    },
+    {
+      "path": "tests/shell_ipc_isolation_test.py",
+      "sha256": "7662148119d44e9d2363873e9f70a421c22c7680b4b306b379b6b9d5cd3449d9"
+    },
+    {
+      "path": "tools/verify_shell_ipc_isolation.py",
+      "sha256": "6175962c4c60c0902b1968dcf88b8efd43c6d114a3e1bb46ae14dc8f83c8190a"
+    }
+  ],
+  "binaries": [
+    {
+      "path": "_bin/FoxicMPQt-linux-x64/foxicmp-qt",
+      "sha256": "ae617d02ccea3d15a9254c65837ccd18848831a3849219e2982147645fc502c0"
+    },
+    {
+      "path": "_bin/continuous-aac-qt-windows/FoxicMPq.exe",
+      "sha256": "e09c1a2c5a05d32633f68de0872ea6adeb4cefdae6ee086701bd48ab8e6fcdd2"
+    },
+    {
+      "path": "_bin/completed-files-20261122/classic-stage/FoxicMP64.exe",
+      "sha256": "f5695e60bbbb89f39b7bd641d503b500ad045e73650f3a6ad465ff712eeafa3f"
+    },
+    {
+      "path": "_bin/continuous-aac-qt-windows/foxicmp-shell-isolation-tests.exe",
+      "sha256": "b10d66340da4a84305f0be60567d1b9779bd4d81be3914288f5e87f274a1d10f"
+    },
+    {
+      "path": "_bin/shell-ipc-isolation-20261122/classic-shell-test.exe",
+      "sha256": "5ca302e530a97f6e55a3c3a809156a1f59f1fa405de7b92382700431b02b432e"
+    }
+  ],
+  "classicRegistrySourceFragmentSha256": "2acdaeb733ba2baadd21ff554ac2aa0d3f66758fac2aa4d1c6f11fb0bb20c0da",
+  "limits": [
+    "Installed menu command paths are read-only validated; live user menu items are never installed/removed by tests.",
+    "Windows Qt registration calls the real production Integration functions against a per-process RegOverridePredefKey private root; root removal is verified.",
+    "Classic registry helper compiles the exact source fragment; profile storage and format catalog are private in-memory test inputs, not a full Classic Formats UI Apply.",
+    "Actual Classic and Qt EXEs are separately checked together with distinct endpoints/profiles/readers and real decoder playback.",
+    "Classic null uncompressed renderers; Qt software/mute and private Linux X11/D-Bus/PulseAudio. No hardware/physical/Wayland qualification.",
+    "Linux association/GIO/Nemo tests use private XDG dirs, not user handlers.",
+    "No new production build, defaults, installer or Linux replacement required; installed Linux image already matches build.",
+    "Full expanded media, stress/soak and external Harvester acceptance remain open."
+  ],
+  "nextWorkId": "P15.C344.05"
+}

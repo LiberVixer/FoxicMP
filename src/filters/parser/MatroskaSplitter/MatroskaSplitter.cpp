@@ -3080,7 +3080,27 @@ HRESULT CMatroskaSplitterOutputPin::DeliverPacket(std::unique_ptr<CPacket> packe
         m_opusControl=CComQIPtr<IProgressivePcmControl>(owner);
         if(m_opusReader->GetSession()->ContinuousPacketOpus())m_packetOpusControl=CComQIPtr<IProgressivePacketOpusControl>(owner);
         if(m_opusGrowing)m_growingOpusControl=CComQIPtr<IProgressiveGrowingOpusControl>(owner);
-        if(!m_opusControl || (m_indexedWebmOpus?(!m_growingOpusControl || FAILED(m_opusControl->ArmPcmWindow(3,m_opusBegin,m_opusEnd,48000,m_opusFirst))):m_opusReader->GetSession()->ContinuousPacketOpus()?(!m_packetOpusControl || FAILED(m_packetOpusControl->ArmPacketOpus(m_opusReader->GetSession()->ContinuousOpusPreSkip(),m_opusBegin,m_opusEnd,m_opusFirst))):m_opusGrowing?(!m_growingOpusControl || FAILED(m_growingOpusControl->ArmGrowingOpus(m_opusBegin,m_opusEnd,m_opusFirst))):FAILED(m_opusControl->ArmPcmWindow(2,m_opusBegin,m_opusEnd,48000,m_opusFirst)))){m_opusReader->GetSession()->Fail("Decoder has no compatible Opus PCM window");m_pSplitter->NotifyEvent(EC_ERRORABORT,VFW_E_UNSUPPORTED_AUDIO,0);return VFW_E_UNSUPPORTED_AUDIO;}
+        if (m_indexedWebmOpus && m_opusControl && m_growingOpusControl) {
+            const HRESULT armed = m_opusControl->ArmPcmWindow(3, m_opusBegin, m_opusEnd, 48000, m_opusFirst);
+            if (FAILED(armed)) {
+                const auto message = "Decoder rejected the indexed Opus PCM window (" +
+                    std::to_string(m_opusBegin) + ", " + std::to_string(m_opusEnd) + ", " +
+                    std::to_string(m_opusFirst) + ")";
+                m_opusReader->GetSession()->Fail(message.c_str());
+                m_pSplitter->NotifyEvent(EC_ERRORABORT, armed, 0);
+                return armed;
+            }
+        } else if (!m_opusControl || m_indexedWebmOpus ||
+                   (m_opusReader->GetSession()->ContinuousPacketOpus()
+                       ? (!m_packetOpusControl || FAILED(m_packetOpusControl->ArmPacketOpus(
+                             m_opusReader->GetSession()->ContinuousOpusPreSkip(), m_opusBegin, m_opusEnd, m_opusFirst)))
+                       : m_opusGrowing
+                           ? (!m_growingOpusControl || FAILED(m_growingOpusControl->ArmGrowingOpus(m_opusBegin, m_opusEnd, m_opusFirst)))
+                           : FAILED(m_opusControl->ArmPcmWindow(2, m_opusBegin, m_opusEnd, 48000, m_opusFirst)))) {
+            m_opusReader->GetSession()->Fail("Decoder has no compatible Opus PCM window");
+            m_pSplitter->NotifyEvent(EC_ERRORABORT, VFW_E_UNSUPPORTED_AUDIO, 0);
+            return VFW_E_UNSUPPORTED_AUDIO;
+        }
         m_opusPending=false;m_opusReader->GetSession()->ReportPcmState(1);
     }
     if(m_opusGrowing && m_opusReader){

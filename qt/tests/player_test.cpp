@@ -424,12 +424,18 @@ private slots:
       return w.findChild<QAction *>("action_" + id);
     };
     QSignalSpy loaded(p, &Player::loaded);
-    // Next/Previous prefer chapters, as in Classic. This test exercises file
-    // queue ordering, so every entry here must be chapter-free.
-    const QString a = d.filePath("Первый файл очереди.mp4"),
-                  b = QDir(media).filePath("Русский H264.mp4"),
-                  c = QDir(media).filePath("VP9.webm");
-    QVERIFY(QFile::copy(b,a));
+    // Use chapter-free fixtures in separate folders. Once the shuffle queue
+    // is exhausted, there must be no neighboring file for directory navigation.
+    QVERIFY(QDir(d.path()).mkpath("first"));
+    QVERIFY(QDir(d.path()).mkpath("second"));
+    QVERIFY(QDir(d.path()).mkpath("third"));
+    const QString a = d.filePath("first/Первый файл очереди.mp4"),
+                  b = d.filePath("second/Русский H264.mp4"),
+                  c = d.filePath("third/VP9.webm");
+    const auto h264 = QDir(media).filePath("Русский H264.mp4");
+    QVERIFY(QFile::copy(h264, a));
+    QVERIFY(QFile::copy(h264, b));
+    QVERIFY(QFile::copy(QDir(media).filePath("VP9.webm"), c));
     w.openFiles({a});
     QTRY_COMPARE(loaded.size(), 1);
     p->set("pause", true);

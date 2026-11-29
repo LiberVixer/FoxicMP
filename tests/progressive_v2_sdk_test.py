@@ -23,6 +23,39 @@ def snapshot(ready=True):
         tracks=[dict(kind=kind,required=True,initializationReady=ready) for kind in ('video','audio')])
 
 class V2SdkTest(unittest.TestCase):
+    def test_optional_cover_requires_negotiated_isolation(self):
+        client=Client();value=snapshot();value['metadata']={'revision':'1','coverResourceId':'cover'}
+        with self.assertRaises(RuntimeError):V2PreviewSession(client,'/unused').publish(value)
+        self.assertFalse(client.calls)
+
+    def test_unused_cover_index_does_not_require_an_audio_rf64_profile(self):
+        client=Client();original=client.request
+        def request(message):
+            result=original(message)
+            result['schema2Playback'].update(coverMetadataOnly=True,integrity=dict(algorithm='sha256'))
+            return result
+        client.request=request;value=snapshot()
+        value['metadata']={'revision':'1','coverResourceId':'cover'}
+        value['resources']=[dict(id='cover',integrity=dict(algorithm='sha256',index=dict(name='missing-cover-index')))]
+        V2PreviewSession(client,'/unused').publish(value)
+        self.assertEqual(client.calls[0][1]['resources'],value['resources'])
+        self.assertEqual(client.calls[0][1]['metadata'],value['metadata'])
+        client.calls.clear();value['resources'].append(dict(id='audio',integrity=dict(algorithm='sha256',index={})))
+        with self.assertRaises(RuntimeError):V2PreviewSession(client,'/unused').publish(value)
+        self.assertFalse(client.calls)
+
+    def test_cover_cannot_hide_required_media_subtitle_or_initialization(self):
+        for source in ({'resourceId':'cover'},{'segments':[{'resourceId':'cover'}]},
+                       {'segments':[{'resourceId':'other','initializationResourceId':'cover'}]}):
+            client=Client();original=client.request
+            def request(message):
+                result=original(message);result['schema2Playback']['coverMetadataOnly']=True
+                return result
+            client.request=request;value=snapshot();value['metadata']={'revision':'1','coverResourceId':'cover'}
+            value['tracks'][0]['source']=source
+            with self.subTest(source=source),self.assertRaises(RuntimeError):V2PreviewSession(client,'/unused').publish(value)
+            self.assertFalse(client.calls)
+
     def test_mov_negotiates_separately_and_requires_an_explicit_codec(self):
         client=Client()
         reply=client.request

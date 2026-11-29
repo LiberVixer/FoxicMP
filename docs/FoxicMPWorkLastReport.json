@@ -2,8 +2,24 @@
   "schemaVersion": 1,
   "baselineDate": "2026-11-17",
   "nextWork": {
-    "id": "P15.C146.01",
-    "title": "Свести waiting/replay/replacement/re-arm/failure сценарии всего поддержанного continuous корпуса"
+    "id": "P16.C350.01",
+    "title": "Реальный Harvester → Linux Qt: start/update/complete/error/cancel/release"
+  },
+  "globalNextWork": {
+    "id": "P17.C361.05",
+    "title": "Совместимый SDK, writer/client и инструкции интеграции"
+  },
+  "executionScope": {
+    "id": "linux-practical-preview-20261123",
+    "document": "docs/FoxicMPLinuxPreviewPlan-2026-11-23.md",
+    "releaseChecklist": "docs/FoxicMPLinuxPreviewRelease-2026-11-23.json",
+    "editions": [
+      "linux-qt"
+    ],
+    "status": "player-ready-awaiting-external",
+    "globalRequirementsPreserved": true,
+    "harvesterChangesAuthorized": false,
+    "nextWorkId": "P16.C350.01"
   },
   "levels": {
     "1": {
@@ -15,19 +31,19 @@
       "deferred": 1
     },
     "2": {
-      "total": 267,
-      "done": 179,
-      "remaining": 88,
-      "active": 72,
+      "total": 269,
+      "done": 182,
+      "remaining": 87,
+      "active": 71,
       "blocked": 7,
       "deferred": 9
     },
     "3": {
-      "total": 353,
-      "done": 153,
-      "remaining": 200,
-      "active": 182,
-      "blocked": 13,
+      "total": 360,
+      "done": 163,
+      "remaining": 197,
+      "active": 180,
+      "blocked": 12,
       "deferred": 5
     }
   },
@@ -754,7 +770,7 @@
     },
     "P15.C146": {
       "level": 2,
-      "status": "todo",
+      "status": "partial",
       "title": "Полные waiting/replay/shutdown/crash/stress проверки публичного continuous-remux SDK трёх редакций. Далее — Linux release latency, зависший OS I/O/cancellation и расширенная race/stress matrix.",
       "terminal": false,
       "additionType": "migration",
@@ -762,11 +778,11 @@
     },
     "P15.C146.01": {
       "level": 3,
-      "status": "todo",
+      "status": "done",
       "title": "Свести waiting/replay/replacement/re-arm/failure сценарии всего поддержанного continuous корпуса",
       "terminal": true,
       "additionType": "migration",
-      "changeReason": ""
+      "changeReason": "22.11.2026: 29 существующих public continuous modes ×6 canonical lifecycle scenarios ×3 editions,522 принятых сценария. Реальное partial-file waiting/resume/manual pause, same-writer re-arm/lost replies/replay, replacement и track/resource/worker failure с реальными filesClosed. Исправлены EOF/complete race и bounded OS-exit observation после pipe failure. Один Windows Qt сценарий повторён после уточнения quiescence в стенде на тех же бинарниках; исходный combined driver exit1 и targeted exit0 не скрыты. Linux EXE/worker обновлены атомарно с backup;727 прочих файлов сохранены и installed smoke6/6. Это mode-level canonical regression; полная media/shutdown/crash/soak/physical/E2E приёмка не закрывается."
     },
     "P15.C146.02": {
       "level": 3,
@@ -794,7 +810,7 @@
     },
     "P02.C148": {
       "level": 2,
-      "status": "todo",
+      "status": "partial",
       "title": "Проверенные backend demuxers через управляемый local I/O; платформенные адаптеры Qt/Classic.",
       "terminal": false,
       "additionType": "migration",
@@ -802,19 +818,19 @@
     },
     "P02.C148.01": {
       "level": 3,
-      "status": "todo",
+      "status": "done",
       "title": "Подключить production demux через confirmed local I/O для ещё не поддержанных входов",
       "terminal": true,
       "additionType": "migration",
-      "changeReason": ""
+      "changeReason": "22.11.2026: общий production packet demux через parent-owned confirmed ResourceSource подключён к asynchronous preparation в настоящих LQ/WQ/WC.17 hints/19 inputs, extradata/payload/PTS/DTS/flags/side data, bounded pipes/consumer, waiting update и cancel/release.7512 Linux и7230 Windows native packets сверены со своими bounded ffprobe; actual apps19cases each, normal exits0. Первые duration/discovery/transport отказы1/8/1 и Xvfb PATH2 сохранены, лимиты не повышены. Linux EXE+demux worker обновлены атомарно,727 остальных файлов неизменны, Windows installed trees/HKCU1772keys сохранены, задача удалена. Закрыта demux foundation, не decoder adapters C148.02, path matrix C148.03 или619-row playback. Harvester не менялся, новых IDs/профилей нет."
     },
     "P02.C148.02": {
       "level": 3,
-      "status": "todo",
+      "status": "done",
       "title": "Подключить оставшиеся Qt/Classic decoder adapters без открытия частичного файла как обычного",
       "terminal": true,
       "additionType": "migration",
-      "changeReason": ""
+      "changeReason": "22.11.2026: packet-copy-v1 подключает confirmed production packets к штатным libmpv и DirectShow decoder adapters через bounded memory MP4/Matroska/MP3. 19 полных входов и один физически неполный MP4 проверены в LQ/WQ/WC: play/pause/seek/resume/cancel, normal exits0; native Linux/MinGW точный PCM и1800 video frames, Qt host changing frames/audio clocks. Исправлены shared presentation origin и Classic memory CMD_SEEK. Linux EXE+2workers установлены атомарно с backup,726 остальных файлов сохранены; Windows private copies/HKCU сохранены. Закрыто подключение bounded adapters, не generic continuous append,619-row acceptance или C148.03. Harvester не менялся, новых IDs/профилей нет."
     },
     "P02.C148.03": {
       "level": 3,
@@ -2466,7 +2482,7 @@
     },
     "P11.C292": {
       "level": 2,
-      "status": "todo",
+      "status": "partial",
       "title": "Covers/preview, названия дорожек, rotation/aspect ratio и HDR/color metadata.",
       "terminal": false,
       "additionType": "migration",
@@ -2474,11 +2490,11 @@
     },
     "P11.C292.01": {
       "level": 3,
-      "status": "todo",
+      "status": "done",
       "title": "Covers/preview не блокируют required A/V",
       "terminal": true,
       "additionType": "migration",
-      "changeReason": ""
+      "changeReason": "22.11.2026: общий separate-track bridge допускает один declared metadata-only cover; optional ресурс исключён из reader I/O без ослабления required A/V. LQ/WQ/WC: по 6 runtime сценариев, всего 28 native проверок, 469 прежних native сценариев и 68 SDK tests. Изображения не открываются/не декодируются; весь FX-09 не закрывается."
     },
     "P11.C292.02": {
       "level": 3,
@@ -3058,7 +3074,7 @@
     },
     "P15.C334": {
       "level": 2,
-      "status": "todo",
+      "status": "partial",
       "title": "Общая positive/negative matrix трёх редакций, минимум 10 секунд просмотра до complete.",
       "terminal": false,
       "additionType": "migration",
@@ -3066,11 +3082,11 @@
     },
     "P15.C334.01": {
       "level": 3,
-      "status": "todo",
+      "status": "done",
       "title": "Зафиксировать каждую обязательную positive/negative строку и её expected result",
       "terminal": true,
       "additionType": "migration",
-      "changeReason": ""
+      "changeReason": "22.11.2026: зафиксированы 106 обязательных сценариев / 369 вариантов условий обоих ТЗ, expected results и виды доказательств LQ/WQ/WC. Все FX/AT, F-01…04, 27 нормативных разделов и 20 итоговых критериев связаны с existing terminal IDs. Закрыта только фиксация сценариев: нового runtime, capabilities или задач нет; P15.C334.02…04 и E0 baseline открыты."
     },
     "P15.C334.02": {
       "level": 3,
@@ -3226,7 +3242,7 @@
     },
     "P15.C344": {
       "level": 2,
-      "status": "todo",
+      "status": "partial",
       "title": "Длительные загрузки, минимум 100 start/cancel циклов, несколько readers, RAM/cache/temp/CPU/handles/threads без нарастающих утечек.",
       "terminal": false,
       "additionType": "migration",
@@ -3266,7 +3282,7 @@
     },
     "P15.C345": {
       "level": 2,
-      "status": "todo",
+      "status": "done",
       "title": "Обычные завершённые файлы, пользовательские профили и shell registration не регрессировали.",
       "terminal": false,
       "additionType": "migration",
@@ -3274,27 +3290,27 @@
     },
     "P15.C345.01": {
       "level": 3,
-      "status": "todo",
+      "status": "done",
       "title": "Регрессия обычного completed-file corpus",
       "terminal": true,
       "additionType": "migration",
-      "changeReason": ""
+      "changeReason": "28.11.2026: новая сборка Windows Classic с исправленным OggSplitter прошла три повтора Theora и обычную матрицу 29/29. Проверенный EXE установлен атомарно с резервной копией. INI и регистрация HKCU сохранены. Результат аудита прежнего EXE сохранён в classicAuditValidation."
     },
     "P15.C345.02": {
       "level": 3,
-      "status": "todo",
+      "status": "done",
       "title": "Сохранность пользовательских профилей и соседних установок",
       "terminal": true,
       "additionType": "migration",
-      "changeReason": ""
+      "changeReason": "22.11.2026: сохранность user settings проверена отдельно LQ/WQ/WC на копиях текущих INI и поддержанных старых форматов:8 вариантов,16 фактических EXE-циклов, все итоговые child/native exits0. Сравниваются все789/640/550 существовавших ключей текущих guarded copies; нормальные geometry/history/current-queue/test-file-position записи отделены. Native Qt проверяет применение пользовательских значений/клавиш, opaque data, избранное и неактивный список через два окна. 729 файлов Linux и1059 файлов Windows Classic/Qt/MPC-FB/MPC-BE неизменны, MPMY осталась отсутствующей, HKCU совпал, одноразовая задача удалена. Только тесты/доказательства; production и Harvester не менялись. Исходный Windows native/driver1 из-за разделителей пути сохранён вместе с финальным повтором0. Не закрывает C345.03/полную143-profile media regression/расширенную приёмку."
     },
     "P15.C345.03": {
       "level": 3,
-      "status": "todo",
+      "status": "done",
       "title": "Shell registration/HKCU до/после и независимость IPC/EXE/INI",
       "terminal": true,
       "additionType": "migration",
-      "changeReason": ""
+      "changeReason": "22.11.2026: раздельные настоящие приложения LQ2/WQ2+WC2, уникальные PID/endpoints/profiles/readers,14 cross-reader rejects, адресная pause/play и последовательные release/штатные exit0 при продолжающихся других плеерах. Расширенный read-only HKCU snapshot1772 keys включает обе редакции/MPC/UserChoice,125 существующих команд верны. Реальные Qt integration functions и точный Classic registration source fragment проверены в process-local redirected HKCU с удалением приватных корней; Classic profile/format inputs helper являются тестовыми, Formats Apply живого приложения не выполнялся. Linux associations/GIO/Nemo и Qt forwarding прошли.729 Linux files и1059 Windows files сохранены, MPMY отсутствует, одноразовая задача удалена. Bootstrap1 из-за JSON binary snapshot сохранён отдельно, итоговые непосредственные процессы0. Production/Harvester не менялись; не расширяет media/physical/multi-user acceptance."
     },
     "P16.C349": {
       "level": 2,
@@ -3315,23 +3331,15 @@
     "P16.C350": {
       "level": 2,
       "status": "blocked",
-      "title": "Сквозные start/update/complete/error/cancel/release из реального Harvester во всех трёх редакциях.",
+      "title": "Сквозные start/update/complete/error/cancel/release из реального Harvester: Linux Qt и Windows Classic.",
       "terminal": false,
       "additionType": "migration",
-      "changeReason": ""
+      "changeReason": "23.11.2026: по явному правилу заказчика Windows Qt исключён из просмотра загрузок Harvester; остаются Linux Qt и Windows Classic. P16.C350.02 снят с причиной в retired, а не закрыт как выполненный; общие standalone-задачи семейства сохранены."
     },
     "P16.C350.01": {
       "level": 3,
       "status": "blocked",
       "title": "Реальный Harvester → Linux Qt: start/update/complete/error/cancel/release",
-      "terminal": true,
-      "additionType": "migration",
-      "changeReason": ""
-    },
-    "P16.C350.02": {
-      "level": 3,
-      "status": "blocked",
-      "title": "Реальный Harvester → Windows Qt: тот же conformance",
       "terminal": true,
       "additionType": "migration",
       "changeReason": ""
@@ -4584,6 +4592,14 @@
       "additionType": "migration",
       "changeReason": ""
     },
+    "F3.07": {
+      "level": 2,
+      "status": "done",
+      "title": "Полноэкранная нижняя панель поверх видео с непрозрачностью 90% и показом по нижнему краю",
+      "terminal": true,
+      "additionType": "new-requirement",
+      "changeReason": "28.11.2026: пользователь заказал новую механику полноэкранной панели во всех трёх редакциях, включая проверку смены файла."
+    },
     "F5": {
       "level": 1,
       "status": "deferred",
@@ -5199,26 +5215,98 @@
       "terminal": true,
       "additionType": "migration",
       "changeReason": ""
+    },
+    "P02.FX02": {
+      "level": 2,
+      "status": "done",
+      "title": "Расширенная конечная медиа-матрица ТЗ от 22.11.2026 без переоткрытия принятой прежней матрицы",
+      "terminal": false,
+      "additionType": "decomposition",
+      "changeReason": "Новое расширение FX-02 вынесено в отдельную ветвь; прежний завершённый P02.C149 и его профили не переоткрываются."
+    },
+    "P02.FX02.01": {
+      "level": 3,
+      "status": "done",
+      "title": "Заморозить расширенную конечную FX-02 матрицу с параметрами профилей и независимыми результатами LQ/WQ/WC",
+      "terminal": true,
+      "additionType": "decomposition",
+      "changeReason": "22.11.2026: frozen revision 1 содержит 619 тестовых строк (600 positive, 19 negative/waiting), 12 video и 134 audio templates, отдельные LQ/WQ/WC outcomes и exact historical M4A evidence. Прежние 143 bounded profiles сохранены без изменения исходной матрицы. Это готовность определения/плана, не новый runtime или capabilities."
+    },
+    "P06.C258.04": {
+      "level": 3,
+      "status": "todo",
+      "title": "Спроектировать совместимую adaptive-buffer capability и ограниченные настройки с сохранением базового режима 10/5/1 s",
+      "terminal": true,
+      "additionType": "new-requirement",
+      "changeReason": "FX-05.3 впервые явно требует дополнительный адаптивный режим и настройки min/max/rate/stall history."
+    },
+    "P06.C258.05": {
+      "level": 3,
+      "status": "todo",
+      "title": "Подключить и проверить adaptive buffer по bitrate/rate/stall history с min/max, без смены качества/дорожки и снятия ручной паузы",
+      "terminal": true,
+      "additionType": "new-requirement",
+      "changeReason": "FX-05.3: runtime-политика и её испытания отдельно от согласования совместимого API."
+    },
+    "P10.C283.04": {
+      "level": 3,
+      "status": "todo",
+      "title": "Реализовать отдельный bounded indexed/paged subtitle профиль сверх 4 МиБ / 65536 событий без ослабления текущего complete-SRT профиля",
+      "terminal": true,
+      "additionType": "new-requirement",
+      "changeReason": "FX-08 явно требует отдельный проверяемый профиль больших субтитров; прежний полный SRT остаётся ограниченным."
+    },
+    "P13.C308.05": {
+      "level": 3,
+      "status": "todo",
+      "title": "Определить устойчивую media identity, формат обмена позицией и срок хранения progressive-истории",
+      "terminal": true,
+      "additionType": "new-requirement",
+      "changeReason": "FX-11 добавляет persistent history по media identity вместо CDN URL/temporary path и явный retention контракт."
+    },
+    "P13.C308.06": {
+      "level": 3,
+      "status": "todo",
+      "title": "Сохранять и восстанавливать progressive-историю по media identity при reopen/final handoff с независимыми профилями",
+      "terminal": true,
+      "additionType": "new-requirement",
+      "changeReason": "FX-11 требует runtime history по устойчивой identity; это не только прежняя передача позиции внутри активного reader."
+    },
+    "P15.C368.04": {
+      "level": 3,
+      "status": "todo",
+      "title": "Измерить принятие Pause/Stop/Cancel интерфейсом ≤200 ms при медленном I/O отдельно от фактического release во всех трёх редакциях",
+      "terminal": true,
+      "additionType": "new-requirement",
+      "changeReason": "Раздел 10.1 вводит отдельный численный UI acknowledgment порог, отсутствовавший в start/resume цели."
+    },
+    "P15.C344.05": {
+      "level": 3,
+      "status": "done",
+      "title": "До stress/soak зафиксировать численные RAM/cache/handles/threads/workers/queue/time budgets по обязательным профилям",
+      "terminal": true,
+      "additionType": "decomposition",
+      "changeReason": "22.11.2026: до новых stress/soak зафиксирована revision1 численных resource budgets:143 bounded+619 expanded rows,2286 независимых edition cells,6 классов; main/child/tree RAM,32/8 MiB growth,cache/temp/handles/threads/workers/queues и latency/CPU/clock цели. Прогрев,100 циклов,7200s playing,Stop/late-idle и process-tree методика явные. Существующий1h/128MiB/64MiB/50000packet continuous cap отделён от2h single-session acceptance. Закрыта только фиксация и статическая проверка; все новые runtime outcomes NOT_MEASURED, C344.01…04 открыты. Production,установки и Harvester не менялись, новых IDs нет."
     }
   },
   "total": {
-    "total": 646,
-    "done": 338,
-    "remaining": 308,
-    "active": 271,
-    "blocked": 22,
+    "total": 655,
+    "done": 351,
+    "remaining": 304,
+    "active": 268,
+    "blocked": 21,
     "deferred": 15
   },
   "leaves": {
-    "total": 537,
-    "done": 319,
-    "remaining": 218,
-    "active": 193,
-    "blocked": 13,
+    "total": 545,
+    "done": 330,
+    "remaining": 215,
+    "active": 191,
+    "blocked": 12,
     "deferred": 12
   },
   "sourceCheckboxes": 324,
   "sourceLists": 8,
   "aliases": 8,
-  "reportedAtUtc": "2026-11-21T02:42:12.009056+00:00"
+  "reportedAtUtc": "2026-11-29T02:05:03.181171+00:00"
 }

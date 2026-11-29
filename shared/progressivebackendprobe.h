@@ -3,20 +3,24 @@
 #pragma once
 #include "progressiveresourceio.h"
 #include "progressiveprocess.h"
+#include "progressivepacketdemux.h"
 namespace foxicmp { namespace progressive {
 inline const char* BackendDemuxCapabilities(){return R"({"version":1,"mode":"libavformat-avio-probe-v1","analysisOnly":true,"playbackSupported":false,"availability":"checked-per-request","adjacentWorkerRequired":true,"formatHints":["mp4","m4a","mov","webm","matroska","mpegts","adts","mp3","ogg","flac","wav"],"readChunkBytes":65536,"maxReadBytes":16777216,"maxPackets":128,"maxStreams":32,"workerDeadlineMilliseconds":4000,"sourcePathsSentToWorker":false,"sourceUrlsSentToWorker":false,"externalIoAllowed":false,"integrityRequired":true})";}
 inline const char* BackendRemuxCapabilities(){return R"({"version":1,"mode":"libavformat-avio-mp4-stage-v1","preparationOnly":true,"playbackSupported":false,"availability":"checked-per-request","formatHints":["mp4","m4a","mov"],"output":"mp4-clip","boundedClip":true,"wholeSourcePlayback":false,"codecs":["h264","aac"],"maxVideoStreams":1,"maxAudioStreams":1,"maxPackets":128,"maxOutputBytes":16777216,"storage":"bounded-private-memory","aacProfiles":["LC"],"aacRates":[44100,48000],"aacChannels":[1,2],"presentationStart":0,"reorderedVideoRequiresSourceEof":true,"gaplessEditsSealed":true,"originalsModified":false,"transcoding":false,"integrityRequired":true})";}
-struct BackendProbeQuery {std::string resource,format;unsigned packetLimit=32;bool remux=false;};
+struct BackendProbeQuery {std::string resource,format;unsigned packetLimit=32;bool remux=false,packets=false,decoder=false;};
 inline bool BackendWaiting(const std::string& code){return code=="waiting-range" || code=="waiting-resource";}
 inline BackendProbeQuery BackendQuery(const Value& value,const Snapshot& snapshot){
- Keys(value,"media",{"resourceId","formatHint"},{"packetLimit","remux"});BackendProbeQuery out;out.resource=Id(value["resourceId"],"media.resourceId");out.format=Text(value["formatHint"],"media.formatHint",16);
- Require(std::set<std::string>{"mp4","m4a","mov","webm","matroska","mpegts","adts","mp3","ogg","flac","wav"}.count(out.format)!=0,"media.formatHint","Unsupported demux hint","invalid_request");
+ Keys(value,"media",{"resourceId","formatHint"},{"packetLimit","remux","demux","decoderAdapter"});BackendProbeQuery out;out.resource=Id(value["resourceId"],"media.resourceId");out.format=Text(value["formatHint"],"media.formatHint",16);
+ if(value.HasMember("demux")){Require(value["demux"].IsString() && value["demux"]=="packet-demux-v1" && !value.HasMember("remux"),"media.demux","Invalid production demux mode","invalid_request");out.packets=true;}
+ if(value.HasMember("decoderAdapter")){Require(out.packets && value["decoderAdapter"].IsString() && value["decoderAdapter"]=="packet-copy-v1","media.decoderAdapter","Unsupported decoder adapter","invalid_request");out.decoder=true;}
+ const std::set<std::string> packetHints{"fmp4","rf64","ac3","eac3","avi","flv"};
+ Require((out.packets && packetHints.count(out.format)) || std::set<std::string>{"mp4","m4a","mov","webm","matroska","mpegts","adts","mp3","ogg","flac","wav"}.count(out.format)!=0,"media.formatHint","Unsupported demux hint","invalid_request");
  Require(snapshot.resources.count(out.resource)!=0,"media.resourceId","Unknown demux resource","invalid_request");Require(snapshot.resources.at(out.resource).integrity,"media.resourceId","Demux requires SHA-256","integrity-required");
  if(value.HasMember("remux")){Require(value["remux"].IsString() && std::string(value["remux"].GetString())=="mp4-clip","media.remux","Unsupported remux output","invalid_request");Require(out.format=="mp4" || out.format=="m4a" || out.format=="mov","media.formatHint","Unsupported remux input","invalid_request");out.remux=true;}
- if(value.HasMember("packetLimit")){Require(value["packetLimit"].IsUint() && value["packetLimit"].GetUint()>0 && value["packetLimit"].GetUint()<=128,"media.packetLimit","Packet limit must be 1..128","invalid_request");out.packetLimit=value["packetLimit"].GetUint();}return out;
+ if(value.HasMember("packetLimit")){Require(value["packetLimit"].IsUint() && value["packetLimit"].GetUint()>0 && value["packetLimit"].GetUint()<=(out.packets?50000u:128u),"media.packetLimit","Packet limit exceeds mode bounds","invalid_request");out.packetLimit=value["packetLimit"].GetUint();}return out;
 }
 inline std::string BackendResult(const std::string& code,const BackendProbeQuery& query,uint64_t bytes,uint64_t offset=0,unsigned length=0){
- rapidjson::Document d;d.SetObject();auto& a=d.GetAllocator();d.AddMember("code",Value(code.c_str(),a),a);d.AddMember("resourceId",Value(query.resource.c_str(),a),a);d.AddMember("analysisOnly",!query.remux,a);if(query.remux)d.AddMember("preparationOnly",true,a);d.AddMember("playbackSupported",false,a);d.AddMember("bytesRead",Value(std::to_string(bytes).c_str(),a),a);
+ rapidjson::Document d;d.SetObject();auto& a=d.GetAllocator();d.AddMember("code",Value(code.c_str(),a),a);d.AddMember("resourceId",Value(query.resource.c_str(),a),a);d.AddMember("analysisOnly",!query.remux && !query.packets,a);if(query.remux || query.packets)d.AddMember("preparationOnly",true,a);if(query.packets)d.AddMember("mode","packet-demux-v1",a);d.AddMember("playbackSupported",false,a);d.AddMember("bytesRead",Value(std::to_string(bytes).c_str(),a),a);
  if(length){d.AddMember("neededOffset",Value(std::to_string(offset).c_str(),a),a);d.AddMember("neededLength",length,a);}return lease_detail::Encode(d);
 }
 inline std::string ProbeBackend(ResourceSource& source,const BackendProbeQuery& query,std::atomic<bool>& cancelled,std::vector<char>* artifact=nullptr){uint64_t total=0;std::vector<char> staged;if(artifact)artifact->clear();

@@ -27,7 +27,7 @@ def forget_closed_readers(client,snapshot):
     assert client.readers(snapshot['sessionId'],int(snapshot['generation']))==[]
 
 
-def exercise(client,fixtures,work,profile="h264",seek=None):
+def exercise(client,fixtures,work,profile="h264",seek=None,cover_case=None):
     mixed=profile.startswith("mixed-")
     normalized=profile.removeprefix("mixed-")
     webm=normalized.startswith("webm-")
@@ -59,6 +59,9 @@ def exercise(client,fixtures,work,profile="h264",seek=None):
         rid='res-'+kind
         value['resources'].append(dict(id=rid,name=names[index],length=None,ranges=[dict(offset='0',length=str(prefix))],state='downloading'))
         value['tracks'].append(dict(id=kind+'-main',kind=kind,required=True,codecHint=codec if not index else audio_codec,containerHint=containers[index],initializationReady=True,state='downloading',source=dict(resourceId=rid)))
+    if cover_case:
+        from progressive_cover_conformance import add_cover
+        add_cover(value,work,cover_case)
     probe=client.probe(value,work);assert probe['supported'],probe
     assert client.readers(value['sessionId'],int(value['generation']))==[], 'Probe retained its resource leases'
     preview=V2PreviewSession(client,str(work),title='Schema 2: physically incomplete fMP4')
@@ -83,6 +86,7 @@ def exercise(client,fixtures,work,profile="h264",seek=None):
             value['resources'][index]['ranges']=[dict(offset='0',length=str(prefix))]
         value['revision']=str(int(value['revision'])+1);preview.publish(value)
         seek_requested=False;seek_observed=False;observations=[];clock=time.monotonic()
+        cover_updated=False;bytes_appended_during_playback=False
         deadline=time.monotonic()+26
         while time.monotonic()<deadline:
             before=time.monotonic()
@@ -93,6 +97,20 @@ def exercise(client,fixtures,work,profile="h264",seek=None):
             observations.append(dict(elapsed=round(time.monotonic()-clock,3),latency=round(time.monotonic()-before,3),state=state.get('state'),position=state.get('positionSeconds')))
             observations=observations[-80:]
             if state.get('state')=='error':raise AssertionError(state)
+            if cover_case:
+                cover=state['cover'];assert not cover['required'] and not cover['fileOpened'] and not cover['rendered'],cover
+                if state.get('state')=='playing' and state.get('positionSeconds',0)>=3 and not cover_updated:
+                    value['metadata']['revision']='2';value['metadata']['chapters'][0]['title']='Уточнённая глава'
+                    if cover_case=='growing':
+                        resource=value['resources'][-1];text=b'broken image, optional';(work/resource['name']).write_bytes(text)
+                        resource.update(length=str(len(text)),ranges=[dict(offset='0',length=str(len(text)))],state='complete')
+                    value['revision']=str(int(value['revision'])+1);preview.publish(value);cover_updated=True
+                if state.get('state')=='playing' and state.get('positionSeconds',0)>=5 and not bytes_appended_during_playback:
+                    for index in range(2):
+                        prefix=prefix_of(inputs[index],14,index)
+                        with paths[index].open('ab') as stream:stream.write(inputs[index][stream.tell():prefix])
+                        value['resources'][index]['ranges']=[dict(offset='0',length=str(prefix))]
+                    value['revision']=str(int(value['revision'])+1);preview.publish(value);bytes_appended_during_playback=True
             if (audio_codec in ('opus','vorbis') or mixed) and seek is not None:
                 if seek_requested and state.get('positionSeconds',10)<3:seek_observed=True
                 if not seek_requested and state.get('state')=='playing' and state.get('positionSeconds',0)>=4:
@@ -107,6 +125,10 @@ def exercise(client,fixtures,work,profile="h264",seek=None):
                     report['backwardSeekWhileIncomplete']=True
                 report['playingWhilePhysicallyIncomplete']=state
                 report['incompleteBytes']=[paths[i].stat().st_size for i in range(2)]
+                if cover_case:
+                    assert cover_updated and bytes_appended_during_playback
+                    assert state['metadata']['chapters'][0]['title']=='Уточнённая глава'
+                    report.update(coverCase=cover_case,cover=state['cover'],metadataUpdatedWithoutRestart=True,bytesAppendedWhilePlaying=True)
                 report['fullBytes']=list(map(len,inputs));break
             time.sleep(.1)
         else:raise AssertionError(('No playback to 10 seconds while incomplete',state,observations))
@@ -136,6 +158,7 @@ def exercise(client,fixtures,work,profile="h264",seek=None):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--media-profile',choices=MEDIA_PROFILES,default='h264');parser.add_argument('--player',required=True);parser.add_argument('--profile');parser.add_argument('--fixtures',required=True);parser.add_argument('--work',required=True);parser.add_argument('--expected-pid',type=int)
+    parser.add_argument('--cover-case',choices=('complete','missing','growing','oversized','external-index'))
     args=parser.parse_args();client=ProgressiveClient(args.player,args.profile)
     if args.expected_pid is not None:assert client.request(dict(version=1,action='capabilities'))['pid']==args.expected_pid
-    print(json.dumps(exercise(client,args.fixtures,args.work,args.media_profile)))
+    print(json.dumps(exercise(client,args.fixtures,args.work,args.media_profile,cover_case=args.cover_case)))

@@ -54,6 +54,17 @@ class Process {
   if(exited)return false;int status=0;const auto result=waitpid(pid,&status,WNOHANG);if(result==pid){pid=-1;exited=true;exitCode=WIFEXITED(status)?WEXITSTATUS(status):WIFSIGNALED(status)?-WTERMSIG(status):-1;return false;}if(result<0 && errno!=EINTR)throw std::runtime_error("backend-pipe-error");return true;
 #endif
  }
+ [[noreturn]] void pipeFailure(){
+  // The child can exit between running() and an overlapped pipe operation.
+  // Pipe handles may close slightly before the OS marks that process exited.
+  // Wait only on this worker thread, with cancellation/deadlines still active;
+  // a live child with a broken pipe must retain the distinct pipe-error reason.
+  const auto until=Clock::now()+std::chrono::milliseconds(50);
+  do{if(!running())throw std::runtime_error("backend-worker-exited");check();
+   std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  }while(Clock::now()<until);
+  throw std::runtime_error("backend-pipe-error");
+ }
  void stop() noexcept {
 #ifdef _WIN32
   if(job)TerminateJobObject(job,1);else if(process)TerminateProcess(process,1);
@@ -135,20 +146,20 @@ public:
    DWORD n=0;bool pendingWrite=false;
    try{const auto count=DWORD((std::min)(size_t(4096),bytes.size()-at));
     if(!WriteFile(input,bytes.data()+at,count,&n,&op)){
-     if(GetLastError()!=ERROR_IO_PENDING)throw std::runtime_error("backend-pipe-error");pendingWrite=true;
+     if(GetLastError()!=ERROR_IO_PENDING)pipeFailure();pendingWrite=true;
      while(WaitForSingleObject(op.hEvent,20)==WAIT_TIMEOUT)check();
-     if(!GetOverlappedResult(input,&op,&n,FALSE))throw std::runtime_error("backend-pipe-error");pendingWrite=false;
+     if(!GetOverlappedResult(input,&op,&n,FALSE))pipeFailure();pendingWrite=false;
     }
-    if(!n)throw std::runtime_error("backend-pipe-error");at+=n;CloseHandle(op.hEvent);
+    if(!n)pipeFailure();at+=n;CloseHandle(op.hEvent);
    }catch(...){if(pendingWrite){CancelIoEx(input,&op);DWORD ignored=0;GetOverlappedResult(input,&op,&ignored,TRUE);}CloseHandle(op.hEvent);throw;}
 #else
-   const auto n=write(input,bytes.data()+at,(std::min)(size_t(4096),bytes.size()-at));if(n>0){at+=size_t(n);continue;}if(n<0 && errno==EINTR)continue;if(n<0 && (errno==EAGAIN || errno==EWOULDBLOCK)){pollfd p{input,POLLOUT,0};poll(&p,1,20);continue;}throw std::runtime_error("backend-pipe-error");
+   const auto n=write(input,bytes.data()+at,(std::min)(size_t(4096),bytes.size()-at));if(n>0){at+=size_t(n);continue;}if(n<0 && errno==EINTR)continue;if(n<0 && (errno==EAGAIN || errno==EWOULDBLOCK)){pollfd p{input,POLLOUT,0};poll(&p,1,20);continue;}pipeFailure();
 #endif
   }
  }
  std::string receive(){operationDeadline=Clock::now()+limits.operation;for(;;){check();const auto end=pending.find('\n');if(end!=std::string::npos){if(end>140000)throw std::runtime_error("backend-frame-limit");auto line=pending.substr(0,end);pending.erase(0,end+1);return line;}if(pending.size()>140000)throw std::runtime_error("backend-frame-limit");char bytes[4096];
 #ifdef _WIN32
-   DWORD available=0;if(!PeekNamedPipe(output,nullptr,0,nullptr,&available,nullptr)){if(!running())throw std::runtime_error("backend-worker-exited");throw std::runtime_error("backend-pipe-error");}if(available){DWORD n=0;if(!ReadFile(output,bytes,(std::min)(DWORD(sizeof(bytes)),available),&n,nullptr) || !n)throw std::runtime_error("backend-pipe-error");pending.append(bytes,n);continue;}if(!running())throw std::runtime_error("backend-worker-exited");std::this_thread::sleep_for(std::chrono::milliseconds(5));
+   DWORD available=0;if(!PeekNamedPipe(output,nullptr,0,nullptr,&available,nullptr))pipeFailure();if(available){DWORD n=0;if(!ReadFile(output,bytes,(std::min)(DWORD(sizeof(bytes)),available),&n,nullptr) || !n)pipeFailure();pending.append(bytes,n);continue;}if(!running())throw std::runtime_error("backend-worker-exited");std::this_thread::sleep_for(std::chrono::milliseconds(5));
 #else
    const auto n=read(output,bytes,sizeof(bytes));if(n>0){pending.append(bytes,size_t(n));continue;}if(n<0 && errno==EINTR)continue;if(n<0 && (errno==EAGAIN || errno==EWOULDBLOCK)){pollfd p{output,POLLIN,0};poll(&p,1,20);continue;}throw std::runtime_error("backend-worker-exited");
 #endif

@@ -96,13 +96,7 @@ public:
 	afx_msg void OnCustomdrawList(NMHDR* pNMHDR, LRESULT* pResult);
 	afx_msg void OnCheckChangeList();
 
-	afx_msg void OnUpdateShowBarsWhenFullScreen(CCmdUI* pCmdUI);
-	afx_msg void OnUpdateShowBarsWhenFullScreenTimeOut(CCmdUI* pCmdUI);
-	afx_msg void OnUpdateStatic1(CCmdUI* pCmdUI);
-	afx_msg void OnUpdateStatic2(CCmdUI* pCmdUI);
-
 	afx_msg void OnUpdateFullScrCombo();
-	afx_msg void OnUpdateTimeout(CCmdUI* pCmdUI);
 	afx_msg void OnRemove();
 	afx_msg void OnUpdateRemove(CCmdUI* pCmdUI);
 	afx_msg void OnAdd();

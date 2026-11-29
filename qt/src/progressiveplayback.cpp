@@ -3,6 +3,7 @@
 #include "framepreview.h"
 #include "i18n.h"
 #include "player.h"
+#include "playlistpanel.h"
 #include "progressivesource.h"
 #include "../../shared/preparedclip.h"
 #include "../../shared/progressivestreamdecoder.h"
@@ -139,6 +140,7 @@ QJsonObject Window::progressivePlaybackStatus() const {
   }
   result["appliedMetadata"]=QJsonObject{{"revision",property("foxicmpAppliedMetadata").toMap().value("revision").toString()},
     {"title",mediaStatusTitle()},{"chapters",appliedChapters}};
+  result["confirmedByteSeek"] = progressive->confirmedByteSeek();
   result["controls"]=QJsonObject{{"speed",player->get("speed").toDouble()},{"volumePercent",player->get("volume").toDouble()},{"muted",player->get("mute").toBool()}};
   result["seeking"] = progressiveSeekTarget >= 0;
   if (progressiveSeekTarget >= 0) result["seekTargetSeconds"] = progressiveSeekTarget;
@@ -155,11 +157,17 @@ QJsonObject Window::progressivePlaybackStatus() const {
   }
   result["subtitleTracks"]=subtitles;
   QJsonArray media;
+  const bool indexedMux = player->get("path").toString() ==
+      "foxicmp-session://" + progressive->streamId() + "/indexed";
   for(const auto& value:result.value("mediaTracks").toArray()) {
     auto track=value.toObject();const int index=track.value("index").toInt();bool loaded=false,selected=false;
     const auto suffix=index==0?QStringLiteral("/video"):index==1?QStringLiteral("/audio"):"/track/"+QString::number(index);
     for(const auto& actual:player->get("track-list").toList()) {
-      const auto item=actual.toMap();if((index>0 || (index==0 && track.value("kind")=="audio")) && item.value("type")=="audio" && (index==0 || item.value("external-filename").toString().endsWith(suffix))){loaded=true;selected=item.value("selected").toBool();}
+      const auto item=actual.toMap();const auto path=item.value("external-filename").toString();
+      if((index>0 || (index==0 && track.value("kind")=="audio")) && item.value("type")=="audio" &&
+         (index==0 || path.endsWith(suffix) || (indexedMux && index==1 && path.isEmpty()))){
+        loaded=true;selected=item.value("selected").toBool();
+      }
     }
     track["loaded"]=index==0?progressiveTracksReady:loaded;track["selected"]=selected;
     const auto error=progressiveAudioLoadErrors.value(track.value("id").toString());if(!error.isEmpty()){track["backendErrorCode"]="decoder_error";track["backendError"]=error;}
@@ -269,6 +277,22 @@ bool Window::seekTo(double seconds,const std::function<bool()>& queuedGuard) {
   if(queuedGuard && !queuedGuard())return false;
   const bool accepted=player->command(
       {"seek", QString::number(seconds + offset, 'f', 3), "absolute+exact"});
+#ifdef Q_OS_LINUX
+  if (accepted) {
+    pausedChapterSeek = -1;
+    if (!progressive && !preparedPlayback && currentItem &&
+        !currentItem->data(PlaylistPanel::Metadata).toMap().value("chapters").toList().isEmpty() &&
+        player->get("pause").toBool() && player->get("aid").toInt() > 0 &&
+        player->get("vid").toInt() <= 0) {
+      // The audio backend can report its queued output delay after a paused
+      // exact seek. Keep the selected position until playback resumes.
+      pausedChapterSeek = pos = timeline->position =
+          qRound64(seconds * 1000) / 1000.;
+      timeline->update();
+      updateClock();
+    }
+  }
+#endif
   if(accepted && continuous && committed)committed(false,bool(queuedGuard));
   return accepted;
 }
@@ -381,8 +405,11 @@ void Window::updateProgressive() {
     const bool single=media.size()==1;
     const bool audioOnly=single && media[0].toObject().value("kind")=="audio";
     const auto mode=details.value("mediaMode").toString();
+    const bool indexedMux=progressive->completeIndexedSize()!=0;
     QMap<QString,QString> options;
-    if(!single)options["audio-files-append"]=url+"/audio";
+    if(indexedMux) {
+      if(progressivePendingSeek>=0 && progressiveRestoreAudio!="no")progressiveRestoreAudio="primary";
+    } else if(!single)options["audio-files-append"]=url+"/audio";
     else {options["aid"]=audioOnly?QStringLiteral("auto"):QStringLiteral("no");options["vid"]=audioOnly?QStringLiteral("no"):QStringLiteral("auto");}
     if(!audioFiles.isEmpty()){
       // mpv path lists use ':' on Unix and ';' on Windows; escape URL colons
@@ -400,7 +427,7 @@ void Window::updateProgressive() {
       options["initial-audio-sync"]="no";
       if(audioOnly && status.duration<=0.125)options["keep-open"]="yes";
     }
-    if(progressive->confirmedByteSeek()) {
+    if(progressive->confirmedByteSeek() && !indexedMux) {
       // Keep AVIO seekable without MOV scanning the growing tail for an index.
       // Validation/indexing in ResourceSource/FragmentIndex remains enabled.
       options["demuxer-lavf-o"]="fflags=+ignidx";
@@ -437,7 +464,9 @@ void Window::updateProgressive() {
       options["cache"] = "no";
       options["demuxer-readahead-secs"] = "0";
     }
-    auto sourceUrl = url+(single?"/track/0":"/video");
+    auto sourceUrl = url+(indexedMux?"/indexed":single?"/track/0":"/video");
+    if(indexedMux && progressivePendingSeek>=0)
+      options["start"]=QString::number(status.timestampOffset+progressivePendingSeek,'f',9);
     if (single && progressivePendingSeek>0 && details.value("mediaMode").toString().startsWith("standalone-rf64-")) {
       sourceUrl+="?start="+QString::number(progressivePendingSeek,'f',9);
       options["start"]=QString::number(progressivePendingSeek,'f',9);
@@ -580,7 +609,15 @@ void Window::updateProgressive() {
   // not that stale clock, so a tail wait stays visible and another seek can
   // retire the blocked readers. positionSeconds remains the real decoder clock.
   const double ahead = progressive->availableEnd(progressiveSeekTarget >= 0 ? progressiveSeekTarget : pos) - (progressiveSeekTarget >= 0 ? progressiveSeekTarget : pos);
-  if (!status.connected || (!status.complete && !fullTimelineReady && ahead < 1))
+  bool waitAtTail = !fullTimelineReady;
+#ifdef Q_OS_LINUX
+  // A WebM catalog can expose its full duration before the writer commits
+  // completion. Its decoder still waits for data at that unpublished EOF.
+  waitAtTail |= mediaDetails.value("segmentCatalog").toObject().value("mode") ==
+                "paged-webm-v1";
+#endif
+  const double tailMargin = fullTimelineReady ? qMin(1., status.duration / 2) : 1.;
+  if (!status.connected || (!status.complete && waitAtTail && ahead < tailMargin))
     progressiveBuffering = true;
   else if (status.complete || fullTimelineReady || ahead >= 5)
     progressiveBuffering = false;

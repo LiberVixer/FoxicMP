@@ -85,17 +85,34 @@ void Window::buildWindowMenu(QMenu *view) {
        {"menu", "showControls", "showTimeline", "showStatus", "playlist"})
     panels->addAction(actions[id]);
 }
-void Window::applyPanelVisibility(bool reveal) {
-  if (!controls)
+void Window::applyPanelVisibility() {
+  if (!bottomPanel || !statusArea)
     return;
   const bool full = isFullScreen();
+  if (bottomPanelOverVideo != full) {
+    fullscreenPanelHovered = false;
+    lastFullscreenPointer = QCursor::pos();
+    bottomPanel->hide();
+    auto *layout = qobject_cast<QVBoxLayout *>(centralWidget()->layout());
+    if (full) {
+      layout->removeWidget(bottomPanel);
+      if (!bottomPanel->graphicsEffect()) {
+        auto *opacity = new QGraphicsOpacityEffect(bottomPanel);
+        opacity->setOpacity(0.9);
+        bottomPanel->setGraphicsEffect(opacity);
+      }
+    } else {
+      layout->insertWidget(1, bottomPanel);
+      player->unsetCursor();
+    }
+    bottomPanel->graphicsEffect()->setEnabled(full);
+    bottomPanelOverVideo = full;
+  }
   controls->setVisible(
-      (!full || reveal) &&
       profile.settings
           .value(full ? "ui/fullscreenControls" : "ui/showControls", true)
           .toBool());
   timeline->setVisible(
-      (!full || reveal) &&
       profile.settings
           .value(full ? "ui/fullscreenTimeline" : "ui/showTimeline", true)
           .toBool());
@@ -112,6 +129,43 @@ void Window::applyPanelVisibility(bool reveal) {
   menuBar()->setVisible(!full &&
                         profile.settings.value("ui/showMenu", true).toBool());
   setMinimumSize(full || controls->isHidden() ? QSize(240, 135) : QSize(560, 200));
+  if (full) {
+    positionBottomPanel();
+  } else {
+    bottomPanel->setVisible(!controls->isHidden() || !timeline->isHidden());
+  }
+}
+void Window::positionBottomPanel() {
+  const auto area = centralWidget()->rect();
+  const int height = std::clamp(bottomPanel->sizeHint().height(), 0, area.height());
+  bottomPanel->setGeometry(area.left(), area.bottom() + 1 - height, area.width(), height);
+  if (fullscreenPanelHovered && !fullscreenPanelContains(QCursor::pos()))
+    hideFullscreenPanel();
+}
+bool Window::fullscreenPanelContains(const QPoint &global) const {
+  return bottomPanel->geometry().contains(centralWidget()->mapFromGlobal(global));
+}
+void Window::fullscreenPointerMoved(const QPoint &global) {
+  const bool moved = global != lastFullscreenPointer;
+  lastFullscreenPointer = global;
+  const bool hovered = fullscreenPanelContains(global);
+  if (fullscreenPanelHovered != hovered && (!hovered || moved)) {
+    fullscreenPanelHovered = hovered;
+    if (hovered)
+      bottomPanel->raise();
+    bottomPanel->setVisible(hovered);
+  }
+  player->unsetCursor();
+  if (hovered)
+    hideCursor->stop();
+  else if (hideCursor->interval() > 0)
+    hideCursor->start();
+}
+void Window::hideFullscreenPanel() {
+  if (bottomPanelOverVideo && fullscreenPanelHovered) {
+    fullscreenPanelHovered = false;
+    bottomPanel->hide();
+  }
 }
 void Window::applyWindowPreferences() {
   updateWindowTitle();
@@ -128,11 +182,10 @@ void Window::applyWindowPreferences() {
   for (const auto &id : {"normal", "compact", "minimal"})
     actions["window_" + QString(id)]->setChecked(
         profile.settings.value("ui/windowMode", "normal").toString() == id);
-  if (hideControls)
-    hideControls->setInterval(std::clamp(
+  if (hideCursor)
+    hideCursor->setInterval(std::clamp(
         profile.settings.value("ui/fullscreenHideMs", 2500).toInt(), 0, 60000));
   applyWindowMode();
-  showFullscreenControls();
 }
 QSize Window::videoSize() const {
   auto params = player->get("video-out-params").toMap();
@@ -277,7 +330,7 @@ void Window::keepWindowOnScreen() {
   if (isFullScreen()) {
     auto *target = screens.contains(screen()) ? screen()
                                              : QGuiApplication::primaryScreen();
-    applyPanelVisibility(controls->isVisible());
+    applyPanelVisibility();
     if (target && geometry() != target->geometry())
       setGeometry(target->geometry());
     return;
@@ -324,6 +377,13 @@ bool Window::event(QEvent *event) {
   if (event->type() == QEvent::Show)
     hiddenToTray = false;
   const bool handled = QMainWindow::event(event);
+  if (event->type() == QEvent::WindowDeactivate || event->type() == QEvent::Hide) {
+    delete outsideWheelMonitor;
+    outsideWheelMonitor = nullptr;
+  } else if (event->type() == QEvent::WindowActivate ||
+             event->type() == QEvent::WinIdChange) {
+    configureOutsideWheel();
+  }
 #ifdef Q_OS_WIN
   if ((event->type() == QEvent::WinIdChange || event->type() == QEvent::Show ||
        event->type() == QEvent::WindowStateChange ||
@@ -341,6 +401,8 @@ bool Window::event(QEvent *event) {
   if (event->type() == QEvent::WindowStateChange && screenRecoveryPending &&
       !isMinimized() && !isMaximized())
     QTimer::singleShot(150, this, &Window::keepWindowOnScreen);
+  if (event->type() == QEvent::WindowStateChange && !changingWindow && hideCursor)
+    applyPanelVisibility();
   if (event->type() == QEvent::WindowDeactivate && presentationReady &&
       !changingWindow && !hiddenToTray && isFullScreen() &&
       profile.settings.value("ui/exitFullscreenOnFocusLoss", false).toBool()) {
@@ -450,7 +512,7 @@ void Window::toggleFullscreen() {
     }
     dock->setVisible(restorePlaylist);
     actions["fullscreen"]->setChecked(false);
-    hideControls->stop();
+    hideCursor->stop();
   } else {
     beforeFullscreenGeometry = saveGeometry();
     beforeFullscreenRect = isMaximized() ? normalGeometry() : geometry();
@@ -489,7 +551,8 @@ void Window::toggleFullscreen() {
   }
   changingWindow = false;
   applyPanelVisibility();
-  showFullscreenControls();
+  if (isFullScreen() && hideCursor->interval() > 0)
+    hideCursor->start();
   if (isFullScreen() && screen() && QGuiApplication::platformName() == "xcb")
     setGeometry(screen()->geometry());
 }
@@ -683,7 +746,7 @@ void Window::attachWindowPreferences(QTabWidget *tabs,
   delay->setSuffix(uiTr(" мс"));
   delay->setSpecialValueText(uiTr("Не скрывать автоматически"));
   delay->setValue(profile.settings.value("ui/fullscreenHideMs", 2500).toInt());
-  full->addRow(uiTr("Автоскрытие панелей и курсора:"), delay);
+  full->addRow(uiTr("Автоскрытие курсора:"), delay);
   apply->append([this, delay] {
     profile.settings.setValue("ui/fullscreenHideMs", delay->value());
   });

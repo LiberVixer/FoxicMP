@@ -1023,7 +1023,7 @@ BOOL CMPlayerCApp::InitInstance()
     LPWSTR* arguments=CommandLineToArgvW(GetCommandLineW(),&argumentCount);
     if(arguments && argumentCount>=2 && !wcscmp(arguments[1],L"--progressive-api-info")) {
         m_progressiveInformationOnly=true;
-        auto json=ClassicProgressiveApi::Information()+"\n";
+        auto json=ClassicProgressiveApi::Information(true)+"\n";
         HANDLE output=GetStdHandle(STD_OUTPUT_HANDLE);
         if(!output || output==INVALID_HANDLE_VALUE){AttachConsole(ATTACH_PARENT_PROCESS);output=GetStdHandle(STD_OUTPUT_HANDLE);}
         DWORD written=0;WriteFile(output,json.data(),DWORD(json.size()),&written,nullptr);LocalFree(arguments);

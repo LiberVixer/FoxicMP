@@ -12,6 +12,8 @@
 #include <QDBusMessage>
 #include <sys/stat.h>
 #include <QtTest>
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <QtWidgets>
 #include <cmath>
 
@@ -50,6 +52,23 @@ private slots:
     media = dir.filePath("chapters.mkv"); subtitle = dir.filePath("subtitle.srt");
     audio = dir.filePath("Русский H264.mp4");
     for (const auto &file : {media, subtitle, audio}) QVERIFY(QFileInfo(file).isFile());
+  }
+  void progressiveDiscoveryFitsClientLimit() {
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    QString profile = root.filePath(QStringLiteral("Длинный профиль"));
+    for (int i = 0; i < 16; ++i) {
+      profile = QDir(profile).filePath(QString(60, QChar(0x0416)));
+    }
+    QCOMPARE(run({"--progressive-api-info", "--profile", profile}), 0);
+    QVERIFY(output.size() <= 65536);
+    const auto info = QJsonDocument::fromJson(output).object();
+    QCOMPARE(info.value("profile").toString(), profile);
+    QCOMPARE(info.value("transport").toString(), QStringLiteral("unix-json-lines"));
+    QVERIFY(!info.value("endpoint").toString().isEmpty());
+    QVERIFY(info.value("schema2Playback").isObject());
+    QVERIFY(info.value("capabilitiesViaIpc").toArray().contains(QStringLiteral("continuousRemux")));
+    QVERIFY(!QFileInfo::exists(root.filePath(QStringLiteral("Длинный профиль"))));
   }
   void parsingAndStrictPayload() {
     QCommandLineParser p; LaunchOptions::addArguments(p);

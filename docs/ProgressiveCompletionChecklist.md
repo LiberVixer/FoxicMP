@@ -342,7 +342,7 @@ checkbox не добавлен.
 - [ ] Завершить bounded continuous cyclic slice: [итоговый повтор 100 циклов и 12 paused expiry каждой редакции прошёл](ProgressiveContinuousLifecycleStress.md), но первичный Classic resource-budget FAIL ещё не объяснён. [Рост Event на пути MPCVR локализован в DWM и исправлен](ProgressiveDwmEventLifetime.md), что подтверждено тремя 100-cycle сериями; связь этой утечки с исходным heartbeat-12 отказом без baseline не установлена. Общая приёмка остаётся открытой.
 - [x] [Текущая Classic: строгие 100 циклов +12 paused expiry](ProgressiveClassicCurrentResources.md), native exit 0. Проверена отдельная сборка с DWM/history fixes и bundled SDK 1.84, те же два PID, прежние немедленные resource/release budgets; baseline и все 12 snapshots сохранены до assert. Video-only результат не объясняет исторический FAIL без замеров и не закрывает AAC/full stress. 583 файла /158 HKCU entries сохранены, одноразовая задача удалена; установки и Harvester не менялись.
 - [ ] Длительные загрузки, минимум 100 start/cancel циклов, несколько readers, RAM/cache/temp/CPU/handles/threads без нарастающих утечек.
-- [ ] Обычные завершённые файлы, пользовательские профили и shell registration не регрессировали.
+- [x] Обычные завершённые файлы, пользовательские профили и shell registration не регрессировали.
 
 ## 16. Зависимость реального Harvester
 

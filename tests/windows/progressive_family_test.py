@@ -599,6 +599,14 @@ def run(args):
                 if process.poll() is not None: raise RuntimeError(('Player exited', process.returncode))
                 if time.monotonic() >= deadline: raise
                 time.sleep(.1)
+        if args.cover_only:
+            from progressive_cover_conformance import CASES
+            items=[]
+            for case in CASES:
+                outcome=exercise_v2_playback(client,args.fixtures,Path(args.report)/('cover-'+case),cover_case=case)
+                items.append(dict(contract='optional-cover',case=case,result=outcome))
+            items.append(dict(contract='optional-cover-av1',result=exercise_v2_playback(client,args.fixtures,Path(args.report)/'cover-av1',profile='av1-8',cover_case='complete')))
+            return items
         if args.player_lifecycle_cycles is not None:
             from progressive_player_lifecycle import exercise as lifecycle
             def control(action,value):
@@ -928,6 +936,7 @@ if __name__ == '__main__':
     parser.add_argument('--mux-webm-smoke-only',action='store_true')
     parser.add_argument('--mux-vorbis-webm-playback-only',action='store_true')
     parser.add_argument('--catalog-playback-only',action='store_true')
+    parser.add_argument('--cover-only',action='store_true')
     parser.add_argument('--multi-only',action='store_true')
     parser.add_argument('--sdk-only', action='store_true')
     parser.add_argument('--preparation-only', action='store_true')

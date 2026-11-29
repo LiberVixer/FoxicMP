@@ -225,7 +225,8 @@ void CHarvesterSession::SubtitleLoadFailed(const std::wstring& path) {
 }
 std::vector<CHarvesterSession::SubtitleFile> CHarvesterSession::SubtitleFiles() const {
     std::vector<SubtitleFile> out;if(!m_v2Bridge)return out;std::lock_guard<std::mutex> lock(m_mutex);rapidjson::Document d;d.Parse(m_v2Bridge->details().c_str());
-    for(const auto& t:d["subtitleTracks"].GetArray())if(t["ready"].GetBool() && !m_subtitleLoadErrors.count(Wide(t["path"].GetString())))out.push_back({Wide(t["path"].GetString()),Wide(t["label"].GetString()),t["language"].GetString(),t["default"].GetBool() || t["forced"].GetBool()});return out;
+    // An absent display label is valid metadata, not an empty filesystem path.
+    for(const auto& t:d["subtitleTracks"].GetArray())if(t["ready"].GetBool() && !m_subtitleLoadErrors.count(Wide(t["path"].GetString())))out.push_back({Wide(t["path"].GetString()),t["label"].GetStringLength()?Wide(t["label"].GetString()):std::wstring(),t["language"].GetString(),t["default"].GetBool() || t["forced"].GetBool()});return out;
 }
 std::wstring CHarvesterSession::TrackLabel(int index) const {
     if(!m_v2Bridge)return index?L"Harvester audio":L"Harvester video";rapidjson::Document d;d.Parse(m_v2Bridge->details().c_str());
@@ -240,7 +241,11 @@ std::shared_ptr<CHarvesterSession> CHarvesterSession::OpenPublished(const std::s
         if(descriptor.IsObject() && descriptor.HasMember("schemaVersion") && descriptor["schemaVersion"].IsUint() && descriptor["schemaVersion"].GetUint()==2) {
             context->m_publishedRoot=PublishedDirectory(descriptor);descriptor.RemoveMember("sessionDirectory");
             rapidjson::StringBuffer b;rapidjson::Writer<rapidjson::StringBuffer>w(b);descriptor.Accept(w);
-            context->m_v2Bridge=std::make_shared<foxicmp::progressive::Fmp4V2Bridge>(std::filesystem::path(context->m_publishedRoot),std::filesystem::path(readerRegistry),std::string(b.GetString(),b.GetSize()),allowMp3PcmWindow);
+            context->m_v2Bridge=std::make_shared<foxicmp::progressive::Fmp4V2Bridge>(
+                std::filesystem::path(context->m_publishedRoot),std::filesystem::path(readerRegistry),
+                std::string(b.GetString(),b.GetSize()),allowMp3PcmWindow,
+                foxicmp::progressive::GrowingTsStorage::SharedIndexBlocks,
+                foxicmp::progressive::Fmp4V2Bridge::MuxedWebmIndex::ReuseVerifiedClusters);
             rapidjson::Document details;details.Parse(context->m_v2Bridge->details().c_str());
             if(details.HasMember("mediaMode") && std::string(details["mediaMode"].GetString())=="standalone-mp3-gapless") {
                 const auto& p=details["mp3Index"]["trimPlan"];
@@ -624,9 +629,12 @@ int CHarvesterSession::SampleAt(int track,size_t index,harvester::Sample& sample
     return harvester::EndReady(t) && m_fragments[track]->Position()==t.available ? 2 : 0;
 }
 bool CHarvesterSession::WebmOpusWindow(int track,size_t packet,int64_t position,uint64_t& begin,uint64_t& end,uint64_t& first) const {
-    if(!m_v2Bridge || !m_v2Bridge->nativeWebmOpusWindow(track))return false;
+    if(!UsesIndexedWebmOpus(track))return false;
     std::lock_guard<std::mutex> lock(m_mutex);
     return m_fragments[track]->WebmOpusWindow(packet,position,begin,end,first);
+}
+bool CHarvesterSession::UsesIndexedWebmOpus(int track) const {
+    return m_v2Bridge && m_v2Bridge->nativeWebmOpusWindow(track);
 }
 size_t CHarvesterSession::SeekSample(int track,int64_t position) const {
     std::lock_guard<std::mutex> lock(m_mutex);const auto& samples=Samples(track);size_t found=0;

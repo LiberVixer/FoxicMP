@@ -220,6 +220,7 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
 	ON_MESSAGE(WM_XBUTTONDOWN, OnXButtonDown)
 	ON_MESSAGE(WM_XBUTTONUP, OnXButtonUp)
 	ON_WM_MOUSEWHEEL()
+	ON_MESSAGE(foxicmp::WindowsWheelObserver::Message, OnOutsideWheel)
 	ON_WM_MOUSEHWHEEL()
 	ON_WM_MOUSEMOVE()
 
@@ -953,6 +954,7 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	RegisterApplicationRestart(L"", RESTART_NO_CRASH | RESTART_NO_HANG);
 
 	m_progressiveApi = std::make_unique<ClassicProgressiveApi>(*this);
+	m_wheelObserver.start(m_hWnd);
 	cmdLineThread = std::thread([this] { cmdLineThreadFunction(); });
 
 	return 0;
@@ -960,6 +962,7 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 void CMainFrame::OnDestroy()
 {
+	m_wheelObserver.stop();
     m_progressiveApi.reset();
     MSG deferredCommand{};
     while(::PeekMessageW(&deferredCommand,m_hWnd,WM_HANDLE_CMDLINE,WM_HANDLE_CMDLINE,PM_REMOVE))
@@ -967,6 +970,7 @@ void CMainFrame::OnDestroy()
     MSG pending{};
     while(::PeekMessageW(&pending,m_hWnd,WM_CLASSIC_PROGRESSIVE_REQUEST,WM_CLASSIC_PROGRESSIVE_REQUEST,PM_REMOVE))
         delete reinterpret_cast<std::shared_ptr<ClassicProgressiveApi::Request>*>(pending.lParam);
+	AttachFullscreenPanel(false);
 	WTSUnRegisterSessionNotification();
 
 	ShowTrayIcon(false);
@@ -1316,8 +1320,40 @@ BOOL CMainFrame::PreCreateWindow(CREATESTRUCT& cs)
 	return TRUE;
 }
 
+static WORD VolumeWheelCommand(UINT flags, short delta)
+{
+	if (!delta) return 0;
+	const WORD command = AssignedMouseToCmd(delta > 0 ? MOUSE_WHEEL_UP : MOUSE_WHEEL_DOWN, flags);
+	return command == ID_VOLUME_UP || command == ID_VOLUME_DOWN ? command : 0;
+}
+
 BOOL CMainFrame::PreTranslateMessage(MSG* pMsg)
 {
+	if (pMsg->message == WM_MOUSEWHEEL) {
+		const auto command = VolumeWheelCommand(GET_KEYSTATE_WPARAM(pMsg->wParam), GET_WHEEL_DELTA_WPARAM(pMsg->wParam));
+		if (command) {
+			const CPoint point(GET_X_LPARAM(pMsg->lParam), GET_Y_LPARAM(pMsg->lParam));
+			if (m_wheelObserver.outsideForegroundPlayer(point)) return TRUE;
+			for (CWnd* bar : {static_cast<CWnd*>(&m_wndToolBar), static_cast<CWnd*>(&m_wndSeekBar),
+							  static_cast<CWnd*>(&m_wndStatusBar)}) {
+				CRect bounds;
+				if (bar->GetSafeHwnd() && bar->IsWindowVisible() &&
+					::GetWindowRect(bar->GetSafeHwnd(), &bounds) && bounds.PtInRect(point)) {
+					ApplyVolumeWheel(command);
+					return TRUE;
+				}
+			}
+		}
+	}
+	if (m_bFullScreen && m_wndFullscreenPanel.GetSafeHwnd()) {
+		if (pMsg->message == WM_MOUSEMOVE) {
+			TRACKMOUSEEVENT leave = { sizeof(leave), TME_LEAVE, pMsg->hwnd };
+			::TrackMouseEvent(&leave);
+			UpdateFullscreenPanel(true);
+		} else if (pMsg->message == WM_MOUSELEAVE) {
+			UpdateFullscreenPanel(false);
+		}
+	}
 	if (pMsg->message == WM_KEYDOWN) {
 		if (pMsg->wParam == VK_ESCAPE) {
 			const bool bEscapeNotAssigned = !AssignedKeyToCmd(VK_ESCAPE);
@@ -1364,6 +1400,7 @@ BOOL CMainFrame::PreTranslateMessage(MSG* pMsg)
 void CMainFrame::RecalcLayout(BOOL bNotify)
 {
 	__super::RecalcLayout(bNotify);
+	LayoutFullscreenPanel();
 
 	m_wndSeekBar.HideToolTip();
 
@@ -1919,6 +1956,7 @@ BOOL CMainFrame::isSnapClose(int a, int b)
 void CMainFrame::OnMove(int x, int y)
 {
 	__super::OnMove(x, y);
+	LayoutFullscreenPanel();
 
 	//MoveVideoWindow(); // This isn't needed, based on my limited tests. If it is needed then please add a description the scenario(s) where it is needed.
 	m_wndView.Invalidate();
@@ -2355,6 +2393,9 @@ void CMainFrame::OnSysCommand(UINT nID, LPARAM lParam)
 void CMainFrame::OnActivateApp(BOOL bActive, DWORD dwThreadID)
 {
 	__super::OnActivateApp(bActive, dwThreadID);
+	if (!bActive && m_wndFullscreenPanel.GetSafeHwnd()) {
+		m_wndFullscreenPanel.ShowWindow(SW_HIDE);
+	}
 
 	if (bActive) {
 		if (!m_bHideCursor) {
@@ -2571,6 +2612,7 @@ void CMainFrame::OnTimer(UINT_PTR nIDEvent)
 			}
 			break;
 		case TIMER_STREAMPOSPOLLER:
+			UpdateFullscreenPanel(false);
 			if (m_eMediaLoadState == MLS_LOADED) {
 				if (m_bFullScreen) {
 					// Get the position of the cursor outside the window in fullscreen mode
@@ -2736,22 +2778,6 @@ void CMainFrame::OnTimer(UINT_PTR nIDEvent)
 				}
 			}
 			break;
-		case TIMER_FULLSCREENCONTROLBARHIDER: {
-			CPoint p;
-			GetCursorPos(&p);
-
-			CRect r;
-			GetWindowRect(r);
-			bool fCursorOutside = !r.PtInRect(p);
-
-			CWnd* pWnd = WindowFromPoint(p);
-			if (pWnd && (m_wndView == *pWnd || m_wndView.IsChild(pWnd) || fCursorOutside)) {
-				if (AfxGetAppSettings().nShowBarsWhenFullScreenTimeOut >= 0) {
-					ShowControls(CS_NONE, false);
-				}
-			}
-		}
-		break;
 		case TIMER_MOUSEHIDER: {
 			if (!m_bInOptions && !m_bInMenu) {
 				CPoint p;
@@ -4027,8 +4053,29 @@ LRESULT CMainFrame::OnXButtonUp(WPARAM wParam, LPARAM lParam)
 					GET_KEYSTATE_WPARAM(wParam), CPoint(lParam));
 }
 
+void CMainFrame::ApplyVolumeWheel(WORD command)
+{
+	if (IsGraphClosePending() || m_eMediaLoadState == MLS_LOADING) return;
+	m_bWaitingRButtonUp = false;
+	CancelLeftLongPressSpeed(true);
+	m_bLeftLongPressSpeedDelayedClick = false;
+	SendMessageW(WM_COMMAND, command);
+}
+
+LRESULT CMainFrame::OnOutsideWheel(WPARAM wParam, LPARAM lParam)
+{
+	const CPoint point(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
+	if (m_wheelObserver.outsideForegroundPlayer(point)) {
+		if (const auto command = VolumeWheelCommand(GET_KEYSTATE_WPARAM(wParam), GET_WHEEL_DELTA_WPARAM(wParam))) {
+			ApplyVolumeWheel(command);
+		}
+	}
+	return 0;
+}
+
 BOOL CMainFrame::OnMouseWheel(UINT nFlags, short zDelta, CPoint point)
 {
+	if (VolumeWheelCommand(nFlags, zDelta) && m_wheelObserver.outsideForegroundPlayer(point)) return TRUE;
 	m_bWaitingRButtonUp = false;
 	CancelLeftLongPressSpeed(true);
 	m_bLeftLongPressSpeedDelayedClick = false;
@@ -4144,85 +4191,8 @@ void CMainFrame::OnMouseMove(UINT nFlags, CPoint point)
 				SetCursor(LoadCursorW(nullptr, IDC_ARROW));
 			}
 		} else if (m_bFullScreen) {
-			int nTimeOut = s.nShowBarsWhenFullScreenTimeOut;
-
-			if (nTimeOut < 0) {
-				m_bHideCursor = false;
-				if (s.fShowBarsWhenFullScreen) {
-					ShowControls(s.nCS);
-					if (GetPlaybackMode() == PM_CAPTURE && !s.fHideNavigation && s.iDefaultCaptureDevice == 1) {
-						m_wndNavigationBar.m_navdlg.UpdateElementList();
-						m_wndNavigationBar.ShowControls(this, TRUE);
-					}
-				}
-
-				KillTimer(TIMER_FULLSCREENCONTROLBARHIDER);
-				SetTimer(TIMER_MOUSEHIDER, 2000, nullptr);
-			} else if (nTimeOut == 0) {
-				CRect r;
-				GetClientRect(r);
-				r.top = r.bottom;
-
-				int i = 1;
-				for (const auto& pBar : m_bars) {
-					CSize size = pBar->CalcFixedLayout(FALSE, TRUE);
-					if (s.nCS & i) {
-						r.top -= size.cy;
-					}
-					i <<= 1;
-				}
-
-				// HACK: the controls would cover the menu too early hiding some buttons
-				if (GetPlaybackMode() == PM_DVD
-					&& (m_iDVDDomain == DVD_DOMAIN_VideoManagerMenu
-						|| m_iDVDDomain == DVD_DOMAIN_VideoTitleSetMenu)) {
-					r.top = r.bottom - 10;
-				}
-
-				m_bHideCursor = false;
-
-				if (r.PtInRect(point)) {
-					if (s.fShowBarsWhenFullScreen) {
-						ShowControls(s.nCS);
-					}
-				} else {
-					if (s.fShowBarsWhenFullScreen) {
-						ShowControls(CS_NONE, false);
-					}
-				}
-
-				// PM_CAPTURE: Left Navigation panel for switching channels
-				if (GetPlaybackMode() == PM_CAPTURE && !s.fHideNavigation && s.iDefaultCaptureDevice == 1) {
-					CRect rLeft;
-					GetClientRect(rLeft);
-					rLeft.right = rLeft.left;
-					CSize size = m_wndNavigationBar.CalcFixedLayout(FALSE, TRUE);
-					rLeft.right += size.cx;
-
-					m_bHideCursor = false;
-
-					if (rLeft.PtInRect(point)) {
-						if (s.fShowBarsWhenFullScreen) {
-							m_wndNavigationBar.m_navdlg.UpdateElementList();
-							m_wndNavigationBar.ShowControls(this, TRUE);
-						}
-					} else {
-						if (s.fShowBarsWhenFullScreen) {
-							m_wndNavigationBar.ShowControls(this, FALSE);
-						}
-					}
-				}
-
-				SetTimer(TIMER_MOUSEHIDER, 2000, nullptr);
-			} else {
-				m_bHideCursor = false;
-				if (s.fShowBarsWhenFullScreen) {
-					ShowControls(s.nCS);
-				}
-
-				SetTimer(TIMER_FULLSCREENCONTROLBARHIDER, nTimeOut * 1000, nullptr);
-				SetTimer(TIMER_MOUSEHIDER, std::max(nTimeOut * 1000, 2000), nullptr);
-			}
+			StopAutoHideCursor();
+			StartAutoHideCursor();
 		} else if (s.bHideWindowedMousePointer && m_eMediaLoadState == MLS_LOADED) {
 			StopAutoHideCursor();
 			SetTimer(TIMER_MOUSEHIDER, 2000, nullptr);
@@ -4471,7 +4441,7 @@ void CMainFrame::OnInitMenuPopup(CMenu* pPopupMenu, UINT nIndex, BOOL bSysMenu)
 		int i = 0, j = s.m_pnspresets.GetCount();
 		for (; i < j; i++) {
 			int k = 0;
-			CString label = s.m_pnspresets[i].Tokenize(L",", k);
+			const CString label = CPnSPresetsDlg::DisplayLabel(s.m_pnspresets[i].Tokenize(L",", k));
 			pPopupMenu->InsertMenu(ID_VIEW_RESET, MF_BYCOMMAND, ID_PANNSCAN_PRESETS_START+i, label);
 		}
 		//if (j > 0)
@@ -4861,7 +4831,7 @@ void CMainFrame::OnFilePostOpenMedia(std::unique_ptr<OpenMediaData>& pOMD)
 			int j = 0;
 			CString str = s.m_pnspresets[i];
 			CString label = str.Tokenize(L",", j);
-			if (s.strPnSPreset == label) {
+			if (s.strPnSPreset == label || s.strPnSPreset == CPnSPresetsDlg::DisplayLabel(label)) {
 				OnViewPanNScanPresets(i + ID_PANNSCAN_PRESETS_START);
 			}
 		}
@@ -5061,6 +5031,9 @@ void CMainFrame::OnFilePostOpenMedia(std::unique_ptr<OpenMediaData>& pOMD)
 	m_CMediaControls.Update();
 
 	m_bOpening = false;
+	if (m_progressiveApi && m_harvester) {
+		m_progressiveApi->PlaybackOpened(m_harvester);
+	}
 }
 
 void CMainFrame::OnFilePostCloseMedia()
@@ -5798,10 +5771,8 @@ LRESULT CMainFrame::OnMPCVRSwitchFullscreen(WPARAM wParam, LPARAM lParam)
 			ShowControlBarInternal(&m_wndPlaylistBar, FALSE);
 		}
 		ShowControls(CS_NONE, false);
-		if (s.ShowOSD.Enable || s.bShowDebugInfo) {
-			if (m_pMFVMB) {
-				m_OSD.Start(m_pVideoWnd, m_pMFVMB);
-			}
+		if (m_pMFVMB && (s.ShowOSD.Enable || s.bShowDebugInfo || s.fShowBarsWhenFullScreen)) {
+			m_OSD.Start(m_pVideoWnd, m_pMFVMB);
 		}
 	} else {
 		if (s.ShowOSD.Enable) {
@@ -5811,6 +5782,7 @@ LRESULT CMainFrame::OnMPCVRSwitchFullscreen(WPARAM wParam, LPARAM lParam)
 			m_wndPlaylistBar.SetHiddenDueToFullscreen(false);
 			ShowControlBarInternal(&m_wndPlaylistBar, TRUE);
 		}
+		ShowControls(s.nCS, false);
 	}
 
 	FlyBarSetPos();
@@ -7857,11 +7829,6 @@ void CMainFrame::OnViewControlBar(UINT nID)
 
 	nID -= ID_VIEW_SEEKER;
 	ShowControls(s.nCS ^ (1<<nID));
-
-	if (m_bFullScreen && s.nShowBarsWhenFullScreenTimeOut == 0) {
-		KillTimer(TIMER_FULLSCREENCONTROLBARHIDER);
-		SetTimer(TIMER_FULLSCREENCONTROLBARHIDER, 2000, nullptr);
-	}
 }
 
 void CMainFrame::OnUpdateViewControlBar(CCmdUI* pCmdUI)
@@ -11448,6 +11415,7 @@ void CMainFrame::ToggleFullscreen(bool fToNearest, bool fSwitchScreenResWhenHasT
 	m_bAudioOnly = true;
 
 	m_bFullScreen = !m_bFullScreen;
+	AttachFullscreenPanel(m_bFullScreen);
 
 	// Keep the main HWND logically visible so the normal MFC/child layout runs
 	// during the fullscreen resize, but temporarily remove it from DWM
@@ -11483,19 +11451,9 @@ void CMainFrame::ToggleFullscreen(bool fToNearest, bool fSwitchScreenResWhenHasT
 
 	if (m_bFullScreen) {
 		m_bHideCursor = true;
-		if (s.fShowBarsWhenFullScreen) {
-			int nTimeOut = s.nShowBarsWhenFullScreenTimeOut;
-			if (nTimeOut == 0) {
-				ShowControls(CS_NONE, false);
-				ShowControlBarInternal(&m_wndNavigationBar, FALSE);
-			} else if (nTimeOut > 0) {
-				SetTimer(TIMER_FULLSCREENCONTROLBARHIDER, nTimeOut * 1000, nullptr);
-				SetTimer(TIMER_MOUSEHIDER, std::max(nTimeOut * 1000, 2000), nullptr);
-			}
-		} else {
-			ShowControls(CS_NONE, false);
-			ShowControlBarInternal(&m_wndNavigationBar, FALSE);
-		}
+		ShowControls(s.nCS, false);
+		ShowControlBarInternal(&m_wndNavigationBar, FALSE);
+		StartAutoHideCursor();
 
 		if (s.fPreventMinimize) {
 			if (hm != hm_cur) {
@@ -11504,7 +11462,6 @@ void CMainFrame::ToggleFullscreen(bool fToNearest, bool fSwitchScreenResWhenHasT
 		}
 	} else {
 		ModifyStyle(0, WS_MINIMIZEBOX, SWP_NOZORDER);
-		KillTimer(TIMER_FULLSCREENCONTROLBARHIDER);
 		if (!(s.bHideWindowedMousePointer && m_eMediaLoadState == MLS_LOADED)) {
 			StopAutoHideCursor();
 		}
@@ -11572,6 +11529,7 @@ void CMainFrame::ToggleFullscreen(bool fToNearest, bool fSwitchScreenResWhenHasT
 	SetAlwaysOnTop(s.iOnTop);
 
 	m_bFullScreenChangingMode = false;
+	RecalcLayout();
 	MoveVideoWindow();
 
 	// Reveal only after the final top-level and video-child geometry has been
@@ -11668,10 +11626,8 @@ void CMainFrame::ToggleD3DFullscreen(bool fSwitchScreenResWhenHasTo)
 				m_pVW->put_Owner((OAHWND)m_pVideoWnd->m_hWnd);
 			}
 
-			if (s.ShowOSD.Enable || s.bShowDebugInfo) {
-				if (m_pMFVMB) {
-					m_OSD.Start(m_pVideoWnd, m_pMFVMB);
-				}
+			if (m_pMFVMB && (s.ShowOSD.Enable || s.bShowDebugInfo || s.fShowBarsWhenFullScreen)) {
+				m_OSD.Start(m_pVideoWnd, m_pMFVMB);
 			}
 
 			MoveVideoWindow();
@@ -14981,10 +14937,11 @@ bool CMainFrame::OpenMediaPrivate(std::unique_ptr<OpenMediaData>& pOMD)
 			BREAK(aborted)
 		}
 
-		if (s.ShowOSD.Enable || s.bShowDebugInfo) { // Force OSD on when the debug switch is used
+		const bool bitmapFullscreen = IsD3DFullScreenMode() && !m_bAudioOnly;
+		if (s.ShowOSD.Enable || s.bShowDebugInfo || (bitmapFullscreen && s.fShowBarsWhenFullScreen)) {
 			m_OSD.Stop();
 
-			if (IsD3DFullScreenMode() && !m_bAudioOnly) {
+			if (bitmapFullscreen) {
 				if (m_pMFVMB) {
 					m_OSD.Start(m_pVideoWnd, m_pMFVMB);
 				}
@@ -16677,13 +16634,119 @@ void CMainFrame::SetupFavoritesSubMenu()
 
 /////////////
 
-void CMainFrame::ShowControls(int nCS, bool fSave)
+// Move the existing bars out of MFC's frame layout for the fullscreen session.
+void CMainFrame::AttachFullscreenPanel(bool fullscreen)
 {
-	if (nCS == CS_NONE && !m_pLastBar && !fSave) {
+	if (fullscreen) {
+		GetCursorPos(&m_lastFullscreenPointer);
+		if (!m_wndFullscreenPanel.GetSafeHwnd()) {
+			if (!m_wndFullscreenPanel.CreateEx(WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+					AfxRegisterWndClass(0, ::LoadCursorW(nullptr, IDC_ARROW)), L"FoxicMP Fullscreen Controls",
+					WS_POPUP | WS_CLIPCHILDREN, CRect(0, 0, 0, 0), this, 0)) {
+				return;
+			}
+			m_wndFullscreenPanel.SetLayeredWindowAttributes(0, 230, LWA_ALPHA);
+		}
+	} else if (!m_wndFullscreenPanel.GetSafeHwnd()) {
 		return;
 	}
+	m_wndFullscreenPanel.ShowWindow(SW_HIDE);
+	for (const auto bar : m_bars) {
+		if (bar == &m_wndStatusBar || !bar->GetSafeHwnd()) {
+			continue;
+		}
+		bar->ShowWindow(SW_HIDE);
+		bar->SetOwner(this);
+		bar->SetParent(fullscreen ? &m_wndFullscreenPanel : this);
+	}
+}
 
-	if (nCS != CS_NONE && m_bFullScreen && m_bIsMPCVRExclusiveMode) {
+CRect CMainFrame::FullscreenPanelRect()
+{
+	CRect bounds;
+	m_wndView.GetWindowRect(&bounds);
+	const auto& s = AfxGetAppSettings();
+	int height = 0;
+	if (s.fShowBarsWhenFullScreen && !m_bIsMPCVRExclusiveMode && !m_bIsMadVRExclusiveMode) {
+		for (size_t i = 0; i < m_bars.size(); ++i) {
+			auto* bar = m_bars[i];
+			if (bar != &m_wndStatusBar && (s.nCS & (1 << i))) {
+				height += bar->CalcFixedLayout(FALSE, TRUE).cy;
+			}
+		}
+	}
+	bounds.top = std::max(bounds.top, bounds.bottom - height);
+	return bounds;
+}
+
+void CMainFrame::LayoutFullscreenPanel()
+{
+	if (!m_bFullScreen || !m_wndFullscreenPanel.GetSafeHwnd()) {
+		return;
+	}
+	const auto bounds = FullscreenPanelRect();
+	if (bounds.IsRectEmpty()) {
+		m_wndFullscreenPanel.ShowWindow(SW_HIDE);
+		return;
+	}
+	m_wndFullscreenPanel.SetWindowPos(nullptr, bounds.left, bounds.top, bounds.Width(), bounds.Height(),
+		SWP_NOZORDER | SWP_NOACTIVATE);
+	const int mask = AfxGetAppSettings().nCS;
+	m_bMergedStatusVisible = (mask & CS_STATUSBAR) && (mask & CS_TOOLBAR);
+	int top = 0;
+	for (size_t i = 0; i < m_bars.size(); ++i) {
+		auto* bar = m_bars[i];
+		if (bar == &m_wndStatusBar) {
+			continue;
+		}
+		if (mask & (1 << i)) {
+			const int height = bar->CalcFixedLayout(FALSE, TRUE).cy;
+			bar->SetWindowPos(nullptr, 0, top, bounds.Width(), height, SWP_NOZORDER | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+			top += height;
+		} else {
+			bar->ShowWindow(SW_HIDE);
+		}
+	}
+	UpdateFullscreenPanel(false);
+}
+
+void CMainFrame::UpdateFullscreenPanel(bool mouseMoved)
+{
+	if (!m_bFullScreen || !m_wndFullscreenPanel.GetSafeHwnd() ||
+			(!mouseMoved && !m_wndFullscreenPanel.IsWindowVisible())) {
+		return;
+	}
+	CPoint pointer;
+	GetCursorPos(&pointer);
+	const bool moved = mouseMoved && pointer != m_lastFullscreenPointer;
+	if (mouseMoved) {
+		m_lastFullscreenPointer = pointer;
+	}
+	const HWND hit = ::WindowFromPoint(pointer);
+	const HWND panel = m_wndFullscreenPanel.GetSafeHwnd();
+	const bool overPlayer = hit == m_hWnd || ::IsChild(m_hWnd, hit) || hit == panel || ::IsChild(panel, hit);
+	if (m_bFullScreenChangingMode || IsIconic() || !IsWindowVisible() || !overPlayer ||
+			!FullscreenPanelRect().PtInRect(pointer)) {
+		m_wndFullscreenPanel.ShowWindow(SW_HIDE);
+	} else if (moved && !m_wndFullscreenPanel.IsWindowVisible()) {
+		LayoutFullscreenPanel();
+		StopAutoHideCursor();
+		m_wndFullscreenPanel.SetWindowPos(&wndTop, 0, 0, 0, 0,
+			SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+	}
+}
+
+void CMainFrame::ShowControls(int nCS, bool fSave)
+{
+	if (m_bFullScreen) {
+		if (fSave) {
+			AfxGetAppSettings().nCS = nCS;
+		}
+		LayoutFullscreenPanel();
+		m_wndToolBar.Invalidate(FALSE);
+		return;
+	}
+	if (nCS == CS_NONE && !m_pLastBar && !fSave) {
 		return;
 	}
 
@@ -16752,7 +16815,7 @@ void CMainFrame::CalcControlsSize(CSize& cSize)
 	cSize.SetSize(0, 0);
 
 	for (const auto& pBar : m_bars) {
-		if (IsWindow(pBar->m_hWnd) && pBar->IsVisible()) {
+		if (!m_bFullScreen && IsWindow(pBar->m_hWnd) && pBar->IsVisible()) {
 			cSize.cy += pBar->CalcFixedLayout(TRUE, TRUE).cy;
 		}
 	}
@@ -18662,8 +18725,10 @@ BOOL CMainFrame::CreateFullScreenWindow()
 	CRect monitorRect;
 	monitor.GetMonitorRect(monitorRect);
 
-	return m_pFullscreenWnd->CreateEx(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, L"", ResStr(IDS_MAINFRM_136),
+	const BOOL created = m_pFullscreenWnd->CreateEx(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, L"", ResStr(IDS_MAINFRM_136),
 										WS_POPUP | WS_VISIBLE, monitorRect, nullptr, 0);
+	m_wheelObserver.setFullscreenWindow(m_pFullscreenWnd->GetSafeHwnd());
+	return created;
 }
 
 bool CMainFrame::IsD3DFullScreenMode() const
@@ -18700,12 +18765,11 @@ bool CMainFrame::CanShowDialog() const
 void CMainFrame::DestroyD3DWindow()
 {
 	if (IsD3DFullScreenMode()) {
+		m_wheelObserver.setFullscreenWindow(nullptr);
 		m_pFullscreenWnd->ShowWindow(SW_HIDE);
 		m_pFullscreenWnd->DestroyWindow();
 
 		StopAutoHideCursor();
-		KillTimer(TIMER_FULLSCREENCONTROLBARHIDER);
-
 		SetFocus();
 	}
 }
@@ -19226,7 +19290,10 @@ void CMainFrame::SendSubtitleTracksToApi()
 
 							CString name(pszName);
 							name.Replace(L"|", L"\\|");
-							strSubs.AppendFormat(L"%s", name);
+							if (!strSubs.IsEmpty()) {
+								strSubs.AppendChar(L'|');
+							}
+							strSubs.Append(name);
 							CoTaskMemFree(pszName);
 
 							if ((dwFlags & (AMSTREAMSELECTINFO_ENABLED | AMSTREAMSELECTINFO_EXCLUSIVE)) && m_iSubtitleSel == 0) {
@@ -19270,15 +19337,11 @@ void CMainFrame::SendSubtitleTracksToApi()
 			}
 
 			if (!strSubs.IsEmpty()) {
-				if (s.fEnableSubtitles) {
-					if (currentStream != -1) {
-						strSubs.AppendFormat(L"|%i", currentStream);
-					} else if (iSubtitleSel != -1) {
-						strSubs.AppendFormat(L"|%i", iSubtitleSel);
-					}
-				} else {
-					strSubs.Append(L"|-1");
-				}
+				// -1 is also the active index when this file's track was
+				// deselected without changing the global subtitle setting.
+				const int active = s.fEnableSubtitles
+					? (currentStream != -1 ? currentStream : iSubtitleSel) : -1;
+				strSubs.AppendFormat(L"|%i", active);
 			} else {
 				strSubs.Append(L"-1");
 			}

@@ -8,6 +8,14 @@
 #include <QtWidgets>
 #include <cmath>
 
+double Window::seekClockPosition(double decoderPosition) const {
+#ifdef Q_OS_LINUX
+  if (pausedChapterSeek >= 0)
+    return pausedChapterSeek;
+#endif
+  return decoderPosition;
+}
+
 bool Window::seekAvailable(double start, double end) const {
   if(preparedPlayback && current.startsWith("foxicmp-continuous://"))
     return !continuousReloading && std::isfinite(start) && std::isfinite(end) && start>=0 && end>=start && end<preparedDuration &&
@@ -48,7 +56,8 @@ void Window::seekStep(int direction, const QString &key, int fallback) {
   const double seconds =
       std::clamp(profile.settings.value(key, fallback).toInt(), 1, 600000) /
       1000. * seekAcceleration();
-  const double now = player->get("time-pos").toDouble() -
+  const double decoderPosition = player->get("time-pos").toDouble();
+  const double now = seekClockPosition(decoderPosition) -
                      (progressive ? progressive->status().timestampOffset : 0);
   const double target = std::clamp(now + direction * seconds, 0.,
                                    duration > 0 ? duration : now + seconds);
@@ -57,10 +66,14 @@ void Window::seekStep(int direction, const QString &key, int fallback) {
     return;
   }
   if (!progressive &&
-      profile.settings.value("playback/keyframeSeek", false).toBool())
+      profile.settings.value("playback/keyframeSeek", false).toBool()) {
+#ifdef Q_OS_LINUX
+    pausedChapterSeek = -1;
+#endif
     player->command(
-        {"seek", QString::number(target - now, 'f', 6), "relative+keyframes"});
-  else
+        {"seek", QString::number(target - decoderPosition, 'f', 6),
+         "relative+keyframes"});
+  } else
     seekTo(target);
 }
 void Window::seekKeyframe(int direction) {
@@ -144,7 +157,7 @@ bool Window::setAbLoop(double a, double b, int plays) {
 void Window::setAbPoint(bool first) {
   if (stopped || stdinPlayback || DeviceSource::isLive(current))
     return;
-  const double now = player->get("time-pos").toDouble() -
+  const double now = seekClockPosition(player->get("time-pos").toDouble()) -
                      (progressive ? progressive->status().timestampOffset : 0);
   if (!seekAvailable(now, now))
     return;

@@ -1,5 +1,14 @@
 # Ошибки необязательных SRT — SDK 1.24
 
+Обновление 2026-11-22: [исправление пустого названия SRT в Classic](ProgressiveClassicSrtLabelValidation-2026-11-22.md),
+проверенное на Windows в реальной интеграции с Harvester без интернета.
+Исправленный Classic объявляет `schema2Playback.subtitles.emptyLabel=true`.
+
+Обновление 2026-11-21: [длинные автоматические SRT](ProgressiveLongSrtValidation-2026-11-21.md),
+ограниченный профиль 4 МиБ/65536 реплик и поддержка пустых временных событий.
+Проверка новой сборки выполнена на Linux; Windows-проверки 2026-10-29 ниже
+относятся к прежней версии и не подменяют проверку нового профиля.
+
 Общий schema-2 медиаслой Classic, Windows Qt и Linux Qt изолирует ошибки
 optional UTF-8 SRT от обязательных аудио/видео. YouTubeHarvester не изменяется.
 Capabilities фактического EXE: `schema2Playback.subtitles.optionalErrorIsolation`

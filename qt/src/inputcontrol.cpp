@@ -49,6 +49,9 @@ QString defaultMouseCommand(const QSettings &settings, const QString &gesture) {
                : "none";
   return "none";
 }
+bool isVolumeCommand(const QString &command) {
+  return command == "volumeUp" || command == "volumeDown";
+}
 } // namespace
 
 void Window::buildInputActions() {
@@ -63,7 +66,6 @@ void Window::buildInputActions() {
       cancelMouseHold();
       if (clickTimer)
         clickTimer->stop();
-      showFullscreenControls();
       callback();
     });
   };
@@ -312,7 +314,6 @@ void Window::dispatchInputCommand(const QString &requested) {
       profile.settings.value("mouse/openLastWhenIdle", false).toBool())
     id = "openLast";
   if (id == "context") {
-    showFullscreenControls();
     contextMenu->popup(QCursor::pos());
   } else if (actions.contains(id) && actions[id]->isEnabled())
     actions[id]->trigger();
@@ -357,11 +358,14 @@ bool Window::inputEvent(QObject *object, QEvent *event) {
     pressedMouseButton = Qt::NoButton;
     clickTimer->stop();
     pendingMouseCommand.clear();
+    wheelRemainder = horizontalWheelRemainder = 0;
   }
-  if (event->type() == QEvent::MouseMove ||
-      event->type() == QEvent::MouseButtonPress ||
-      event->type() == QEvent::Wheel)
-    showFullscreenControls();
+  if (event->type() == QEvent::Wheel) {
+    auto *widget = static_cast<QWidget *>(object);
+    if (widget == player || widget == this || widget == centralWidget() ||
+        widget == bottomPanel || bottomPanel->isAncestorOf(widget))
+      return inputWheel(static_cast<QWheelEvent *>(event), widget == player);
+  }
   if (object != player) {
     if (event->type() == QEvent::MouseButtonPress)
       cancelMouseHold();
@@ -379,7 +383,6 @@ bool Window::inputEvent(QObject *object, QEvent *event) {
       clickTimer->stop();
       pendingMouseCommand.clear();
       heldSeekCommand.clear();
-      showFullscreenControls();
       contextMenu->popup(context->reason() == QContextMenuEvent::Mouse
                              ? context->globalPos()
                              : player->mapToGlobal(player->rect().center()));
@@ -488,28 +491,50 @@ bool Window::inputEvent(QObject *object, QEvent *event) {
       dispatchInputCommand(command);
     return true;
   }
-  if (event->type() == QEvent::Wheel) {
-    auto *wheel = static_cast<QWheelEvent *>(event);
-    const auto modifiers =
-        wheel->modifiers() & (Qt::ControlModifier | Qt::ShiftModifier);
-    if (wheelWasFullscreen != isFullScreen() ||
-        lastWheelModifiers != modifiers) {
-      wheelRemainder = horizontalWheelRemainder = 0;
-      wheelWasFullscreen = isFullScreen();
-      lastWheelModifiers = modifiers;
-    }
-    const bool vertical = wheel->angleDelta().y() != 0;
-    auto &remainder = vertical ? wheelRemainder : horizontalWheelRemainder;
-    remainder += vertical ? wheel->angleDelta().y() : wheel->angleDelta().x();
-    const int steps = std::clamp(remainder / 120, -10, 10);
-    remainder %= 120;
-    QString gesture = vertical ? (steps > 0 ? "wheelUp" : "wheelDown")
-                               : (steps > 0 ? "wheelRight" : "wheelLeft");
-    for (int i = 0; i < std::abs(steps); ++i)
-      dispatchInputCommand(mouseCommand(gesture, wheel->modifiers()));
-    return true;
-  }
   return false;
+}
+
+bool Window::inputWheel(QWheelEvent *wheel, bool overVideo) {
+  const bool vertical = wheel->angleDelta().y() != 0;
+  const int delta = vertical ? wheel->angleDelta().y() : wheel->angleDelta().x();
+  const auto modifiers = wheel->modifiers();
+  const bool volume = vertical &&
+      isVolumeCommand(mouseCommand(delta > 0 ? "wheelUp" : "wheelDown", modifiers));
+  if (!delta || (!overVideo && !volume)) return false;
+  // Windows may also deliver the original wheel message to the focused player.
+  if (volume && receivesOutsideWheel() &&
+      !frameGeometry().contains(wheel->globalPosition().toPoint())) return true;
+  dispatchWheel(delta, vertical, modifiers, !overVideo);
+  return true;
+}
+
+bool Window::receivesOutsideWheel() const {
+  return outsideWheelMonitor && isVisible() && !isMinimized() &&
+      QApplication::activeWindow() == this && !QApplication::activePopupWidget() &&
+      !QApplication::activeModalWidget();
+}
+
+void Window::outsideWheel(int delta, Qt::KeyboardModifiers modifiers) {
+  if (receivesOutsideWheel()) dispatchWheel(delta, true, modifiers, true);
+}
+
+void Window::dispatchWheel(int delta, bool vertical, Qt::KeyboardModifiers modifiers,
+                           bool volumeOnly) {
+  const auto bindingModifiers = modifiers & (Qt::ControlModifier | Qt::ShiftModifier);
+  if (wheelWasFullscreen != isFullScreen() || lastWheelModifiers != bindingModifiers) {
+    wheelRemainder = horizontalWheelRemainder = 0;
+    wheelWasFullscreen = isFullScreen();
+    lastWheelModifiers = bindingModifiers;
+  }
+  auto &remainder = vertical ? wheelRemainder : horizontalWheelRemainder;
+  const int combined = remainder + delta;
+  const auto gesture = vertical ? (combined > 0 ? "wheelUp" : "wheelDown")
+                                : (combined > 0 ? "wheelRight" : "wheelLeft");
+  const auto command = mouseCommand(gesture, modifiers);
+  if (volumeOnly && !isVolumeCommand(command)) return;
+  const int steps = std::clamp(combined / 120, -10, 10);
+  remainder = combined % 120;
+  for (int i = 0; i < std::abs(steps); ++i) dispatchInputCommand(command);
 }
 
 void Window::attachInputPreferences(QTabWidget *tabs,
@@ -517,8 +542,10 @@ void Window::attachInputPreferences(QTabWidget *tabs,
   auto *page = new QWidget;
   auto *layout = new QVBoxLayout(page);
   auto *hint =
-      new QLabel(uiTr("Действия выполняются над видео. Одинарный щелчок ждёт "
-                      "двойного, если ему назначена команда."));
+      new QLabel(uiTr("Щелчки назначаются для области видео. Если двойному щелчку "
+                      "назначена команда, одинарный ждёт. Колесо с назначенной "
+                      "громкостью работает также над панелью и за пределами "
+                      "активного окна."));
   hint->setWordWrap(true);
   layout->addWidget(hint);
   const QList<QPair<QString, QString>> gestures{
@@ -747,7 +774,7 @@ void Window::setupMediaRemote() {
         const double offset =
             progressive ? progressive->status().timestampOffset : 0;
         const double position =
-            active ? std::max(0., player->get("time-pos").toDouble() - offset)
+            active ? std::max(0., seekClockPosition(player->get("time-pos").toDouble()) - offset)
                    : 0;
         QVariantMap metadata;
         if (!current.isEmpty() || stdinPlayback) {

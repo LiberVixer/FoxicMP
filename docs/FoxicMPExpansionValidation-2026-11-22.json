@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-22",
+  "kind": "planning-and-source-inventory-only",
+  "result": "PASS",
+  "newPlaybackAccepted": false,
+  "playersStarted": false,
+  "harvesterChanged": false,
+  "installedProfilesChanged": false,
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "-B",
+        "tools/verify_foxicmp_expansion_plan.py"
+      ],
+      "exitCode": 0,
+      "result": "PASS",
+      "summary": {
+        "requirements": 14,
+        "acceptanceGroups": 16,
+        "stages": 6,
+        "addedNodes": 9,
+        "nextWork": "P11.C292.01",
+        "newRuntimeEvidence": false
+      }
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "tools/verify_progressive_media_matrix.py"
+      ],
+      "exitCode": 0,
+      "result": "PASS",
+      "summary": {
+        "result": "PASS",
+        "validationKind": "planning-and-source-contract-only",
+        "boundedExisting": 143,
+        "native": 114,
+        "continuous": 29,
+        "declaredFamilies": 30,
+        "remainingFamilies": 20,
+        "acceptedFamilies": 10,
+        "scenarioAxes": 8,
+        "negativeClasses": 12,
+        "specificationAreas": 8,
+        "newPlaybackAccepted": false,
+        "playersStarted": false,
+        "harvesterChanged": false
+      }
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "tools/foxicmp_work_status.py"
+      ],
+      "exitCode": 0,
+      "result": "PASS",
+      "summary": {
+        "levels": {
+          "1": {
+            "total": 26,
+            "done": 6,
+            "remaining": 20,
+            "active": 17,
+            "blocked": 2,
+            "deferred": 1
+          },
+          "2": {
+            "total": 268,
+            "done": 179,
+            "remaining": 89,
+            "active": 73,
+            "blocked": 7,
+            "deferred": 9
+          },
+          "3": {
+            "total": 361,
+            "done": 153,
+            "remaining": 208,
+            "active": 190,
+            "blocked": 13,
+            "deferred": 5
+          }
+        },
+        "total": {
+          "total": 655,
+          "done": 338,
+          "remaining": 317,
+          "active": 280,
+          "blocked": 22,
+          "deferred": 15
+        },
+        "leaves": {
+          "total": 545,
+          "done": 319,
+          "remaining": 226,
+          "active": 201,
+          "blocked": 13,
+          "deferred": 12
+        },
+        "nextWork": {
+          "id": "P11.C292.01",
+          "title": "Covers/preview не блокируют required A/V"
+        },
+        "changes": {
+          "added": [
+            "P02.FX02",
+            "P02.FX02.01",
+            "P06.C258.04",
+            "P06.C258.05",
+            "P10.C283.04",
+            "P13.C308.05",
+            "P13.C308.06",
+            "P15.C344.05",
+            "P15.C368.04"
+          ],
+          "removed": [],
+          "closed": [],
+          "reopened": [],
+          "moved": [],
+          "retitled": [],
+          "addedByLevel": {
+            "1": 0,
+            "2": 1,
+            "3": 8
+          },
+          "addedByType": {
+            "decomposition": 3,
+            "new-requirement": 6
+          },
+          "closedByLevel": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          }
+        },
+        "sourceCheckboxes": 324,
+        "aliases": 8
+      }
+    }
+  ],
+  "negativeControls": [
+    {
+      "case": "missing FX",
+      "result": "PASS",
+      "rejectedWith": "Incomplete/duplicate FX mappings"
+    },
+    {
+      "case": "missing AT",
+      "result": "PASS",
+      "rejectedWith": "Incomplete/duplicate AT mappings"
+    },
+    {
+      "case": "unknown registry ID",
+      "result": "PASS",
+      "rejectedWith": "Missing/duplicate/unknown registry references: {'id': 'FX-01', 'title': 'Общий расширяемый путь чтения и демультиплексирования', 'source': {'path': 'docs/foxicmp-expansion-spec-20261122-ru.md', 'line'"
+    },
+    {
+      "case": "source digest drift",
+      "result": "PASS",
+      "rejectedWith": "Received specification changed: review traceability"
+    },
+    {
+      "case": "stage dependency cycle",
+      "result": "PASS",
+      "rejectedWith": "Invalid stage dependency"
+    },
+    {
+      "case": "invented PASS",
+      "result": "PASS",
+      "rejectedWith": "Missing/unproven AT edition result"
+    },
+    {
+      "case": "unsafe source path",
+      "result": "PASS",
+      "rejectedWith": "Unsafe document reference: ../escape"
+    }
+  ],
+  "preexistingPlayerSourceAndTestFilesPreserved": [
+    "qt/CMakeLists.txt",
+    "qt/src/progressiveplayback.cpp",
+    "qt/src/progressivesource.h",
+    "qt/src/progressivesource_common.cpp",
+    "shared/progressivefmp4bridge.h",
+    "shared/progressivemp4indexprobe.h",
+    "shared/progressivemuxscalar.h",
+    "shared/progressivesubtitles.h",
+    "shared/progressivetsgrowing.h",
+    "src/DSUtil/HarvesterMP4IndexLocator.h",
+    "src/DSUtil/HarvesterMP4IndexedMux.h",
+    "src/DSUtil/HarvesterTS.h",
+    "src/DSUtil/HarvesterTSCodec.h",
+    "src/DSUtil/HarvesterTSGrowing.h",
+    "tests/progressive_additional_mp4_test.py",
+    "tests/progressive_growing_ts_conformance.py",
+    "tests/progressive_long_srt_test.cpp"
+  ],
+  "receivedCopiesVerified": [
+    {
+      "source": "/home/redmin/YTD/docs/foxicmp-expansion-spec-20261122-ru.md",
+      "copy": "docs/foxicmp-expansion-spec-20261122-ru.md",
+      "sha256": "be9dca1025b258efc9ae4aa3ae8d0e2147c5a826cf009e57699ac22bc933b60d"
+    },
+    {
+      "source": "/home/redmin/YTD/docs/foxicmp-linux-integration-20261121.md",
+      "copy": "docs/foxicmp-linux-integration-20261121.md",
+      "sha256": "15857d30130a77261b2790c0160ac949ff4917bca4f38a52a689c8aee45b3ed6"
+    }
+  ],
+  "limits": [
+    "No new LQ/WQ/WC runtime tests; expanded E0 matrix and regression baseline remain open.",
+    "Reported Linux Harvester evidence is attributed to the received report, not rerun here.",
+    "Physical/network/removable/Wayland boundaries unchanged."
+  ]
+}

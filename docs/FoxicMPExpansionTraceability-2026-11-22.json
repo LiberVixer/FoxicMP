@@ -1,0 +1,1353 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-22",
+  "source": {
+    "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+    "sha256": "be9dca1025b258efc9ae4aa3ae8d0e2147c5a826cf009e57699ac22bc933b60d"
+  },
+  "baseline": "docs/FoxicMPExpansionBaseline-2026-11-22.json",
+  "plan": "docs/FoxicMPExpansionPlan-2026-11-22.md",
+  "registry": "docs/FoxicMPWorkRegistry.json",
+  "mediaMatrix": "docs/ProgressiveRequiredMediaMatrix.json",
+  "expandedMediaMatrixWorkId": "P02.FX02.01",
+  "planningOnly": true,
+  "newRuntimeEvidence": false,
+  "requirements": [
+    {
+      "id": "FX-01",
+      "title": "Общий расширяемый путь чтения и демультиплексирования",
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 135,
+        "endLine": 161,
+        "sha256": "d2742a8838a46e580bb099ff4daf6cefa573c53386d3c7b385fd11b2925ee1e6"
+      },
+      "registryIds": [
+        "P02.C148",
+        "P02.C150",
+        "P02.C151",
+        "P02.C178",
+        "P05.C248",
+        "P05.C249",
+        "P13.C303",
+        "P13.C304",
+        "P14.C330"
+      ],
+      "stage": "E1",
+      "implementation": "bounded-existing-and-open-expansion",
+      "sdk": "existing-profiles-only; additive-capabilities-required",
+      "harvester": "Linux narrow integration reported; extensions not integrated by this task",
+      "newAcceptance": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        }
+      },
+      "note": "Существующие native/worker paths сохранены; общий расширенный demux не признан готовым."
+    },
+    {
+      "id": "FX-02",
+      "title": "Матрица контейнеров и сочетаний потоков",
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 162,
+        "endLine": 203,
+        "sha256": "4eb185d912c3aefdf158a559bdf5672385e9f7829912d3428c03113ac5810e20"
+      },
+      "registryIds": [
+        "P02.C149",
+        "P02.FX02.01",
+        "P04.C210",
+        "P07.C263",
+        "P15.C334"
+      ],
+      "stage": "E2",
+      "implementation": "bounded-existing-and-open-expansion",
+      "sdk": "existing-profiles-only; additive-capabilities-required",
+      "harvester": "Linux narrow integration reported; extensions not integrated by this task",
+      "newAcceptance": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        }
+      },
+      "note": "Текущая frozen matrix не заменена перечнем семейств; новые точные rows требуют P02.FX02.01. Не декартово произведение.",
+      "frozenMatrix": "docs/ProgressiveExpandedMediaMatrix-2026-11-22.json"
+    },
+    {
+      "id": "FX-03",
+      "title": "Обычные и частично записанные контейнеры",
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 204,
+        "endLine": 221,
+        "sha256": "ef4945374664acbb5474129dbafeb073e00a7a3c63d9ba3547ab1f1a450a6b67"
+      },
+      "registryIds": [
+        "P02.C149.07",
+        "P02.C149.08",
+        "P02.C149.10",
+        "P03.C203",
+        "P03.C204",
+        "P05.C248",
+        "P05.C250",
+        "P06.C256",
+        "P13.C321",
+        "P13.C322"
+      ],
+      "stage": "E1",
+      "implementation": "bounded-existing-and-open-expansion",
+      "sdk": "existing-profiles-only; additive-capabilities-required",
+      "harvester": "Linux narrow integration reported; extensions not integrated by this task",
+      "newAcceptance": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        }
+      },
+      "note": "Известные head/tail/index/lacing/TS результаты относятся только к их admission; program changes и остальные structures требуют отдельных rows."
+    },
+    {
+      "id": "FX-04",
+      "title": "HLS и DASH",
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 222,
+        "endLine": 244,
+        "sha256": "e4e6053f33bafac84c0022aa6781f61f3cdb42c46d9a31d1b3bd920dcc169723"
+      },
+      "registryIds": [
+        "P07.C262",
+        "P07.C263",
+        "P07.C264",
+        "P07.C265",
+        "P08.C269",
+        "P08.C270",
+        "P08.C271",
+        "P12.C296",
+        "P12.C297",
+        "P12.C298",
+        "P12.C299"
+      ],
+      "stage": "E2",
+      "implementation": "bounded-existing-and-open-expansion",
+      "sdk": "existing-profiles-only; additive-capabilities-required",
+      "harvester": "Linux narrow integration reported; extensions not integrated by this task",
+      "newAcceptance": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        }
+      },
+      "note": "VOD и live разные этапы. E5 capabilities остаются выключенными до отдельной приёмки."
+    },
+    {
+      "id": "FX-05",
+      "title": "Адаптивный буфер и временная шкала",
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 247,
+        "endLine": 266,
+        "sha256": "bb1f0a14b885f9d1d128f55e1b28e2a31f53b619fa796561010d43bfe0d93c86"
+      },
+      "registryIds": [
+        "P06.C257",
+        "P06.C258",
+        "P14.C117",
+        "P15.C335.01",
+        "P15.C335.02"
+      ],
+      "stage": "E1",
+      "implementation": "bounded-existing-and-open-expansion",
+      "sdk": "existing-profiles-only; additive-capabilities-required",
+      "harvester": "Linux narrow integration reported; extensions not integrated by this task",
+      "newAcceptance": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        }
+      },
+      "note": "Новый адаптивный режим не подменяет совместимый 10/5/1 s режим и ручную паузу."
+    },
+    {
+      "id": "FX-06",
+      "title": "Перемотка и запрос недостающих данных",
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 267,
+        "endLine": 287,
+        "sha256": "70a2c0be78fcfc1354d2b98cfa72ba36072b64d357147b3ba3d00ea45a746b73"
+      },
+      "registryIds": [
+        "P02.C178",
+        "P05.C248.03",
+        "P06.C165",
+        "P06.C166",
+        "P06.C167",
+        "P11.C291",
+        "P14.RANGE"
+      ],
+      "stage": "E2",
+      "implementation": "bounded-existing-and-open-expansion",
+      "sdk": "existing-profiles-only; additive-capabilities-required",
+      "harvester": "Linux narrow integration reported; extensions not integrated by this task",
+      "newAcceptance": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        }
+      },
+      "note": "Range capability ещё требует контракта и player/SDK. Реальный writer в Harvester этим планом не изменяется."
+    },
+    {
+      "id": "FX-07",
+      "title": "Синхронизация видео и аудио",
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 288,
+        "endLine": 303,
+        "sha256": "3d26f0ee6f9ebb3fcfd42aac65e36085c67fe46a88a2dfd6b201a6e6b17cf444"
+      },
+      "registryIds": [
+        "P04.C210",
+        "P06.C255",
+        "P06.C256",
+        "P06.C257",
+        "P06.C258.03",
+        "P08.C270",
+        "P09",
+        "P15.C334",
+        "P15.C345",
+        "P15.C369"
+      ],
+      "stage": "E1",
+      "implementation": "bounded-existing-and-open-expansion",
+      "sdk": "existing-profiles-only; additive-capabilities-required",
+      "harvester": "Linux narrow integration reported; extensions not integrated by this task",
+      "newAcceptance": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        }
+      },
+      "note": "Frame/PCM software proof не является физическим A/V proof. Физический стенд ранее отложен пользователем."
+    },
+    {
+      "id": "FX-08",
+      "title": "Субтитры",
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 304,
+        "endLine": 326,
+        "sha256": "62ccb96d4cdc7b946c587c94121d4f4c26e98f9abcd5173c42bd09aa0b7d55c9"
+      },
+      "registryIds": [
+        "P10.BASE",
+        "P10.C282",
+        "P10.C283",
+        "P10.C284",
+        "P10.C285",
+        "P15.C334.02"
+      ],
+      "stage": "E3",
+      "implementation": "bounded-existing-and-open-expansion",
+      "sdk": "existing-profiles-only; additive-capabilities-required",
+      "harvester": "Linux narrow integration reported; extensions not integrated by this task",
+      "newAcceptance": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        }
+      },
+      "note": "Long-SRT 4 МиБ/65536 runtime подтверждён на LQ; WQ/WC после изменения NOT_TESTED. Сверхлимитный профиль новый, текущие guards сохраняются."
+    },
+    {
+      "id": "FX-09",
+      "title": "Главы, обложки и вложения",
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 327,
+        "endLine": 350,
+        "sha256": "91c6e6ef2f36dea9bb9ddcb54e81031086c0cdf94feef35aecc8d0537cc721b9"
+      },
+      "registryIds": [
+        "P11.BASE",
+        "P11.C290",
+        "P11.C291",
+        "P11.C292",
+        "P10.C286",
+        "P13.C322"
+      ],
+      "stage": "E3",
+      "implementation": "bounded-existing-and-open-expansion",
+      "sdk": "existing-profiles-only; additive-capabilities-required",
+      "harvester": "Linux narrow integration reported; extensions not integrated by this task",
+      "newAcceptance": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        }
+      },
+      "note": "Extra-cover resource отклоняется exact resource/track count в separate bridge. P11.C292.01 — первый runtime fix; не выдавать cover за media track."
+    },
+    {
+      "id": "FX-10",
+      "title": "Несколько аудиодорожек",
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 351,
+        "endLine": 363,
+        "sha256": "a932d2d6c9c1f655c51d5b746b343571f486d85ddf2611831c5963d9951a5422"
+      },
+      "registryIds": [
+        "P09.C275",
+        "P09.C276",
+        "P09.C277",
+        "P09.C278",
+        "P06.C257",
+        "P06.C258.03"
+      ],
+      "stage": "E3",
+      "implementation": "bounded-existing-and-open-expansion",
+      "sdk": "existing-profiles-only; additive-capabilities-required",
+      "harvester": "Linux narrow integration reported; extensions not integrated by this task",
+      "newAcceptance": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        }
+      },
+      "note": "Ограниченный multi-audio не означает поддержку всех muxed/segmented и late optional случаев."
+    },
+    {
+      "id": "FX-11",
+      "title": "Закрытие, повторный запуск и итоговый файл",
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 366,
+        "endLine": 397,
+        "sha256": "bb9ec4ada8beeda851bf401065a81c8ea1078b881ee009542e260db6d7e3f6ca"
+      },
+      "registryIds": [
+        "P02.C178.05",
+        "P13.C304",
+        "P13.C308",
+        "P13.C309",
+        "P15.C146",
+        "P15.C344"
+      ],
+      "stage": "E1",
+      "implementation": "bounded-existing-and-open-expansion",
+      "sdk": "existing-profiles-only; additive-capabilities-required",
+      "harvester": "Linux narrow integration reported; extensions not integrated by this task",
+      "newAcceptance": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        }
+      },
+      "note": "Прежние receipts/reopen доказательства сохранить. История по стабильной identity и final handoff ещё не подтверждены во всём корпусе."
+    },
+    {
+      "id": "FX-12",
+      "title": "Производительность и безопасное выполнение",
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 398,
+        "endLine": 423,
+        "sha256": "2a3c1de9ff2acb71ae3dbb336548985cf883169ac68359a1f3a0d403fd8f724b"
+      },
+      "registryIds": [
+        "P02.C148.03",
+        "P05.C250",
+        "P05.C251",
+        "P10.C286",
+        "P13.C303",
+        "P13.C304",
+        "P13.C321",
+        "P13.C322",
+        "P13.C323",
+        "P14.RANGE.03",
+        "P15.C344",
+        "P15.C368",
+        "F6.05",
+        "F6.08"
+      ],
+      "stage": "E1",
+      "implementation": "bounded-existing-and-open-expansion",
+      "sdk": "existing-profiles-only; additive-capabilities-required",
+      "harvester": "Linux narrow integration reported; extensions not integrated by this task",
+      "newAcceptance": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        }
+      },
+      "note": "Есть прежние частные guards/tests. Численные бюджеты до новых измерений; UI ack и реальные descriptor release измеряются отдельно."
+    },
+    {
+      "id": "FX-13",
+      "title": "Единый контракт и пользовательские состояния",
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 426,
+        "endLine": 475,
+        "sha256": "cd0bf2797cf5fca74223c619ec96ebad68797c5ab469b129fd9419b72e692931"
+      },
+      "registryIds": [
+        "P00",
+        "P02.C150",
+        "P14.C327",
+        "P14.C328",
+        "P14.C329",
+        "P14.C330",
+        "P14.RANGE",
+        "P17.C361.05"
+      ],
+      "stage": "E1",
+      "implementation": "bounded-existing-and-open-expansion",
+      "sdk": "existing-profiles-only; additive-capabilities-required",
+      "harvester": "Linux narrow integration reported; extensions not integrated by this task",
+      "newAcceptance": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        }
+      },
+      "note": "Расширения совместимые, без замены legacy/CLI/schema2; metadata admission не decoder PASS."
+    },
+    {
+      "id": "FX-14",
+      "title": "Испытания и доказательства",
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 497,
+        "endLine": 540,
+        "sha256": "57625cfdb454a14e71d7e7d1f8dd099469d9c850118b8d6d4bd8259d7793f7fb"
+      },
+      "registryIds": [
+        "P15.C146",
+        "P15.C334",
+        "P15.C335",
+        "P15.C336",
+        "P15.C344",
+        "P15.C345",
+        "P15.C368",
+        "P15.C369",
+        "P16.C350",
+        "P17.C361",
+        "P17.C362",
+        "P17.C363"
+      ],
+      "stage": "E4",
+      "implementation": "bounded-existing-and-open-expansion",
+      "sdk": "existing-profiles-only; additive-capabilities-required",
+      "harvester": "Linux narrow integration reported; extensions not integrated by this task",
+      "newAcceptance": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Приёмка полного расширенного FX не выполнена; прежние bounded доказательства сохраняются."
+        }
+      },
+      "note": "В этом задании новые runtime tests не проводились; ранее полученные отчёты не распространяются на весь FX/AT."
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AT-01",
+      "title": "Отдельные и muxed основные codec/container пары, сверка payload и результата декодирования",
+      "requirements": [
+        "FX-01",
+        "FX-02",
+        "FX-07"
+      ],
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 518
+      },
+      "registryIds": [
+        "P02.C151",
+        "P15.C334"
+      ],
+      "results": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        }
+      },
+      "stage": "E4"
+    },
+    {
+      "id": "AT-02",
+      "title": "Head/tail moov, unknown clusters, partial packet/header, sparse holes, подмена файла",
+      "requirements": [
+        "FX-01",
+        "FX-03",
+        "FX-12"
+      ],
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 519
+      },
+      "registryIds": [
+        "P02.C148.03",
+        "P05.C248",
+        "P06.C256",
+        "P13.C322"
+      ],
+      "results": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        }
+      },
+      "stage": "E4"
+    },
+    {
+      "id": "AT-03",
+      "title": "VOD HLS/DASH, пропущенный/поздний сегмент, discontinuity и смена init",
+      "requirements": [
+        "FX-04",
+        "FX-05",
+        "FX-07"
+      ],
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 520
+      },
+      "registryIds": [
+        "P07.C262",
+        "P07.C264",
+        "P15.C335.03"
+      ],
+      "results": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        }
+      },
+      "stage": "E4"
+    },
+    {
+      "id": "AT-04",
+      "title": "Медленная audio/video, остановки writer 10/30/60 s, manual pause и автоматический resume",
+      "requirements": [
+        "FX-05",
+        "FX-07"
+      ],
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 521
+      },
+      "registryIds": [
+        "P06.C258",
+        "P15.C335.01",
+        "P15.C335.02"
+      ],
+      "results": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        }
+      },
+      "stage": "E4"
+    },
+    {
+      "id": "AT-05",
+      "title": "Seek назад/вперёд/к недоступной главе, быстрые повторные seek и отмена range request",
+      "requirements": [
+        "FX-06",
+        "FX-09",
+        "FX-13"
+      ],
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 522
+      },
+      "registryIds": [
+        "P02.C178",
+        "P11.C291",
+        "P14.RANGE"
+      ],
+      "results": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        }
+      },
+      "stage": "E4"
+    },
+    {
+      "id": "AT-06",
+      "title": "VFR, дробный fps, offsets, priming, pre-skip, скорость и смена дорожек",
+      "requirements": [
+        "FX-02",
+        "FX-07",
+        "FX-10"
+      ],
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 523
+      },
+      "registryIds": [
+        "P04.C210",
+        "P06.C255",
+        "P08.C270",
+        "P09"
+      ],
+      "results": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        }
+      },
+      "stage": "E4"
+    },
+    {
+      "id": "AT-07",
+      "title": "Полные и растущие субтитры, Unicode/BOM, overlapping cues, длинные auto-SRT, оформление",
+      "requirements": [
+        "FX-08"
+      ],
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 524
+      },
+      "registryIds": [
+        "P10",
+        "P15.C334.02"
+      ],
+      "results": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        }
+      },
+      "stage": "E4"
+    },
+    {
+      "id": "AT-08",
+      "title": "Главы до старта, late revision, optional cover/шрифты, повреждённые вложения",
+      "requirements": [
+        "FX-09",
+        "FX-12"
+      ],
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 525
+      },
+      "registryIds": [
+        "P11",
+        "P10.C286",
+        "P13.C322"
+      ],
+      "results": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        }
+      },
+      "stage": "E4"
+    },
+    {
+      "id": "AT-09",
+      "title": "Несколько audio, поздняя дорожка, ошибки выбранной и невыбранной audio",
+      "requirements": [
+        "FX-05",
+        "FX-10"
+      ],
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 526
+      },
+      "registryIds": [
+        "P09",
+        "P06.C257"
+      ],
+      "results": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        }
+      },
+      "stage": "E4"
+    },
+    {
+      "id": "AT-10",
+      "title": "100 start/close/reopen/cancel циклов, разные readers, replacement, lost replies",
+      "requirements": [
+        "FX-11",
+        "FX-12",
+        "FX-13"
+      ],
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 527
+      },
+      "registryIds": [
+        "P13.C308",
+        "P15.C146",
+        "P15.C344.02",
+        "P15.C344.03"
+      ],
+      "results": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        }
+      },
+      "stage": "E4"
+    },
+    {
+      "id": "AT-11",
+      "title": "Player/writer/worker crash, перезапуск, finalization, rename, ошибка склейки и disk full",
+      "requirements": [
+        "FX-03",
+        "FX-11",
+        "FX-12"
+      ],
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 528
+      },
+      "registryIds": [
+        "P13.C304",
+        "P13.C308",
+        "P13.C309",
+        "P15.C335.04"
+      ],
+      "results": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        }
+      },
+      "stage": "E4"
+    },
+    {
+      "id": "AT-12",
+      "title": "Malformed/truncated inputs, oversized JSON/metadata, traversal/symlink/reparse/IPC другого пользователя",
+      "requirements": [
+        "FX-01",
+        "FX-08",
+        "FX-09",
+        "FX-12",
+        "FX-13"
+      ],
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 529
+      },
+      "registryIds": [
+        "P02.C148.03",
+        "P10.C283",
+        "P10.C286",
+        "P13.C321",
+        "P13.C322",
+        "P14.RANGE.03"
+      ],
+      "results": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        }
+      },
+      "stage": "E4"
+    },
+    {
+      "id": "AT-13",
+      "title": "Реальные разрешённые YouTube/VK/Rutube входы, сохранённые offline fixtures без секретов",
+      "requirements": [
+        "FX-02",
+        "FX-04",
+        "FX-13"
+      ],
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 530
+      },
+      "registryIds": [
+        "P15.C336",
+        "P16.C350"
+      ],
+      "results": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        }
+      },
+      "stage": "E4"
+    },
+    {
+      "id": "AT-14",
+      "title": "Completed-file corpus, отсутствие audio device, fallback декодера, сохранность профилей и shell registration",
+      "requirements": [
+        "FX-07",
+        "FX-11",
+        "FX-12"
+      ],
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 531
+      },
+      "registryIds": [
+        "P15.C345",
+        "F6.05",
+        "P06.C258.03"
+      ],
+      "results": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        }
+      },
+      "stage": "E4"
+    },
+    {
+      "id": "AT-15",
+      "title": "Длинные каталоги и ролики, память/CPU/handles, точность UI, отзывчивость и причины ожидания",
+      "requirements": [
+        "FX-04",
+        "FX-05",
+        "FX-12",
+        "FX-13"
+      ],
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 532
+      },
+      "registryIds": [
+        "P07.C265",
+        "P15.C344",
+        "P15.C368",
+        "P14.C328",
+        "P14.C329"
+      ],
+      "results": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        }
+      },
+      "stage": "E4"
+    },
+    {
+      "id": "AT-16",
+      "title": "Live/event, sliding window, незавершённая длительность и смена конфигурации",
+      "requirements": [
+        "FX-04",
+        "FX-05",
+        "FX-07"
+      ],
+      "source": {
+        "path": "docs/foxicmp-expansion-spec-20261122-ru.md",
+        "line": 533
+      },
+      "registryIds": [
+        "P12",
+        "P07.C264",
+        "P06.C257"
+      ],
+      "results": {
+        "LQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WQ": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        },
+        "WC": {
+          "status": "NOT_TESTED",
+          "reason": "Расширенная AT-приёмка не проводилась в задании планирования."
+        }
+      },
+      "stage": "E5"
+    }
+  ],
+  "stages": [
+    {
+      "id": "E0",
+      "state": "partial-planning",
+      "workIds": [
+        "P02.FX02.01",
+        "P15.C334.01",
+        "P15.C146.01",
+        "P15.C345"
+      ],
+      "gate": "Definition snapshots and documented completed-file/user-settings/shell-IPC baseline are ready. Full143 inherited media-profile and expanded runtime acceptance remain separate open gates; no blanket E0 media PASS."
+    },
+    {
+      "id": "E1",
+      "dependsOn": [
+        "E0"
+      ],
+      "workIds": [
+        "P02.C148",
+        "P02.C151",
+        "P06.C257",
+        "P06.C258",
+        "P06.C255",
+        "P13.C303",
+        "P13.C304",
+        "P13.C308",
+        "P13.C322",
+        "P14.C327",
+        "P14.C330"
+      ],
+      "gate": "Новые безопасные reader paths и exact states, совместимость и независимые три regression reports."
+    },
+    {
+      "id": "E2",
+      "dependsOn": [
+        "E1"
+      ],
+      "workIds": [
+        "P02.C149",
+        "P04.C210",
+        "P07",
+        "P08",
+        "P14.RANGE"
+      ],
+      "gate": "Сначала обязательные интернет/VOD rows, seek; редкие локальные после инвентаризации."
+    },
+    {
+      "id": "E3",
+      "dependsOn": [
+        "E1"
+      ],
+      "workIds": [
+        "P09",
+        "P10",
+        "P11"
+      ],
+      "gate": "Конкретные metadata/subtitle/multi-audio профили; extra-cover fix допускается до E0 как адресный блокер."
+    },
+    {
+      "id": "E4",
+      "dependsOn": [
+        "E2",
+        "E3"
+      ],
+      "workIds": [
+        "P15",
+        "P16",
+        "P17.C361",
+        "P17.C362",
+        "P17.C363"
+      ],
+      "gate": "SDK/player runtime доказательства отдельно от внешнего Harvester E2E; 2h/100cycles; release publication не разрешена этим заданием."
+    },
+    {
+      "id": "E5",
+      "dependsOn": [
+        "E1"
+      ],
+      "workIds": [
+        "P12"
+      ],
+      "gate": "Отдельно согласованная конечная live/event матрица; capability off до приёмки. Не часть доказанного VOD."
+    }
+  ],
+  "addedWorkIds": [
+    "P02.FX02",
+    "P02.FX02.01",
+    "P06.C258.04",
+    "P06.C258.05",
+    "P10.C283.04",
+    "P13.C308.05",
+    "P13.C308.06",
+    "P15.C368.04",
+    "P15.C344.05"
+  ],
+  "nextRuntimeWorkId": "P17.C361.05",
+  "priorityChangeReason": "23.11.2026: пользователь принял первую полезную Linux-поставку четырёх маршрутов и handoff package без изменений Harvester. Общая матрица и C148.03 сохраняются в backlog; широкие IDs от Linux-подмножества не закрываются.",
+  "performanceTargets": [
+    {
+      "metric": "readyStart",
+      "maximumMs": 3000,
+      "workIds": [
+        "P15.C368.01",
+        "P15.C368.02"
+      ]
+    },
+    {
+      "metric": "resume",
+      "maximumMs": 2000,
+      "workIds": [
+        "P15.C368.02"
+      ]
+    },
+    {
+      "metric": "uiAcknowledgment",
+      "maximumMs": 200,
+      "workIds": [
+        "P15.C368.04"
+      ]
+    },
+    {
+      "metric": "localReaderRelease",
+      "maximumMs": 2000,
+      "workIds": [
+        "P13.C304.04"
+      ]
+    },
+    {
+      "metric": "cycles",
+      "minimum": 100,
+      "workIds": [
+        "P15.C344.02"
+      ]
+    },
+    {
+      "metric": "soak",
+      "minimumSeconds": 7200,
+      "workIds": [
+        "P15.C344.01",
+        "P15.C344.04",
+        "P15.C344.05"
+      ]
+    },
+    {
+      "metric": "physicalAv",
+      "maximumAbsoluteMs": 80,
+      "maximumDriftMsPer1800Seconds": 40,
+      "state": "deferred-existing",
+      "workIds": [
+        "P15.C369"
+      ]
+    }
+  ],
+  "deliveryWorkIds": [
+    "P17.C361",
+    "P17.C362",
+    "P17.C363"
+  ],
+  "externalWorkIds": [
+    "P16.C349.01",
+    "P16.C350.01",
+    "P16.C350.02",
+    "P16.C350.03"
+  ],
+  "constraints": [
+    "No Harvester edits",
+    "No profiles/HKCU/network changes",
+    "No releases automatically",
+    "No Wayland",
+    "Existing physical/network/removable tests remain deferred",
+    "Legacy/CLI/schema2/JSON65536 and receipts preserved",
+    "No new progressive capability until actual decoder/runtime proof"
+  ],
+  "progressSincePlanning": [
+    {
+      "workId": "P11.C292.01",
+      "status": "done",
+      "evidence": "docs/ProgressiveOptionalCoverValidation-2026-11-22.json",
+      "scope": "Separate metadata-only cover no longer blocks A/V; image rendering/full FX-09 not accepted."
+    },
+    {
+      "workId": "P02.FX02.01",
+      "status": "done",
+      "evidence": "docs/ProgressiveExpandedMediaMatrixValidation-2026-11-22.json",
+      "scope": "Frozen test definitions only, no new playback accepted; E0 regression baseline/remaining scenarios still open."
+    },
+    {
+      "workId": "P15.C334.01",
+      "status": "done",
+      "evidence": "docs/ProgressiveAcceptanceScenariosValidation-2026-11-22.json",
+      "scope": "106 scenario definitions / 369 variants, all FX/AT and both specifications. All new runtime results NOT_TESTED; full E0 regression baseline, P15.C334.02…04 and external E2E remain open. No new work IDs."
+    },
+    {
+      "workId": "P15.C146.01",
+      "status": "done",
+      "evidence": "docs/ProgressiveContinuousCorpusResilienceValidation-2026-11-22.json",
+      "scope": "522 accepted mode-level lifecycle cases; real exact native case exits. Original Windows driver1 and targeted Qt0 preserved. Linux atomically updated; full E0/media/shutdown/soak/physical/E2E gates remain open."
+    },
+    {
+      "workId": "P15.C345.01",
+      "status": "done",
+      "evidence": "docs/ProgressiveCompletedFilesValidation-2026-11-22.json",
+      "scope": "26 valid+3 invalid completed files,145 accepted route results and4 Qt CLI smokes. Native final exits0, original failures/interruption preserved; Classic Ogg seek fix, installed Linux current/729 files unchanged. Does not close old-profile/shell/expanded/physical/E2E acceptance."
+    },
+    {
+      "workId": "P15.C345.02",
+      "status": "done",
+      "evidence": "docs/ProgressiveProfilePreservationValidation-2026-11-22.json",
+      "scope": "8 user-profile variants /16 real EXE cycles across3editions, final native/child exits0, original Windows path-test1 preserved. 729 Linux/1059 Windows files preserved, HKCU unchanged and missing MPMY not created. Production/Harvester unchanged; not143 media capabilities or full C345.03."
+    },
+    {
+      "workId": "P15.C345.03",
+      "status": "done",
+      "evidence": "docs/ProgressiveShellIpcIsolationValidation-2026-11-22.json",
+      "scope": "LQ2 and simultaneous WQ2+WC2 genuine EXEs;6 normal exits0,14 cross-reader rejects.1772 HKCU keys/125 existing commands validated, isolated native registration helpers cleaned up, installs preserved. Classic helper exact source with private profile/format inputs; not real Formats Apply or physical/multi-user qualification. C345 block complete."
+    },
+    {
+      "workId": "P15.C344.05",
+      "status": "done",
+      "evidence": "docs/ProgressiveResourceBudgetsValidation-2026-11-22.json",
+      "scope": "Finite pre-run budgets for143+619 rows/3editions,6classes,2286cells; no playback/soak claim. Existing continuous caps prohibit2h single-session qualification; same-PID aggregate separate. C344.01..04 remain open; no new work IDs or product/Harvester change."
+    },
+    {
+      "workId": "P02.C148.01",
+      "status": "done",
+      "evidence": "docs/ProgressivePacketDemuxValidation-2026-11-22.json",
+      "scope": "17hints/19inputs in3actual apps; Linux+MinGW exact native packet/config/side-data proofs, initial failures preserved; installed Linux updated, neighbors protected. Decoder adapters and C148.03 not complete; no new work IDs/profile claims."
+    },
+    {
+      "workId": "P02.C148.02",
+      "status": "done",
+      "evidence": "docs/ProgressivePacketDecoderAdaptersValidation-2026-11-22.json",
+      "scope": "19 full +1 incomplete input per actual app, normal exits0; native exact PCM/frames, Qt changing frames/audio clocks, Classic raw decoded links/controls. Bounded memory adapters only; generic continuous append, expanded matrix and C148.03 not complete. Installed Linux updated; no Harvester/new IDs/profile claims."
+    }
+  ],
+  "expandedMediaMatrix": "docs/ProgressiveExpandedMediaMatrix-2026-11-22.json",
+  "expandedMatrixDefinitionSha256": "21b366278395c6aacd64078f12c2c60e1a9b048c103be4eb0064425a7046d7b0",
+  "acceptanceScenarioCatalog": "docs/ProgressiveAcceptanceScenarios-2026-11-22.json",
+  "acceptanceScenarioDefinitionSha256": "11f806ada489f0d3f7b6e91eb4ff59d2532a95911e26c88bf874ee7aab387a81",
+  "continuousLifecycleEvidence": "docs/ProgressiveContinuousCorpusResilienceValidation-2026-11-22.json",
+  "completedFileEvidence": "docs/ProgressiveCompletedFilesValidation-2026-11-22.json",
+  "profilePreservationEvidence": "docs/ProgressiveProfilePreservationValidation-2026-11-22.json",
+  "shellIpcEvidence": "docs/ProgressiveShellIpcIsolationValidation-2026-11-22.json",
+  "resourceBudgetPolicy": {
+    "path": "docs/ProgressiveResourceBudgets-2026-11-22.json",
+    "definitionSha256": "938c601d449368e3515721a3fe7f4a4f32ef7c1567ee663f1b82424c6825f148",
+    "workId": "P15.C344.05",
+    "validation": "docs/ProgressiveResourceBudgetsValidation-2026-11-22.json",
+    "runtimeResults": "NOT_MEASURED"
+  },
+  "packetDemuxEvidence": "docs/ProgressivePacketDemuxValidation-2026-11-22.json",
+  "packetDecoderAdapterEvidence": "docs/ProgressivePacketDecoderAdaptersValidation-2026-11-22.json",
+  "activeExecutionScope": "docs/FoxicMPLinuxPreviewPlan-2026-11-23.md"
+}

@@ -1,0 +1,2631 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-22",
+  "workId": "P02.C148.01",
+  "result": "PASS",
+  "productionChanged": true,
+  "harvesterChanged": false,
+  "newWorkIds": false,
+  "newPlaybackProfiles": false,
+  "decoderConnected": false,
+  "mediaMatrixAcceptance": false,
+  "scope": "Production compressed packet/config/side-data preparation through confirmed ResourceSource in all3 apps; decoder adapters C148.02 and exhaustive path acceptance C148.03 remain open.",
+  "formatHints": [
+    "mp4",
+    "fmp4",
+    "m4a",
+    "mov",
+    "webm",
+    "matroska",
+    "mpegts",
+    "adts",
+    "mp3",
+    "ogg",
+    "flac",
+    "wav",
+    "rf64",
+    "ac3",
+    "eac3",
+    "avi",
+    "flv"
+  ],
+  "editions": {
+    "linux-qt": {
+      "result": "PASS",
+      "evidence": {
+        "path": "_bin/release-build-0.2.0/packet-demux-player-report/result.json",
+        "sha256": "63e32ed6c0f6cf5d1393b59dc3e5cfde21ccf187def9c48d929f11cad0fb17d3",
+        "bytes": 13756
+      },
+      "player": {
+        "path": "_bin/release-build-0.2.0/foxicmp-qt",
+        "sha256": "1eb95e92c9fe864f9681e54d9003ec65182d26c193c4036a3df4d0247a52e874",
+        "bytes": 8142000
+      },
+      "worker": {
+        "path": "_bin/release-build-0.2.0/foxicmp-demux-worker",
+        "sha256": "0b645d1b1f5c0fa0755ea7ed911055ae9a4acfb61f5a848e42c78ab3cf0e9e23",
+        "bytes": 125072
+      },
+      "nativeExitCode": 0,
+      "cancelSeconds": 0.012702052015811205,
+      "checks": [
+        "nineteen-format-codec-inputs-through-production-packet-consumer",
+        "actual-packets-before-source-complete",
+        "pending-avio-read-resumes-only-after-confirmed-update",
+        "cancel-blocked-avio-closes-reader-without-artifact",
+        "external-demux-protocols-rejected",
+        "corrupt-complete-input-is-not-a-packet-artifact",
+        "integrity-failure-rejects-packets-and-closes-reader"
+      ],
+      "rows": [
+        {
+          "id": "mp4",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "338227",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "331280",
+          "packetPayloadSha256": "13c8659ecb4a78216fa5865ea66b53d5237ec1d3946c057e045735a214bb0265",
+          "packets": 576,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "fmp4",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "10804578",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "331270",
+          "packetPayloadSha256": "ae57a3c69e4d375c9192313920093ec2060eccad8f1ce1cc80d27c2e4c0d6b08",
+          "packets": 576,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "m4a",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "106784",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "69513",
+          "packetPayloadSha256": "96c1d84fcd123da738d884dde40efd371fb95287a2f7e28453f9808296342e97",
+          "packets": 376,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "mov",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "338278",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "331280",
+          "packetPayloadSha256": "13c8659ecb4a78216fa5865ea66b53d5237ec1d3946c057e045735a214bb0265",
+          "packets": 576,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "mp4-opus",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "345194",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "338756",
+          "packetPayloadSha256": "b1651361e90a38f46cadd532702c26b4b271c3103e08820019836fea73cc69f9",
+          "packets": 601,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "mov-alac",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "573216",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "538256",
+          "packetPayloadSha256": "2311bc46fa4370613cd82a63952a51cb25b17b52d20303993a51cf23b633b7e9",
+          "packets": 94,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "webm",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "294274",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "289129",
+          "packetPayloadSha256": "22291ab12b0d48e6b027acad888d11c638eea43152adc9713bcb6b873aa67e98",
+          "packets": 601,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "matroska",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "224528",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "220394",
+          "packetPayloadSha256": "2aa97380e2af1c5d0ae9191b8009021bddf13f8e447d0309caa53ae401d7ca10",
+          "packets": 450,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "mpegts",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "485904",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "359232",
+          "packetPayloadSha256": "fd3c5dedba2955cf90201a2215b525736b0ff61e2ed316c88fb207ca9761f7c3",
+          "packets": 450,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "adts",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "105071",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "72143",
+          "packetPayloadSha256": "164ce3cc79150681afe8e0c97dc2b73a943296962b241d315ff5ecc4a41d9a83",
+          "packets": 376,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "mp3",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "64660",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "64340",
+          "packetPayloadSha256": "7f69b03fa543ef992f2d6f08dabd9d942f879d000bd7695a8df18924a2c534df",
+          "packets": 335,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "ogg",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "19702",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "19032",
+          "packetPayloadSha256": "e601bdbcc729ef80d96963786e35aee210c0d5b3d076fc97e8ded9404197a929",
+          "packets": 377,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "flac",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "424650",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "416317",
+          "packetPayloadSha256": "d724872ebce23e4604ae3276db6d37734f03dc3b355956515eec2315536a6c0a",
+          "packets": 84,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "wav",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "1217638",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "1152000",
+          "packetPayloadSha256": "845038c3d2a0187d39480ed8c61c3a843fdc776c7c25346f6029844053d5521c",
+          "packets": 282,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "rf64",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "833650",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "768000",
+          "packetPayloadSha256": "2d04e839ca9350db35d071bbc384429591d337023bbc4e6b0cd848a287cf15e1",
+          "packets": 188,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "ac3",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "96000",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "96000",
+          "packetPayloadSha256": "53cdfa7e16acbcc130e731bda3e6599ef56e7170392e60467dbeef1d056d5255",
+          "packets": 250,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "eac3",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "96000",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "96000",
+          "packetPayloadSha256": "48f63f35117ad45d221bd9108371e9d71951573f492658ee96ef793bf2e48015",
+          "packets": 250,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "avi",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "437716",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "342116",
+          "packetPayloadSha256": "9b948a9ab195955539f9363886c086b9ce59e463f59164ba81fc15d6affad768",
+          "packets": 535,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "flv",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 3940198,
+            "avformatVersion": 3936356,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "bytesRead": "356700",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "347740",
+          "packetPayloadSha256": "747dd42db9ae7d3db5d2b9a942aa25e50c1dbb359d00904a1063513bd09b2f16",
+          "packets": 535,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        }
+      ],
+      "capabilities": {
+        "adjacentWorkerRequired": true,
+        "availability": "checked-per-request",
+        "confirmedLocalIoOnly": true,
+        "decoderConnected": false,
+        "externalIoAllowed": false,
+        "formatHints": [
+          "mp4",
+          "fmp4",
+          "m4a",
+          "mov",
+          "webm",
+          "matroska",
+          "mpegts",
+          "adts",
+          "mp3",
+          "ogg",
+          "flac",
+          "wav",
+          "rf64",
+          "ac3",
+          "eac3",
+          "avi",
+          "flv"
+        ],
+        "maxInputBytes": 134217728,
+        "maxMetadataBytes": 16777216,
+        "maxOutputBytes": 67108864,
+        "maxPackets": 50000,
+        "maxStreams": 32,
+        "mode": "packet-demux-v1",
+        "ok": true,
+        "playbackSupported": false,
+        "productionDemux": true,
+        "sourcePathsSentToWorker": false,
+        "sourceUrlsSentToWorker": false,
+        "version": 1,
+        "workerDeadlineMilliseconds": 10000
+      },
+      "playbackTested": false
+    },
+    "windows-qt": {
+      "result": "PASS",
+      "evidence": {
+        "path": "_bin/packet-demux-20261122/windows-qt/result.json",
+        "sha256": "1a677e0ffb0d5515fa223fd5b849178928543e91a0452f162ed9ba5a5179fa10",
+        "bytes": 14236
+      },
+      "player": {
+        "path": "_bin/continuous-aac-qt-windows/FoxicMPq.exe",
+        "sha256": "146ad6db5af032a43bb9c41f551480d5c8e03d58cc9228faf1fa07815886fd99",
+        "bytes": 10211190
+      },
+      "worker": {
+        "path": "_bin/continuous-aac-qt-windows/foxicmp-demux-worker.exe",
+        "sha256": "6d55795efba3a8f88f7c697bd0fac89e9a1e5a528186b1478d2bce30dd82d573",
+        "bytes": 2931800
+      },
+      "nativeExitCode": 0,
+      "cancelSeconds": 0.01600000000325963,
+      "checks": [
+        "nineteen-format-codec-inputs-through-production-packet-consumer",
+        "actual-packets-before-source-complete",
+        "pending-avio-read-resumes-only-after-confirmed-update",
+        "cancel-blocked-avio-closes-reader-without-artifact",
+        "external-demux-protocols-rejected",
+        "corrupt-complete-input-is-not-a-packet-artifact",
+        "integrity-failure-rejects-packets-and-closes-reader"
+      ],
+      "rows": [
+        {
+          "id": "mp4",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "338227",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "331280",
+          "packetPayloadSha256": "13c8659ecb4a78216fa5865ea66b53d5237ec1d3946c057e045735a214bb0265",
+          "packets": 576,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "fmp4",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "10804578",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "331270",
+          "packetPayloadSha256": "ae57a3c69e4d375c9192313920093ec2060eccad8f1ce1cc80d27c2e4c0d6b08",
+          "packets": 576,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "m4a",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "106784",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "69513",
+          "packetPayloadSha256": "96c1d84fcd123da738d884dde40efd371fb95287a2f7e28453f9808296342e97",
+          "packets": 376,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "mov",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "338278",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "331280",
+          "packetPayloadSha256": "13c8659ecb4a78216fa5865ea66b53d5237ec1d3946c057e045735a214bb0265",
+          "packets": 576,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "mp4-opus",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "345194",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "338756",
+          "packetPayloadSha256": "b1651361e90a38f46cadd532702c26b4b271c3103e08820019836fea73cc69f9",
+          "packets": 601,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "mov-alac",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "573216",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "538256",
+          "packetPayloadSha256": "2311bc46fa4370613cd82a63952a51cb25b17b52d20303993a51cf23b633b7e9",
+          "packets": 94,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "webm",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "294274",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "289139",
+          "packetPayloadSha256": "22291ab12b0d48e6b027acad888d11c638eea43152adc9713bcb6b873aa67e98",
+          "packets": 601,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "matroska",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "224528",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "220404",
+          "packetPayloadSha256": "2aa97380e2af1c5d0ae9191b8009021bddf13f8e447d0309caa53ae401d7ca10",
+          "packets": 450,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "mpegts",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "485904",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "359449",
+          "packetPayloadSha256": "fd3c5dedba2955cf90201a2215b525736b0ff61e2ed316c88fb207ca9761f7c3",
+          "packets": 450,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "adts",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "105071",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "72143",
+          "packetPayloadSha256": "164ce3cc79150681afe8e0c97dc2b73a943296962b241d315ff5ecc4a41d9a83",
+          "packets": 376,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "mp3",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "64660",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "64340",
+          "packetPayloadSha256": "7f69b03fa543ef992f2d6f08dabd9d942f879d000bd7695a8df18924a2c534df",
+          "packets": 335,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "ogg",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "19702",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "19032",
+          "packetPayloadSha256": "e601bdbcc729ef80d96963786e35aee210c0d5b3d076fc97e8ded9404197a929",
+          "packets": 377,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "flac",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "424650",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "416317",
+          "packetPayloadSha256": "d724872ebce23e4604ae3276db6d37734f03dc3b355956515eec2315536a6c0a",
+          "packets": 84,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "wav",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "1217638",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "1152000",
+          "packetPayloadSha256": "845038c3d2a0187d39480ed8c61c3a843fdc776c7c25346f6029844053d5521c",
+          "packets": 94,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "rf64",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "833650",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "768000",
+          "packetPayloadSha256": "2d04e839ca9350db35d071bbc384429591d337023bbc4e6b0cd848a287cf15e1",
+          "packets": 94,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "ac3",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "96000",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "96000",
+          "packetPayloadSha256": "53cdfa7e16acbcc130e731bda3e6599ef56e7170392e60467dbeef1d056d5255",
+          "packets": 250,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "eac3",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "96000",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "96000",
+          "packetPayloadSha256": "48f63f35117ad45d221bd9108371e9d71951573f492658ee96ef793bf2e48015",
+          "packets": 250,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "avi",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "437716",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "342116",
+          "packetPayloadSha256": "9b948a9ab195955539f9363886c086b9ce59e463f59164ba81fc15d6affad768",
+          "packets": 535,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        },
+        {
+          "id": "flv",
+          "analysisOnly": false,
+          "backend": {
+            "avcodecVersion": 4129126,
+            "avformatVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "bytesRead": "356700",
+          "code": "data",
+          "demuxEof": true,
+          "mode": "packet-demux-v1",
+          "outputBytes": "347740",
+          "packetPayloadSha256": "747dd42db9ae7d3db5d2b9a942aa25e50c1dbb359d00904a1063513bd09b2f16",
+          "packets": 535,
+          "playbackSupported": false,
+          "preparationOnly": true,
+          "retained": true
+        }
+      ],
+      "capabilities": {
+        "adjacentWorkerRequired": true,
+        "availability": "checked-per-request",
+        "confirmedLocalIoOnly": true,
+        "decoderConnected": false,
+        "externalIoAllowed": false,
+        "formatHints": [
+          "mp4",
+          "fmp4",
+          "m4a",
+          "mov",
+          "webm",
+          "matroska",
+          "mpegts",
+          "adts",
+          "mp3",
+          "ogg",
+          "flac",
+          "wav",
+          "rf64",
+          "ac3",
+          "eac3",
+          "avi",
+          "flv"
+        ],
+        "maxInputBytes": 134217728,
+        "maxMetadataBytes": 16777216,
+        "maxOutputBytes": 67108864,
+        "maxPackets": 50000,
+        "maxStreams": 32,
+        "mode": "packet-demux-v1",
+        "ok": true,
+        "playbackSupported": false,
+        "productionDemux": true,
+        "sourcePathsSentToWorker": false,
+        "sourceUrlsSentToWorker": false,
+        "version": 1,
+        "workerDeadlineMilliseconds": 10000
+      },
+      "playbackTested": false
+    },
+    "windows-classic": {
+      "result": "PASS",
+      "evidence": {
+        "path": "_bin/packet-demux-20261122/windows-classic/result.json",
+        "sha256": "78d6184054cc3aba0173f38cf9a6704b966d0f44a87b601212db9d1be1495883",
+        "bytes": 14171
+      },
+      "player": {
+        "path": "_bin/packet-demux-20261122/classic-stage/FoxicMP64.exe",
+        "sha256": "a3d95a55d407b289ee9deb535430daf0cc2df6079cc5e7a83e01cbd753b37203",
+        "bytes": 35849728
+      },
+      "worker": {
+        "path": "_bin/packet-demux-20261122/classic-stage/foxicmp-demux-worker.exe",
+        "sha256": "6d55795efba3a8f88f7c697bd0fac89e9a1e5a528186b1478d2bce30dd82d573",
+        "bytes": 2931800
+      },
+      "nativeExitCode": 0,
+      "cancelSeconds": 0.030999999959021807,
+      "checks": [
+        "nineteen-format-codec-inputs-through-production-packet-consumer",
+        "actual-packets-before-source-complete",
+        "pending-avio-read-resumes-only-after-confirmed-update",
+        "cancel-blocked-avio-closes-reader-without-artifact",
+        "external-demux-protocols-rejected",
+        "corrupt-complete-input-is-not-a-packet-artifact",
+        "integrity-failure-rejects-packets-and-closes-reader"
+      ],
+      "rows": [
+        {
+          "id": "mp4",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 576,
+          "demuxEof": true,
+          "bytesRead": "338227",
+          "outputBytes": "331280",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "13c8659ecb4a78216fa5865ea66b53d5237ec1d3946c057e045735a214bb0265",
+          "retained": true
+        },
+        {
+          "id": "fmp4",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 576,
+          "demuxEof": true,
+          "bytesRead": "10804578",
+          "outputBytes": "331270",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "ae57a3c69e4d375c9192313920093ec2060eccad8f1ce1cc80d27c2e4c0d6b08",
+          "retained": true
+        },
+        {
+          "id": "m4a",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 376,
+          "demuxEof": true,
+          "bytesRead": "106784",
+          "outputBytes": "69513",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "96c1d84fcd123da738d884dde40efd371fb95287a2f7e28453f9808296342e97",
+          "retained": true
+        },
+        {
+          "id": "mov",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 576,
+          "demuxEof": true,
+          "bytesRead": "338278",
+          "outputBytes": "331280",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "13c8659ecb4a78216fa5865ea66b53d5237ec1d3946c057e045735a214bb0265",
+          "retained": true
+        },
+        {
+          "id": "mp4-opus",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 601,
+          "demuxEof": true,
+          "bytesRead": "345194",
+          "outputBytes": "338756",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "b1651361e90a38f46cadd532702c26b4b271c3103e08820019836fea73cc69f9",
+          "retained": true
+        },
+        {
+          "id": "mov-alac",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 94,
+          "demuxEof": true,
+          "bytesRead": "573216",
+          "outputBytes": "538256",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "2311bc46fa4370613cd82a63952a51cb25b17b52d20303993a51cf23b633b7e9",
+          "retained": true
+        },
+        {
+          "id": "webm",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 601,
+          "demuxEof": true,
+          "bytesRead": "294274",
+          "outputBytes": "289139",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "22291ab12b0d48e6b027acad888d11c638eea43152adc9713bcb6b873aa67e98",
+          "retained": true
+        },
+        {
+          "id": "matroska",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 450,
+          "demuxEof": true,
+          "bytesRead": "224528",
+          "outputBytes": "220404",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "2aa97380e2af1c5d0ae9191b8009021bddf13f8e447d0309caa53ae401d7ca10",
+          "retained": true
+        },
+        {
+          "id": "mpegts",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 450,
+          "demuxEof": true,
+          "bytesRead": "485904",
+          "outputBytes": "359449",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "fd3c5dedba2955cf90201a2215b525736b0ff61e2ed316c88fb207ca9761f7c3",
+          "retained": true
+        },
+        {
+          "id": "adts",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 376,
+          "demuxEof": true,
+          "bytesRead": "105071",
+          "outputBytes": "72143",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "164ce3cc79150681afe8e0c97dc2b73a943296962b241d315ff5ecc4a41d9a83",
+          "retained": true
+        },
+        {
+          "id": "mp3",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 335,
+          "demuxEof": true,
+          "bytesRead": "64660",
+          "outputBytes": "64340",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "7f69b03fa543ef992f2d6f08dabd9d942f879d000bd7695a8df18924a2c534df",
+          "retained": true
+        },
+        {
+          "id": "ogg",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 377,
+          "demuxEof": true,
+          "bytesRead": "19702",
+          "outputBytes": "19032",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "e601bdbcc729ef80d96963786e35aee210c0d5b3d076fc97e8ded9404197a929",
+          "retained": true
+        },
+        {
+          "id": "flac",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 84,
+          "demuxEof": true,
+          "bytesRead": "424650",
+          "outputBytes": "416317",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "d724872ebce23e4604ae3276db6d37734f03dc3b355956515eec2315536a6c0a",
+          "retained": true
+        },
+        {
+          "id": "wav",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 94,
+          "demuxEof": true,
+          "bytesRead": "1217638",
+          "outputBytes": "1152000",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "845038c3d2a0187d39480ed8c61c3a843fdc776c7c25346f6029844053d5521c",
+          "retained": true
+        },
+        {
+          "id": "rf64",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 94,
+          "demuxEof": true,
+          "bytesRead": "833650",
+          "outputBytes": "768000",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "2d04e839ca9350db35d071bbc384429591d337023bbc4e6b0cd848a287cf15e1",
+          "retained": true
+        },
+        {
+          "id": "ac3",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 250,
+          "demuxEof": true,
+          "bytesRead": "96000",
+          "outputBytes": "96000",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "53cdfa7e16acbcc130e731bda3e6599ef56e7170392e60467dbeef1d056d5255",
+          "retained": true
+        },
+        {
+          "id": "eac3",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 250,
+          "demuxEof": true,
+          "bytesRead": "96000",
+          "outputBytes": "96000",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "48f63f35117ad45d221bd9108371e9d71951573f492658ee96ef793bf2e48015",
+          "retained": true
+        },
+        {
+          "id": "avi",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 535,
+          "demuxEof": true,
+          "bytesRead": "437716",
+          "outputBytes": "342116",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "9b948a9ab195955539f9363886c086b9ce59e463f59164ba81fc15d6affad768",
+          "retained": true
+        },
+        {
+          "id": "flv",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 535,
+          "demuxEof": true,
+          "bytesRead": "356700",
+          "outputBytes": "347740",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "747dd42db9ae7d3db5d2b9a942aa25e50c1dbb359d00904a1063513bd09b2f16",
+          "retained": true
+        }
+      ],
+      "capabilities": {
+        "version": 1,
+        "mode": "packet-demux-v1",
+        "productionDemux": true,
+        "availability": "checked-per-request",
+        "adjacentWorkerRequired": true,
+        "decoderConnected": false,
+        "playbackSupported": false,
+        "formatHints": [
+          "mp4",
+          "fmp4",
+          "m4a",
+          "mov",
+          "webm",
+          "matroska",
+          "mpegts",
+          "adts",
+          "mp3",
+          "ogg",
+          "flac",
+          "wav",
+          "rf64",
+          "ac3",
+          "eac3",
+          "avi",
+          "flv"
+        ],
+        "maxPackets": 50000,
+        "maxInputBytes": 134217728,
+        "maxOutputBytes": 67108864,
+        "maxMetadataBytes": 16777216,
+        "maxStreams": 32,
+        "workerDeadlineMilliseconds": 10000,
+        "confirmedLocalIoOnly": true,
+        "externalIoAllowed": false,
+        "sourcePathsSentToWorker": false,
+        "sourceUrlsSentToWorker": false,
+        "ok": true
+      },
+      "playbackTested": false
+    }
+  },
+  "nativePacketProof": {
+    "linux": {
+      "evidence": {
+        "path": "_bin/packet-demux-20261122/linux-native-final.json",
+        "sha256": "d087b5e0d5837eb7d37e702e590a7bd42e3a1315b872fb61cc8090872b0f1122",
+        "bytes": 15649
+      },
+      "rows": [
+        {
+          "id": "mp4",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 576,
+          "demuxEof": true,
+          "bytesRead": "338227",
+          "outputBytes": "331280",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "13c8659ecb4a78216fa5865ea66b53d5237ec1d3946c057e045735a214bb0265",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 576,
+            "streams": 2,
+            "skipDiscardSideDataChecks": 1,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "fmp4",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 576,
+          "demuxEof": true,
+          "bytesRead": "10804578",
+          "outputBytes": "331270",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "ae57a3c69e4d375c9192313920093ec2060eccad8f1ce1cc80d27c2e4c0d6b08",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 576,
+            "streams": 2,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 376
+          }
+        },
+        {
+          "id": "m4a",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 376,
+          "demuxEof": true,
+          "bytesRead": "106784",
+          "outputBytes": "69513",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "96c1d84fcd123da738d884dde40efd371fb95287a2f7e28453f9808296342e97",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 376,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 1,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "mov",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 576,
+          "demuxEof": true,
+          "bytesRead": "338278",
+          "outputBytes": "331280",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "13c8659ecb4a78216fa5865ea66b53d5237ec1d3946c057e045735a214bb0265",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 576,
+            "streams": 2,
+            "skipDiscardSideDataChecks": 1,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "mp4-opus",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 601,
+          "demuxEof": true,
+          "bytesRead": "345194",
+          "outputBytes": "338756",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "b1651361e90a38f46cadd532702c26b4b271c3103e08820019836fea73cc69f9",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 601,
+            "streams": 2,
+            "skipDiscardSideDataChecks": 1,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "mov-alac",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 94,
+          "demuxEof": true,
+          "bytesRead": "573216",
+          "outputBytes": "538256",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "2311bc46fa4370613cd82a63952a51cb25b17b52d20303993a51cf23b633b7e9",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 94,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "webm",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 601,
+          "demuxEof": true,
+          "bytesRead": "294274",
+          "outputBytes": "289129",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "22291ab12b0d48e6b027acad888d11c638eea43152adc9713bcb6b873aa67e98",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 601,
+            "streams": 2,
+            "skipDiscardSideDataChecks": 1,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "matroska",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 450,
+          "demuxEof": true,
+          "bytesRead": "224528",
+          "outputBytes": "220394",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "2aa97380e2af1c5d0ae9191b8009021bddf13f8e447d0309caa53ae401d7ca10",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 450,
+            "streams": 2,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "mpegts",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 450,
+          "demuxEof": true,
+          "bytesRead": "485904",
+          "outputBytes": "359232",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "fd3c5dedba2955cf90201a2215b525736b0ff61e2ed316c88fb207ca9761f7c3",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 450,
+            "streams": 2,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "adts",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 376,
+          "demuxEof": true,
+          "bytesRead": "105071",
+          "outputBytes": "72143",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "164ce3cc79150681afe8e0c97dc2b73a943296962b241d315ff5ecc4a41d9a83",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 376,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "mp3",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 335,
+          "demuxEof": true,
+          "bytesRead": "64660",
+          "outputBytes": "64340",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "7f69b03fa543ef992f2d6f08dabd9d942f879d000bd7695a8df18924a2c534df",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 335,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 2,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "ogg",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 377,
+          "demuxEof": true,
+          "bytesRead": "19702",
+          "outputBytes": "19032",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "e601bdbcc729ef80d96963786e35aee210c0d5b3d076fc97e8ded9404197a929",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 377,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 1,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "flac",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 84,
+          "demuxEof": true,
+          "bytesRead": "424650",
+          "outputBytes": "416317",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "d724872ebce23e4604ae3276db6d37734f03dc3b355956515eec2315536a6c0a",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 84,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "wav",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 282,
+          "demuxEof": true,
+          "bytesRead": "1217638",
+          "outputBytes": "1152000",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "845038c3d2a0187d39480ed8c61c3a843fdc776c7c25346f6029844053d5521c",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 282,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "rf64",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 188,
+          "demuxEof": true,
+          "bytesRead": "833650",
+          "outputBytes": "768000",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "2d04e839ca9350db35d071bbc384429591d337023bbc4e6b0cd848a287cf15e1",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 188,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "ac3",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 250,
+          "demuxEof": true,
+          "bytesRead": "96000",
+          "outputBytes": "96000",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "53cdfa7e16acbcc130e731bda3e6599ef56e7170392e60467dbeef1d056d5255",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 250,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "eac3",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 250,
+          "demuxEof": true,
+          "bytesRead": "96000",
+          "outputBytes": "96000",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "48f63f35117ad45d221bd9108371e9d71951573f492658ee96ef793bf2e48015",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 250,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "avi",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 535,
+          "demuxEof": true,
+          "bytesRead": "437716",
+          "outputBytes": "342116",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "9b948a9ab195955539f9363886c086b9ce59e463f59164ba81fc15d6affad768",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 535,
+            "streams": 2,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "flv",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 535,
+          "demuxEof": true,
+          "bytesRead": "356700",
+          "outputBytes": "347740",
+          "backend": {
+            "avformatVersion": 3936356,
+            "avcodecVersion": 3940198,
+            "avutilVersion": 3808612,
+            "configurationSha256": "a0760a0fc74d8d88f76e740f0f8a18f39bb3192a825eb705b9f42a51f1a41a74"
+          },
+          "packetPayloadSha256": "747dd42db9ae7d3db5d2b9a942aa25e50c1dbb359d00904a1063513bd09b2f16",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 535,
+            "streams": 2,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 26
+          }
+        }
+      ],
+      "totalPackets": 7512,
+      "skipDiscardSideDataChecks": 8,
+      "unknownDurations": 402,
+      "exitCode": 0,
+      "checks": [
+        "nineteen-format-codec-inputs-through-production-packet-consumer",
+        "actual-packets-before-source-complete",
+        "pending-avio-read-resumes-only-after-confirmed-update",
+        "cancel-blocked-avio-closes-reader-without-artifact",
+        "external-demux-protocols-rejected",
+        "corrupt-complete-input-is-not-a-packet-artifact",
+        "integrity-failure-rejects-packets-and-closes-reader"
+      ]
+    },
+    "windows-mingw": {
+      "evidence": {
+        "path": "_bin/packet-demux-20261122/windows-native.json",
+        "sha256": "616f1d1b88e2f3a0d229c24fa40fb5750591774d69d769cba4cf52da7425c5a5",
+        "bytes": 16156
+      },
+      "rows": [
+        {
+          "id": "mp4",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 576,
+          "demuxEof": true,
+          "bytesRead": "338227",
+          "outputBytes": "331280",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "13c8659ecb4a78216fa5865ea66b53d5237ec1d3946c057e045735a214bb0265",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 576,
+            "streams": 2,
+            "skipDiscardSideDataChecks": 1,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "fmp4",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 576,
+          "demuxEof": true,
+          "bytesRead": "10804578",
+          "outputBytes": "331270",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "ae57a3c69e4d375c9192313920093ec2060eccad8f1ce1cc80d27c2e4c0d6b08",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 576,
+            "streams": 2,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "m4a",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 376,
+          "demuxEof": true,
+          "bytesRead": "106784",
+          "outputBytes": "69513",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "96c1d84fcd123da738d884dde40efd371fb95287a2f7e28453f9808296342e97",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 376,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 1,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "mov",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 576,
+          "demuxEof": true,
+          "bytesRead": "338278",
+          "outputBytes": "331280",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "13c8659ecb4a78216fa5865ea66b53d5237ec1d3946c057e045735a214bb0265",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 576,
+            "streams": 2,
+            "skipDiscardSideDataChecks": 1,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "mp4-opus",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 601,
+          "demuxEof": true,
+          "bytesRead": "345194",
+          "outputBytes": "338756",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "b1651361e90a38f46cadd532702c26b4b271c3103e08820019836fea73cc69f9",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 601,
+            "streams": 2,
+            "skipDiscardSideDataChecks": 1,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "mov-alac",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 94,
+          "demuxEof": true,
+          "bytesRead": "573216",
+          "outputBytes": "538256",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "2311bc46fa4370613cd82a63952a51cb25b17b52d20303993a51cf23b633b7e9",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 94,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "webm",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 601,
+          "demuxEof": true,
+          "bytesRead": "294274",
+          "outputBytes": "289139",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "22291ab12b0d48e6b027acad888d11c638eea43152adc9713bcb6b873aa67e98",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 601,
+            "streams": 2,
+            "skipDiscardSideDataChecks": 2,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "matroska",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 450,
+          "demuxEof": true,
+          "bytesRead": "224528",
+          "outputBytes": "220404",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "2aa97380e2af1c5d0ae9191b8009021bddf13f8e447d0309caa53ae401d7ca10",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 450,
+            "streams": 2,
+            "skipDiscardSideDataChecks": 1,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "mpegts",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 450,
+          "demuxEof": true,
+          "bytesRead": "485904",
+          "outputBytes": "359449",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "fd3c5dedba2955cf90201a2215b525736b0ff61e2ed316c88fb207ca9761f7c3",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 450,
+            "streams": 2,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "adts",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 376,
+          "demuxEof": true,
+          "bytesRead": "105071",
+          "outputBytes": "72143",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "164ce3cc79150681afe8e0c97dc2b73a943296962b241d315ff5ecc4a41d9a83",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 376,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "mp3",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 335,
+          "demuxEof": true,
+          "bytesRead": "64660",
+          "outputBytes": "64340",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "7f69b03fa543ef992f2d6f08dabd9d942f879d000bd7695a8df18924a2c534df",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 335,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 2,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "ogg",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 377,
+          "demuxEof": true,
+          "bytesRead": "19702",
+          "outputBytes": "19032",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "e601bdbcc729ef80d96963786e35aee210c0d5b3d076fc97e8ded9404197a929",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 377,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 1,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "flac",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 84,
+          "demuxEof": true,
+          "bytesRead": "424650",
+          "outputBytes": "416317",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "d724872ebce23e4604ae3276db6d37734f03dc3b355956515eec2315536a6c0a",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 84,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "wav",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 94,
+          "demuxEof": true,
+          "bytesRead": "1217638",
+          "outputBytes": "1152000",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "845038c3d2a0187d39480ed8c61c3a843fdc776c7c25346f6029844053d5521c",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 94,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "rf64",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 94,
+          "demuxEof": true,
+          "bytesRead": "833650",
+          "outputBytes": "768000",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "2d04e839ca9350db35d071bbc384429591d337023bbc4e6b0cd848a287cf15e1",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 94,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "ac3",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 250,
+          "demuxEof": true,
+          "bytesRead": "96000",
+          "outputBytes": "96000",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "53cdfa7e16acbcc130e731bda3e6599ef56e7170392e60467dbeef1d056d5255",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 250,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "eac3",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 250,
+          "demuxEof": true,
+          "bytesRead": "96000",
+          "outputBytes": "96000",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "48f63f35117ad45d221bd9108371e9d71951573f492658ee96ef793bf2e48015",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 250,
+            "streams": 1,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "avi",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 535,
+          "demuxEof": true,
+          "bytesRead": "437716",
+          "outputBytes": "342116",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "9b948a9ab195955539f9363886c086b9ce59e463f59164ba81fc15d6affad768",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 535,
+            "streams": 2,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 0
+          }
+        },
+        {
+          "id": "flv",
+          "code": "data",
+          "mode": "packet-demux-v1",
+          "analysisOnly": false,
+          "preparationOnly": true,
+          "playbackSupported": false,
+          "packets": 535,
+          "demuxEof": true,
+          "bytesRead": "356700",
+          "outputBytes": "347740",
+          "backend": {
+            "avformatVersion": 4129126,
+            "avcodecVersion": 4129126,
+            "avutilVersion": 3998054,
+            "configurationSha256": "4829b581f76844b0c24a04d122cb5f7de108639d339642aac5849e2dbc132c02"
+          },
+          "packetPayloadSha256": "747dd42db9ae7d3db5d2b9a942aa25e50c1dbb359d00904a1063513bd09b2f16",
+          "retained": true,
+          "exactPacketProof": {
+            "packets": 535,
+            "streams": 2,
+            "skipDiscardSideDataChecks": 0,
+            "unknownDurations": 26
+          }
+        }
+      ],
+      "totalPackets": 7230,
+      "skipDiscardSideDataChecks": 10,
+      "unknownDurations": 26,
+      "exitCode": 0,
+      "checks": [
+        "nineteen-format-codec-inputs-through-production-packet-consumer",
+        "actual-packets-before-source-complete",
+        "pending-avio-read-resumes-only-after-confirmed-update",
+        "cancel-blocked-avio-closes-reader-without-artifact",
+        "external-demux-protocols-rejected",
+        "corrupt-complete-input-is-not-a-packet-artifact",
+        "integrity-failure-rejects-packets-and-closes-reader"
+      ]
+    }
+  },
+  "tests": {
+    "linuxCtestExitCode": 0,
+    "linuxCtestCases": 7,
+    "linuxJunit": {
+      "path": "_bin/packet-demux-20261122/linux-junit.xml",
+      "sha256": "077af2af28d233ecb9c64d71b55d682fee80793dacbe5f9197eb99865f9c6113",
+      "bytes": 5518
+    },
+    "windowsDriverExitCode": 0,
+    "windowsProcesses": [
+      {
+        "name": "windows-native",
+        "exitCode": 0,
+        "command": [
+          "C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+          "-B",
+          "E:\\Programs\\MPMY-src\\tests\\progressive_packet_demux_conformance.py",
+          "--corpus",
+          "E:\\Programs\\MPMY-src\\_bin\\packet-demux-20261122\\windows-corpus",
+          "--runner",
+          "E:\\Programs\\MPMY-src\\_bin\\continuous-aac-qt-windows\\foxicmp-progressive-resource-tests.exe",
+          "--report",
+          "E:\\Programs\\MPMY-src\\_bin\\packet-demux-20261122\\windows-native.json"
+        ]
+      },
+      {
+        "name": "windows-qt",
+        "exitCode": 0,
+        "command": [
+          "C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+          "-B",
+          "E:\\Programs\\MPMY-src\\tests\\progressive_packet_demux_player.py",
+          "--edition",
+          "qt",
+          "--player",
+          "E:\\Programs\\MPMY-src\\_bin\\continuous-aac-qt-windows\\FoxicMPq.exe",
+          "--reader-runner",
+          "E:\\Programs\\MPMY-src\\_bin\\continuous-aac-qt-windows\\foxicmp-progressive-reader-tests.exe",
+          "--corpus",
+          "E:\\Programs\\MPMY-src\\_bin\\packet-demux-20261122\\windows-corpus",
+          "--report-directory",
+          "E:\\Programs\\MPMY-src\\_bin\\packet-demux-20261122\\windows-qt"
+        ]
+      },
+      {
+        "name": "windows-classic",
+        "exitCode": 0,
+        "command": [
+          "C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+          "-B",
+          "E:\\Programs\\MPMY-src\\tests\\progressive_packet_demux_player.py",
+          "--edition",
+          "classic",
+          "--player",
+          "E:\\Programs\\MPMY-src\\_bin\\packet-demux-20261122\\classic-stage\\FoxicMP64.exe",
+          "--reader-runner",
+          "E:\\Programs\\MPMY-src\\_bin\\continuous-aac-qt-windows\\foxicmp-progressive-reader-tests.exe",
+          "--corpus",
+          "E:\\Programs\\MPMY-src\\_bin\\packet-demux-20261122\\windows-corpus",
+          "--report-directory",
+          "E:\\Programs\\MPMY-src\\_bin\\packet-demux-20261122\\windows-classic"
+        ]
+      }
+    ],
+    "windowsTaskCleanup": {
+      "task": "FoxicMP-PacketDemux-20261122-a81f",
+      "exitCode": 0
+    },
+    "installedLinuxCtestExitCode": 0,
+    "installedLinux": {
+      "path": "_bin/packet-demux-20261122/linux-installed/result.json",
+      "sha256": "4ae0e473f2323ebabbb89949fb20c0d359daaa8cec36902e534c5f0002ed1ca4",
+      "bytes": 13756
+    }
+  },
+  "preservation": {
+    "windowsInstalledTreesUnchanged": true,
+    "windowsRegistryUnchanged": true,
+    "windowsRegistryKeysCompared": 1772,
+    "windowsFilesCompared": 1068,
+    "evidence": {
+      "path": "_bin/packet-demux-20261122/windows-preservation.json",
+      "sha256": "73dbd14b5575bd98b6625773ff2ffcf328c0caaba04f17ecafd44d885de9314c",
+      "bytes": 1046739
+    }
+  },
+  "installation": {
+    "result": "PASS",
+    "backupDirectory": "/media/sf_Studio/Programs/MPMY-src/_bin/FoxicMPQt-linux-backup-before-packet-demux-20261122T141744Z",
+    "changed": [
+      {
+        "path": "foxicmp-demux-worker",
+        "beforeSha256": "d6b0ff654ec5d97fda8071faf7ec80d27cfe66917fc22313daac9120ddde85ea",
+        "afterSha256": "0b645d1b1f5c0fa0755ea7ed911055ae9a4acfb61f5a848e42c78ab3cf0e9e23"
+      },
+      {
+        "path": "foxicmp-qt",
+        "beforeSha256": "ae617d02ccea3d15a9254c65837ccd18848831a3849219e2982147645fc502c0",
+        "afterSha256": "1eb95e92c9fe864f9681e54d9003ec65182d26c193c4036a3df4d0247a52e874"
+      }
+    ],
+    "protectedFiles": 727,
+    "profileUnchanged": true,
+    "version": "FoxicMPQt 0.2.0",
+    "versionExitCode": 0,
+    "viewingInterrupted": false
+  },
+  "originalAttempts": [
+    {
+      "kind": "native-oracle-duration",
+      "exitCode": 1,
+      "evidence": {
+        "path": "_bin/packet-demux-20261122/linux-native.log",
+        "sha256": "4be949f5eb8334bc9c3f8f755a9fa03d963348f104075f6514725fa1d1e87a58",
+        "bytes": 2341
+      },
+      "reason": "Unbounded/default ffprobe inferred AAC fMP4 duration where bounded1s/128-packet demux returns0=unknown. Match bounded probe parameters; preserve raw0 with durationKnown=false, no invented duration."
+    },
+    {
+      "kind": "linux-bootstrap",
+      "exitCode": 2,
+      "evidence": {
+        "path": "_bin/packet-demux-20261122/linux-bootstrap-missing-path.log",
+        "sha256": "69d391a9df99e746fd4e12da7e181d20c608cd726874bbd69304f4c9f8b4caca",
+        "bytes": 34
+      },
+      "reason": "Private xvfb dependency was outside PATH; used existing private test dependency without changing desktop."
+    },
+    {
+      "kind": "linux-first-real-api",
+      "exitCode": 8,
+      "evidence": {
+        "path": "_bin/packet-demux-20261122/first-real-attempt/linux-ctest.log",
+        "sha256": "d44b099ef9f0d75754e70edaae78c533e3ca7320e7b1a94b158073af43d42f79",
+        "bytes": 2187
+      },
+      "reason": "New full capability pushed discovery beyond65536 bytes; long report-dir profile worsened existing size boundary. New capability query separate, old root reply unchanged, private test profiles in short temp dirs."
+    },
+    {
+      "kind": "windows-first-real",
+      "exitCode": 1,
+      "evidence": {
+        "path": "_bin/packet-demux-20261122/first-real-attempt/windows-native.log",
+        "sha256": "df581cdd8644dbf040fe61d18bf7b10c0a61dbb8c2bf713b94510b2066b83375",
+        "bytes": 1141
+      },
+      "reason": "Per-event ready/data/accepted round trips exhausted10s preparation budget. Removed acknowledgements; bounded OS pipe provides backpressure. Limits unchanged, final same inputs passed."
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "shared/progressivepacketdemux.h",
+      "sha256": "9f84f400cd01936b3b8a8c6f6f8e243880d404fa0a11283da4fd10819bd4e6c7",
+      "bytes": 11707
+    },
+    {
+      "path": "shared/progressivebackendprobe.h",
+      "sha256": "766c631f6e182a643e87137e3293d351459cb8744844189a774ae4b54e93df92",
+      "bytes": 10103
+    },
+    {
+      "path": "shared/progressiveresourceprobe.h",
+      "sha256": "a65ff82b8e55ab1143cc91b40040bab47cf792216fd0b0b87c27cb7d6bf8027a",
+      "bytes": 24867
+    },
+    {
+      "path": "tools/progressive_packet_demux.h",
+      "sha256": "6ffb13e333b9837690241ecb9735af60d8c611724e2d05396fe3e2e9bc170545",
+      "bytes": 8534
+    },
+    {
+      "path": "tools/progressive_demux_worker.cpp",
+      "sha256": "21ac841a7423f2fd80a7b106d9338e97cc34956d30ce5ffec844840080660a0d",
+      "bytes": 17460
+    },
+    {
+      "path": "tools/progressive_demux_runtime.h",
+      "sha256": "534635367ad28484300d0a9d926847ffc39102d85e4dbf89e2e694ade4446c9e",
+      "bytes": 5163
+    },
+    {
+      "path": "tests/progressive_packet_demux_conformance.py",
+      "sha256": "e708aebb0676482b1416ef81f1b50473ee80b5226f4c61ed36b1d8752370ff74",
+      "bytes": 12201
+    },
+    {
+      "path": "tests/progressive_packet_demux_player.py",
+      "sha256": "393997737eb0bf77b41390e66e321edb701ef27d0ef56e7c947509d6e545ea18",
+      "bytes": 2638
+    },
+    {
+      "path": "tests/progressive_resource_cli.cpp",
+      "sha256": "6eea293fefafffa8d0bc7fa7fab1c24e3c4da2a0a453f55b0472c863c92c3556",
+      "bytes": 8979
+    },
+    {
+      "path": "qt/CMakeLists.txt",
+      "sha256": "9b0faa33173456ccf608f2ffe8bcea55e836e7128bec649ca4dda9f5fc74d74f",
+      "bytes": 149939
+    }
+  ],
+  "limitations": [
+    "No new playback support is advertised; no decoder connection or619-row acceptance.",
+    "Exact per-packet payload/config/clocks/side-data checked in Linux and MinGW native managers; genuine LQ/WQ/WC check retained packet counts and payload SHA plus release/cancel.",
+    "7512 Linux vs7230 Windows packets reflect FFmpeg6 vs8 raw-audio packetization; each platform has a matching independent bounded ffprobe oracle over same input bytes.",
+    "Only MP4 incomplete/confirmed-update/cancel smoke here; each newly connected path still needs full malformed/EOF/limits/cancel coverage underC148.03.",
+    "No100-cycle/2h/physical A/V/Wayland/hardware/Harvester test or budget qualification.",
+    "Global discovery/capabilities remains the prior near64KiB contract. Extension discovered with resourceProbe capabilities query; arbitrary long profile discovery is not qualified by short private profiles."
+  ],
+  "nextWorkId": "P02.C148.02"
+}

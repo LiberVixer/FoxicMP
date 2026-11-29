@@ -39,6 +39,8 @@ public:
 	CPnSPresetsDlg(CWnd* pParent = nullptr);
 	virtual ~CPnSPresetsDlg();
 
+	static CStringW DisplayLabel(const CStringW& label);
+
 	CStringArray m_pnspresets;
 
 	enum { IDD = IDD_PNSPRESET_DLG };

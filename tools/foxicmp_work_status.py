@@ -121,8 +121,18 @@ def snapshot(data):
     by_id, children, depth, status = inventory(data)
     order = list(dict.fromkeys(data.get('priorityOrder', [])+list(by_id)))
     next_id = next((id for id in order if not children[id] and status[id] == 'todo'), None)
+    global_next_id = next_id
+    execution = data.get('activeExecutionScope', {})
+    # A completed scoped delivery must not silently resume the universal
+    # backlog while its explicitly separate integration remains external.
+    if execution.get('status') == 'player-ready-awaiting-external':
+        next_id = execution.get('nextWorkId')
+        if next_id not in by_id or children[next_id] or status[next_id] != 'blocked':
+            raise ValueError('Scoped external handoff must reference a blocked terminal work ID')
     return dict(schemaVersion=1, baselineDate=data['baselineDate'],
                 nextWork=dict(id=next_id, title=by_id[next_id]['title']) if next_id else None,
+                globalNextWork=dict(id=global_next_id, title=by_id[global_next_id]['title']) if global_next_id else None,
+                executionScope=execution,
                 levels={str(n): counts([id for id in by_id if depth[id] == n], status) for n in (1, 2, 3)},
                 nodes={id: dict(level=depth[id], status=status[id], title=by_id[id]['title'],
                                 terminal=not children[id],
@@ -250,6 +260,10 @@ def render_remaining(data, current):
              '[Полный счётчик и выполненные работы](FoxicMPWorkChecklist.md).', '',
              '«Внешнее условие» и «отложено» не разрешают автоматически менять Harvester,',
              'проводить аппаратные испытания или возвращаться к исключённому Wayland.', '']
+    if current.get('executionScope'):
+        scope = current['executionScope']
+        lines += ['Активная ограниченная поставка: ['+scope['id']+']('+Path(scope['document']).name+').',
+                  'Полный список ниже сохраняет прежние обязательства; он не является целиком release gate этой поставки.', '']
     if current['nextWork']:
         lines += ['**Следующий конкретный пункт очереди:** '+current['nextWork']['id']+' — '+current['nextWork']['title']+'.', '']
 

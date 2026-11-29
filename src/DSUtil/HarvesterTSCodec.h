@@ -53,13 +53,18 @@ inline void Scaling(Bits& b,unsigned count) {
 }
 struct Avc {
     uint32_t width=0,height=0,mbCount=0,spsId=0,ppsId=0,frameBits=0,pocType=0,pocBits=0;
-    uint32_t units=0,scale=0;bool bottomPoc=false;uint8_t profile=0,level=0;
+    uint32_t units=0,scale=0;bool bottomPoc=false,picStruct=false;uint8_t profile=0,level=0;
+    std::array<unsigned,2> removalAndOutputDelayBits{};
 };
-inline void Hrd(Bits& b) {
+inline std::array<unsigned,2> Hrd(Bits& b) {
     const auto count=b.ue(31)+1;b.read(4);b.read(4);
-    for(uint32_t i=0;i<count;++i){b.ue();b.ue();b.read(1);}b.read(5);b.read(5);b.read(5);b.read(5);
+    for(uint32_t i=0;i<count;++i){b.ue();b.ue();b.read(1);}
+    b.read(5);
+    const std::array<unsigned,2> delays{b.read(5)+1,b.read(5)+1};
+    b.read(5);
+    return delays;
 }
-inline Avc Sps(Data nal) {
+inline Avc Sps(Data nal,bool allowProgressivePicStruct=false) {
     CodecCheck(nal.size>=2 && nal.size<=65536 && (nal.bytes[0]&31)==7 && (nal.bytes[0]&96),"Invalid AVC SPS");
     const auto rbsp=Rbsp(nal);Bits b{{rbsp.data(),rbsp.size()}};Avc out;
     out.profile=uint8_t(b.read(8));CodecCheck(out.profile==66 || out.profile==77 || out.profile==100,"Only AVC Baseline/Main/High 8-bit is enabled");
@@ -87,8 +92,15 @@ inline Avc Sps(Data nal) {
     CodecCheck(b.read(1)==1,"AVC timing_info is required");out.units=b.read(32);out.scale=b.read(32);
     CodecCheck(out.units>0 && out.scale>0 && uint64_t(out.scale)>=uint64_t(out.units)*2 && uint64_t(out.scale)<=uint64_t(out.units)*480 && b.read(1)==1,
         "This AVC index requires explicit fixed frame timing from 1 to 240 fps");
-    const bool nalHrd=b.read(1)!=0;if(nalHrd)Hrd(b);const bool vclHrd=b.read(1)!=0;if(vclHrd)Hrd(b);if(nalHrd || vclHrd)b.read(1);
-    CodecCheck(b.read(1)==0,"AVC pic_struct timing is outside this profile");
+    const bool nalHrd=b.read(1)!=0;
+    if(nalHrd)out.removalAndOutputDelayBits=Hrd(b);
+    const bool vclHrd=b.read(1)!=0;
+    const auto vclDelays=vclHrd?Hrd(b):std::array<unsigned,2>{};
+    if(nalHrd || vclHrd)b.read(1);
+    out.picStruct=b.read(1)!=0;
+    CodecCheck(!out.picStruct || (allowProgressivePicStruct && (!nalHrd || !vclHrd ||
+               out.removalAndOutputDelayBits==vclDelays)),"AVC pic_struct timing is outside this profile");
+    if(!nalHrd)out.removalAndOutputDelayBits=vclDelays;
     if(b.read(1)){b.read(1);b.ue(16);b.ue(16);b.ue(16);b.ue(16);const auto reorder=b.ue(16),buffer=b.ue(16);CodecCheck(reorder<=buffer && references<=buffer,"Invalid AVC reorder/buffer limits");}
     b.end();return out;
 }
@@ -129,12 +141,19 @@ inline Slice SliceHeader(Data nal,const Avc& avc) {
     CodecCheck(rbsp.size()*8-b.at>=8,"Truncated AVC slice payload","ts-codec-truncated");
     return s;
 }
-inline void Sei(Data nal) {
+inline void Sei(Data nal,const Avc& avc) {
     const auto rbsp=Rbsp(nal);size_t at=0;unsigned count=0;
     while(at<rbsp.size() && !(at+1==rbsp.size() && rbsp[at]==128)) {
         CodecCheck(++count<=128,"Too many AVC SEI messages");
         auto field=[&](){uint64_t value=0;uint8_t byte;do{CodecCheck(at<rbsp.size(),"Truncated AVC SEI","ts-codec-truncated");byte=rbsp[at++];value+=byte;CodecCheck(value<=1048576,"AVC SEI exceeds its bound");}while(byte==255);return size_t(value);};
-        const auto type=field(),size=field();CodecCheck(size<=rbsp.size()-at && (type!=5 || size>=16),"Invalid AVC SEI payload","ts-codec-truncated");at+=size;
+        const auto type=field(),size=field();
+        CodecCheck(size<=rbsp.size()-at && (type!=5 || size>=16),"Invalid AVC SEI payload","ts-codec-truncated");
+        if(type==1 && avc.picStruct){
+            Bits timing{{rbsp.data()+at,size}};
+            for(const auto width:avc.removalAndOutputDelayBits)timing.read(width);
+            CodecCheck(timing.read(4)==0,"AVC picture timing must describe a single progressive frame");
+        }
+        at+=size;
     }
     CodecCheck(at+1==rbsp.size() && rbsp[at]==128,"Invalid AVC SEI trailing bits");
 }
@@ -319,7 +338,11 @@ inline int64_t Cadence(const CodecConfig& config,uint64_t count) {
     // values can use all 32 bits even at an ordinary frame rate.
     return int64_t((numerator/denominator)*count+((numerator%denominator)*count)/denominator);
 }
-struct AccessUnit {Sample sample;std::vector<Range> encoded,payload;};
+struct AccessUnit {
+    Sample sample;
+    std::vector<Range> encoded,payload;
+    uint32_t lengthPrefixedBytes=0;
+};
 static_assert(std::is_nothrow_move_constructible<AccessUnit>::value,"TS publication requires no-throw access-unit moves");
 struct AccessSegment {
     CodecConfig config;std::vector<AccessUnit> units;
@@ -332,7 +355,14 @@ inline std::vector<Range> Subranges(const Pes& pes,size_t offset,size_t size) {
 }
 inline int64_t Clock(uint64_t raw,uint64_t origin) {CodecCheck(raw<(uint64_t(1)<<33) && origin<(uint64_t(1)<<33),"TS timestamp exceeds 33-bit clock");return AddTime(Time100ns(int64_t(raw),90000),-Time100ns(int64_t(origin),90000));}
 inline bool Close(int64_t a,int64_t b){return a>=b?uint64_t(a)-uint64_t(b)<=uint64_t(ClockTolerance):uint64_t(b)-uint64_t(a)<=uint64_t(ClockTolerance);}
-template<class Load> inline AccessSegment AccessPes(const Program& program,const Segment& transport,Load&& load,uint64_t origin=0,const CodecConfig* previous=nullptr,bool heAac=false) {
+#ifdef __linux__
+constexpr bool CacheAvcPacketSize = true;
+#else
+constexpr bool CacheAvcPacketSize = false;
+#endif
+template<class Load> inline AccessSegment AccessPes(const Program& program,const Segment& transport,Load&& load,uint64_t origin=0,
+                                                  const CodecConfig* previous=nullptr,bool heAac=false,bool allowProgressivePicStruct=false,
+                                                  bool cacheAvcPacketSize=CacheAvcPacketSize) {
     AccessSegment out;out.config.video=VideoType(program.streamType);out.config.type=program.streamType;out.config.heAac=heAac;
     if(previous && program.streamType!=0x1b)out.config=*previous;
     if(previous)CodecCheck(previous->video==out.config.video,"Codec kind changed","ts-frame-config");
@@ -365,7 +395,10 @@ template<class Load> inline AccessSegment AccessPes(const Program& program,const
             unit.sample.sync=key;append(std::move(unit));
         }else if(out.config.video) {
             bool aud=false,vcl=false,anyNal=false;unsigned audType=0;Slice initial;uint32_t lastMb=0;
+            AccessUnit unit;
             for(const auto& nal:AnnexB({bytes.data(),bytes.size()})) {
+                // Each validated NAL gets a four-byte length in the fMP4 view.
+                if(cacheAvcPacketSize)unit.lengthPrefixedBytes+=uint32_t(4+nal.bytes.size);
                 CodecCheck(nal.bytes.size>=2 && !(nal.bytes.bytes[0]&128),"Invalid AVC NAL framing");
                 if(nal.type==9) {
                     CodecCheck(!aud && !vcl && !anyNal,"Invalid AVC AUD placement");
@@ -380,7 +413,7 @@ template<class Load> inline AccessSegment AccessPes(const Program& program,const
                     auto& stored=nal.type==7?out.config.sps:out.config.pps;
                     CodecCheck(stored.empty() || stored==value,"AVC parameter set changed","ts-frame-config");
                     if(previous)CodecCheck((nal.type==7?previous->sps:previous->pps)==value,"AVC configuration changed across segments","ts-frame-config");
-                    if(nal.type==7){auto parsed=Sps(nal.bytes);if(!seenSps)out.config.avc=parsed;seenSps=true;}
+                    if(nal.type==7){auto parsed=Sps(nal.bytes,allowProgressivePicStruct);if(!seenSps)out.config.avc=parsed;seenSps=true;}
                     else {CodecCheck(seenSps,"AVC PPS before SPS");Pps(nal.bytes,out.config.avc);seenPps=true;}
                     stored=std::move(value);
                 }else if(nal.type==1 || nal.type==5) {
@@ -391,12 +424,12 @@ template<class Load> inline AccessSegment AccessPes(const Program& program,const
                     if(!vcl){CodecCheck(slice.first==0,"AVC frame must start with its first slice");initial=slice;vcl=true;}
                     else CodecCheck(slice.first>lastMb && slice.key==initial.key && slice.frame==initial.frame && slice.poc==initial.poc && slice.delta==initial.delta && slice.idr==initial.idr,"Multiple pictures or reordered slices in PES");
                     lastMb=slice.first;
-                }else if(nal.type==6){CodecCheck(aud && !vcl,"SEI must precede AVC slices");Sei(nal.bytes);}
+                }else if(nal.type==6){CodecCheck(aud && !vcl,"SEI must precede AVC slices");Sei(nal.bytes,out.config.avc);}
                 else if(nal.type==12){const auto rbsp=Rbsp(nal.bytes);CodecCheck(!rbsp.empty() && rbsp.back()==128,"Invalid AVC filler");for(size_t i=0;i+1<rbsp.size();++i)CodecCheck(rbsp[i]==255,"Invalid AVC filler bytes");}
                 else CodecCheck(false,"Unsupported AVC NAL type");
             }
             CodecCheck(aud && vcl && (!out.units.empty() || initial.key),"Each AVC segment must start with an IDR picture");
-            const auto& avc=out.config.avc;AccessUnit unit;unit.encoded=unit.payload=pes.payload;
+            const auto& avc=out.config.avc;unit.encoded=unit.payload=pes.payload;
             unit.sample.start=Clock(pes.pts,origin);unit.sample.decode=Clock(pes.dts,origin);unit.sample.end=AddTime(unit.sample.start,int64_t(uint64_t(avc.units)*20000000/avc.scale));unit.sample.sync=initial.key;append(std::move(unit));
         }else {
             CodecCheck(pes.pts==pes.dts,"Distinct audio PTS/DTS is outside this profile");
@@ -446,13 +479,75 @@ inline AccessSegment AccessUnits(const Program& program,Data media,uint64_t orig
         return bytes;
     },origin,previous);
 }
+class AccessUnitIndexStorage {
+    static constexpr size_t BlockSize = 256;
+    using Block = std::vector<AccessUnit>;
+    std::vector<std::shared_ptr<Block>> blocks;
+    size_t count = 0;
+#ifndef __linux__
+    std::vector<AccessUnit> linear;
+    bool shareBlocks;
+#endif
+
+public:
+    explicit AccessUnitIndexStorage(bool shared)
+#ifndef __linux__
+        : shareBlocks(shared)
+#endif
+    { (void)shared; }
+    bool empty() const { return size() == 0; }
+    size_t size() const {
+#ifndef __linux__
+        if (!shareBlocks) return linear.size();
+#endif
+        return count;
+    }
+    const AccessUnit& front() const { return (*this)[0]; }
+    const AccessUnit& operator[](size_t index) const {
+#ifndef __linux__
+        if (!shareBlocks) return linear[index];
+#endif
+        return (*blocks[index / BlockSize])[index % BlockSize];
+    }
+
+    void append(std::vector<AccessUnit>& added) {
+#ifndef __linux__
+        if (!shareBlocks) {
+            linear.insert(linear.end(), std::make_move_iterator(added.begin()),
+                          std::make_move_iterator(added.end()));
+            return;
+        }
+#endif
+        // Published snapshots share full blocks. Only a partially filled
+        // tail needs a private copy before accepting another publication.
+        for (auto& unit : added) {
+            if (count % BlockSize == 0) {
+                auto block = std::make_shared<Block>();
+                block->reserve(BlockSize);
+                blocks.push_back(std::move(block));
+            } else if (!blocks.back().unique()) {
+                auto tail = std::make_shared<Block>();
+                tail->reserve(BlockSize);
+                tail->insert(tail->end(), blocks.back()->begin(), blocks.back()->end());
+                blocks.back() = std::move(tail);
+            }
+            blocks.back()->push_back(std::move(unit));
+            ++count;
+        }
+    }
+};
+
 class AccessIndex {
     Program program;uint64_t origin=0,nextOffset=0;size_t ranges=0;
     std::shared_ptr<const CodecConfig> config;
-    std::vector<AccessUnit> units;
+    AccessUnitIndexStorage units;
     int64_t start=0,decodeStart=0,end=0,decodeEnd=0;
 public:
-    AccessIndex(const Program& p,size_t initBytes,uint64_t origin90k=0):program(p),origin(origin90k),nextOffset(initBytes) {CodecCheck(initBytes>0 && initBytes<=MaxInitBytes && initBytes%PacketBytes==0 && origin<(uint64_t(1)<<33),"Invalid TS initialization/origin");}
+    AccessIndex(const Program& p,size_t initBytes,uint64_t origin90k=0,bool shareBlocks=false)
+        :program(p),origin(origin90k),nextOffset(initBytes),units(shareBlocks) {
+        CodecCheck(initBytes>0 && initBytes<=MaxInitBytes && initBytes%PacketBytes==0 &&
+                   origin<(uint64_t(1)<<33),"Invalid TS initialization/origin");
+    }
     void append(Data media,int64_t expectedStart,int64_t expectedDuration) {
         CodecCheck(expectedDuration>0 && expectedStart<=INT64_MAX-expectedDuration,"Invalid declared TS envelope");
         auto next=AccessUnits(program,media,origin,config.get());
@@ -460,7 +555,27 @@ public:
         CodecCheck(media.size<=uint64_t(INT64_MAX)-nextOffset && nextOffset<=uint64_t(SIZE_MAX)-media.size,"TS virtual stream overflow","ts-limit");
         accept(std::move(next),nextOffset+media.size,nextOffset);
     }
-    void appendParsed(AccessSegment next,uint64_t parsedPrefix) {CodecCheck(!next.units.empty(),"No streaming access units");accept(std::move(next),parsedPrefix,0);}
+    void appendParsed(AccessSegment next,uint64_t parsedPrefix,bool alignAacClock=false) {
+        CodecCheck(!next.units.empty(),"No streaming access units");
+        if(alignAacClock){
+            // HLS PES timestamps may be rounded independently. Use the AAC
+            // sample count from the original first PTS and bound cumulative drift.
+            constexpr int64_t MaxAacTimestampRounding=10000;
+            const auto first=units.empty()?next.start:start;
+            for(size_t i=0;i<next.units.size();++i){
+                auto& sample=next.units[i].sample;
+                const auto expected=AddTime(first,Cadence(next.config,units.size()+i));
+                CodecCheck(sample.start>=expected-MaxAacTimestampRounding &&
+                           sample.start<=expected+MaxAacTimestampRounding,
+                           "Growing AAC timestamps drift from the sample clock","ts-frame-timestamp");
+                sample.start=sample.decode=expected;
+                sample.end=AddTime(first,Cadence(next.config,units.size()+i+1));
+            }
+            next.start=next.decodeStart=next.units.front().sample.start;
+            next.end=next.decodeEnd=next.units.back().sample.end;
+        }
+        accept(std::move(next),parsedPrefix,0);
+    }
 private:
     void accept(AccessSegment next,uint64_t position,uint64_t offset) {
         CodecCheck(units.empty() || (Close(next.start,end) && Close(next.decodeStart,decodeEnd)),"TS segment clock gap/overlap","ts-frame-timestamp");
@@ -476,19 +591,19 @@ private:
         CodecCheck(position>=nextOffset && position<=uint64_t(INT64_MAX) && position<=uint64_t(SIZE_MAX),"TS virtual stream overflow","ts-limit");
         for(auto& unit:next.units){unit.sample.offset+=offset;for(auto* list:{&unit.encoded,&unit.payload})for(auto& range:*list)range.offset+=size_t(offset);CodecCheck(RangeReady(unit.sample.offset,unit.sample.size,position),"Access unit exceeds parsed prefix");}
         auto nextConfig=std::make_shared<const CodecConfig>(std::move(next.config));
-        units.insert(units.end(),std::make_move_iterator(next.units.begin()),std::make_move_iterator(next.units.end()));
+        units.append(next.units);
         config=std::move(nextConfig);ranges+=next.ranges;nextOffset=position;start=presentationOrigin;decodeStart=decodeOrigin;end=next.end;decodeEnd=next.decodeEnd;
     }
 public:
-    const std::vector<AccessUnit>& samples() const {return units;}
+    const auto& samples() const {return units;}
     const CodecConfig* configuration() const {return config.get();}
     uint64_t position() const {return nextOffset;}
     size_t rangeCount() const {return ranges;}
     int64_t readyEnd() const {return end;}
     int64_t availableEnd(uint64_t prefix) const {
         int64_t ready=0;
-        for(const auto& unit:units) {
-            const auto& sample=unit.sample;
+        for(size_t i=0;i<units.size();++i) {
+            const auto& sample=units[i].sample;
             if(!RangeReady(sample.offset,sample.size,prefix))return (std::max)(int64_t(0),(std::min)(ready,(std::min)(sample.start,sample.decode)));
             ready=(std::max)(ready,sample.end);
         }

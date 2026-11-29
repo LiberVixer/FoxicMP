@@ -5218,9 +5218,9 @@
     }
   ],
   "contractDigests": {
-    "commonNative": "f409b40b0d675b4d25028604465f85ddecc273103a97eec60ac4945c6508b3ea",
-    "qtNative": "094e76ef434f7a5d7a8f6c972434267a2c7a3a522a7bafb7133d6da191dfebe1",
-    "classicNative": "aa617c26db3fec9dc845330e72f029a34daa40cdb072c6a512a6592218b9257f",
+    "commonNative": "b5aaf4f643583b6ca13a0f548bbbac115ca4d48a36273033d3b08c64970bea2e",
+    "qtNative": "dcf69f1987367d773b819aa3bb5be4a1fb9c0f7d792686bea2fd58e3cbbf316c",
+    "classicNative": "11b57c8374fd8e365b80469ac55eca03cc1318987ee00e979403e036af7a092c",
     "indexedMov": "808a383a47f8afea48cafc88b5f4d69b969f90adfa59afc6d0b6c44a1b0b88a7",
     "continuous": "4420c24c1dc40fc495ab9b2d901a71f04be532e663ae9b6d7cc6a0e9db82c79b",
     "continuousWebm": "a27e95bd89ab1e19a1d795c5a5ca8bc1126bc0173d9b28d66970d3633d8003e6",
@@ -5995,5 +5995,48 @@
     }
   ],
   "lastUpdated": "2026-11-19",
-  "executionNote": "Закрыт P02.C149.10 по зафиксированным структурам M04 и W03. Границы MP4 и WebM/Opus, вызов плеера и отдельные проверки трёх редакций приведены в ProgressiveAdditionalMp4WebmLayouts.md."
+  "executionNote": "Закрыт P02.C149.10 по зафиксированным структурам M04 и W03. Границы MP4 и WebM/Opus, вызов плеера и отдельные проверки трёх редакций приведены в ProgressiveAdditionalMp4WebmLayouts.md.",
+  "admissionRevision20261122": {
+    "reason": "Synchronize contract hashes with existing long-SRT 4 MiB source change; old hashes reconstructed exactly by changing only subtitles.sizeLimitBytes back to 524288. No profile/family/layout inventory or acceptance status changed.",
+    "evidence": "docs/ProgressiveLongSrtValidation-2026-11-21.md",
+    "changes": [
+      {
+        "contract": "commonNative",
+        "previousSha256": "1e3a358e1abed05d705b665135cf9a76883bc578da7c336d96b58ac41485d27e",
+        "currentSha256": "64f0f0fe963c23fdf236e80ff8cc0421b2040b4e9c264df3df24fa472782e60f"
+      },
+      {
+        "contract": "qtNative",
+        "previousSha256": "e3620ca15835ae399f9b05734577a9102d12ebf7d1237c459f30b275a2342d20",
+        "currentSha256": "9ebb54be203d2fdf06a9a7fa9a35d29601de9f3f38468294c0c4fdc481af5547"
+      },
+      {
+        "contract": "classicNative",
+        "previousSha256": "2bd492b8c17c11ea233ff10f382f401552fde2b797461fc0b00a1e98a0fd87f7",
+        "currentSha256": "01d0c110e86ea53f832a97ae0bf3387b332993b47b02f435e9e98e690cd9a0ec"
+      }
+    ],
+    "windowsLongSrtRuntime": "NOT_TESTED"
+  },
+  "optionalCoverRevision20261122": {
+    "reason": "Add compatible coverMetadataOnly admission flag; image rendering not advertised, no media profile/family/layout additions.",
+    "evidence": "docs/ProgressiveOptionalCover.md",
+    "changes": [
+      {
+        "contract": "commonNative",
+        "before": "64f0f0fe963c23fdf236e80ff8cc0421b2040b4e9c264df3df24fa472782e60f",
+        "after": "b5aaf4f643583b6ca13a0f548bbbac115ca4d48a36273033d3b08c64970bea2e"
+      },
+      {
+        "contract": "qtNative",
+        "before": "9ebb54be203d2fdf06a9a7fa9a35d29601de9f3f38468294c0c4fdc481af5547",
+        "after": "dcf69f1987367d773b819aa3bb5be4a1fb9c0f7d792686bea2fd58e3cbbf316c"
+      },
+      {
+        "contract": "classicNative",
+        "before": "01d0c110e86ea53f832a97ae0bf3387b332993b47b02f435e9e98e690cd9a0ec",
+        "after": "11b57c8374fd8e365b80469ac55eca03cc1318987ee00e979403e036af7a092c"
+      }
+    ]
+  }
 }

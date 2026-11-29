@@ -1,0 +1,79 @@
+{
+  "reportedAtUtc": "2026-11-23T07:29:38.137125+00:00",
+  "levels": {
+    "1": {
+      "total": 26,
+      "done": 6,
+      "remaining": 20,
+      "active": 17,
+      "blocked": 2,
+      "deferred": 1
+    },
+    "2": {
+      "total": 268,
+      "done": 181,
+      "remaining": 87,
+      "active": 71,
+      "blocked": 7,
+      "deferred": 9
+    },
+    "3": {
+      "total": 360,
+      "done": 163,
+      "remaining": 197,
+      "active": 180,
+      "blocked": 12,
+      "deferred": 5
+    }
+  },
+  "total": {
+    "total": 654,
+    "done": 350,
+    "remaining": 304,
+    "active": 268,
+    "blocked": 21,
+    "deferred": 15
+  },
+  "leaves": {
+    "total": 544,
+    "done": 329,
+    "remaining": 215,
+    "active": 191,
+    "blocked": 12,
+    "deferred": 12
+  },
+  "changes": {
+    "added": [],
+    "removed": [
+      "P16.C350.02"
+    ],
+    "closed": [],
+    "reopened": [],
+    "moved": [],
+    "retitled": [
+      "P16.C350"
+    ],
+    "addedByLevel": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+    },
+    "addedByType": {},
+    "closedByLevel": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+    }
+  },
+  "definitions": {
+    "P16.C350": {
+      "level": 2,
+      "status": "blocked",
+      "title": "Сквозные start/update/complete/error/cancel/release из реального Harvester: Linux Qt и Windows Classic.",
+      "terminal": false,
+      "additionType": "migration",
+      "changeReason": "23.11.2026: по явному правилу заказчика Windows Qt исключён из просмотра загрузок Harvester; остаются Linux Qt и Windows Classic. P16.C350.02 снят с причиной в retired, а не закрыт как выполненный; общие standalone-задачи семейства сохранены."
+    }
+  },
+  "registrySha256": "f6d8d743c1421ac28033a8eafc51c455a7354690bbfec0a6fd48190a58f03979"
+}

@@ -1,0 +1,34 @@
+{
+  "planningOnly": true,
+  "newRuntimePasses": 0,
+  "counts": {
+    "inheritedProfileDefinitions": 143,
+    "inheritedEditionCellsBefore": 429,
+    "inheritedEditionCellsActive": 286,
+    "expandedRows": 619,
+    "expandedPositiveRows": 600,
+    "expandedOtherRows": 19,
+    "expandedEditionCellsBefore": 1857,
+    "expandedEditionCellsActive": 1238,
+    "expandedHistoricalPassCellsActive": 10,
+    "expandedNotTestedCellsActive": 1228,
+    "resourceBudgetCellsBefore": 2286,
+    "resourceBudgetCellsActive": 1524,
+    "scenarioTemplates": 106,
+    "variantsBefore": 369,
+    "variantsActive": 368,
+    "variantEditionCellsBefore": 1093,
+    "variantEditionCellsActive": 729,
+    "variantEditionCellsActiveByEdition": {
+      "linux-qt": 364,
+      "windows-classic": 365
+    }
+  },
+  "negativeControlsRejected": [
+    "windows-qt-reactivated",
+    "invented-pass",
+    "wrong-variant-count",
+    "changed-frozen-digest",
+    "unexplained-retirement"
+  ]
+}

@@ -29,9 +29,17 @@ class GrowingTransport {
     }
     void packet(const Emit& onPes) {
         Check(initialized || consumed<=MaxInitBytes,"Growing TS initialization exceeds bound","ts-limit");
-        const auto value=Transport({partial.data(),partial.size()});continuity.append(value);
+        const auto value=Transport({partial.data(),partial.size()},initialized);
+        const bool mediaPid=initialized && (value.pid==programs[0].streamPid ||
+            (programs[1].streamPid && value.pid==programs[1].streamPid));
+        Check(!value.emptyPayload || mediaPid,"Empty payload on non-media PID");
+        continuity.append(value);
         if(value.pid==8191)return;
-        Check(value.pid==0 || value.pid==17 || (tables.program.pmtPid && value.pid==tables.program.pmtPid) || (initialized && (value.pid==programs[0].streamPid || value.pid==programs[1].streamPid)),"Undeclared growing TS PID");
+        if(initialized && programs[0].timedId3Pid && value.pid==programs[0].timedId3Pid){
+            Check(!value.hasPcr,"Timed ID3 PID cannot carry PCR");
+            return;
+        }
+        Check(value.pid==0 || value.pid==17 || (tables.program.pmtPid && value.pid==tables.program.pmtPid) || mediaPid,"Undeclared growing TS PID");
         if(value.hasPcr){Check(initialized && value.pid==programs[0].pcrPid,"PCR before program or on wrong PID");Check(!pcrCount || value.pcr>=pcr,"Growing PCR regressed or rolled over","ts-timestamp");pcr=value.pcr;++pcrCount;}
         if(!value.payload)return;
         if(value.pid==0)pat.append(value.data,value.start,[&](Data d){tables.pat(d);});

@@ -41,6 +41,15 @@ int main(int argc,char** argv){
 #endif
   if(m=="flood"){std::cout<<std::string(150000,'x')<<std::endl;return 0;}
   if(m=="reply"){std::string line;std::getline(std::cin,line);std::cout<<"ok:"<<line<<std::endl;return 0;}
+  if(m=="close-input-exit" || m=="close-input-alive"){
+#ifdef _WIN32
+   _close(_fileno(stdin));
+#else
+   ::close(STDIN_FILENO);
+#endif
+   std::cout<<"input-closed"<<std::endl;
+   std::this_thread::sleep_for(std::chrono::milliseconds(m=="close-input-exit"?10:1000));return 19;
+  }
   std::this_thread::sleep_for(std::chrono::seconds(30));return 0;
  }
  try{const auto executable=std::filesystem::absolute(argv[0]);unsigned checks=0;std::thread warmup([]{});warmup.join();
@@ -50,6 +59,25 @@ int main(int argc,char** argv){
   const auto before=handles();
   std::cout<<"Testing 20 request/reply cycles"<<std::endl;
   for(int i=0;i<20;++i){std::atomic<bool> cancel{false};environment("reply");{Process p(executable,cancel);environment(nullptr);p.send("hello");require(p.receive()=="ok:hello","normal reply mismatch");}}++checks;
+  for(const auto* mode:{"close-input-exit","close-input-alive"}){
+   std::cout<<"Testing "<<mode<<std::endl;
+   for(unsigned attempt=0;attempt<8;++attempt){
+    std::atomic<bool> cancel{false};environment(mode);
+    {Process p(executable,cancel);environment(nullptr);require(p.receive()=="input-closed","pipe-close handshake missing");
+     const auto start=Clock::now();std::string error;
+     try{p.send("after input close");}catch(const std::exception& e){error=e.what();}
+     const bool dying=std::string(mode)=="close-input-exit";
+     const auto elapsed=std::chrono::duration<double>(Clock::now()-start).count();
+     // A scheduled 10 ms sleep is not an OS exit guarantee under VM load.
+     // Keep a pipe error when the child is still alive after the bounded
+     // observation window; never invent a confirmed process-death reason.
+     require(error=="backend-pipe-error" || dying && error=="backend-worker-exited","pipe close/exit race misclassified");
+     if(error=="backend-pipe-error")require(elapsed>=.045,"OS exit observation window was skipped");
+     require(elapsed<.5,"pipe-failure observation unbounded");
+     if(dying)require(p.finish()==19,"pipe-close worker exit code was lost");
+    }
+   }++checks;
+  }
   for(const auto* mode:{"receive-cancel","send-cancel","deadline","exit","flood"}){
    std::cout<<"Testing "<<mode<<std::endl;
    std::atomic<bool> cancel{false};environment(std::string(mode)=="flood"?"flood":std::string(mode)=="exit"?"exit":"stall");const auto start=Clock::now();std::string error;

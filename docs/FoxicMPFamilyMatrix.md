@@ -1,11 +1,145 @@
 # FoxicMP: сравнение трёх редакций
 
+29 ноября 2026: [аудит трёх редакций и совместимости с Harvester](FoxicMPFamilyAudit-2026-11-29.ru.md).
+В выпуске 0.2.1 обе Qt-редакции получили полный английский каталог,
+Classic сохраняет исходные значения предустановок масштабирования,
+а CLI обнаруживает API при длинном пути к профилю. Предпросмотр
+проверялся на Classic под Windows и Qt под Linux.
+
+27 ноября 2026: [исправлены противоречащие друг другу главы локального MP4 в Qt](QtMp4ChapterTables-2026-11-27.md).
+Windows Qt и Linux Qt используют валидную независимую Nero-таблицу для меню,
+таймлайна и навигации; decoder/playlist fallback сохранён. Обычные файлы,
+без изменения Classic, Harvester или пользовательских профилей.
+
+**Объём Harvester от 23 ноября 2026:** просмотр загрузок и дальнейшие тесты —
+Linux Qt и Windows Classic. Windows Qt не входит в текущую приёмку загрузок;
+исторические результаты и его standalone-функции сохранены.
+[ТЗ 1.1](foxicmp-expansion-spec-20261123-ru.md),
+[пересчёт](foxicmp-integration-scope-20261123.json).
+
+[Linux-поставка четырёх маршрутов проверена](ProgressivePracticalLinux-2026-11-23.md): исправлен retained packet cache для separate fMP4,
+30 min single-reader прошёл, Linux обновлён с backup/неизменным INI. Python
+publisher и пакет подключения проверены; настоящее Harvester E2E остаётся
+внешним шагом. Windows/полная медиаматрица этим не объявлены готовыми.
+
+**Актуальная первая поставка принята пользователем:** [Linux Qt, четыре маршрута и пакет для чата Harvester](FoxicMPLinuxPreviewPlan-2026-11-23.md).
+Windows/WebM из общего предложения ниже — следующий этап; Harvester здесь не меняется.
+
+23 ноября 2026: подготовлено [ограниченное ТЗ практического preview](FoxicMPPracticalPreviewSpec-2026-11-23.ru.md)
+и [разбор всего реестра](FoxicMPPracticalScopeAudit-2026-11-23.md): шесть профилей,
+десять контрольных блоков, плееры трёх редакций и отдельное Linux-подключение
+Harvester. Это предложение сокращённого release gate; исходные требования,
+статусы и priorityOrder не переписаны, новых runtime PASS нет.
+
 Текущие задачи и численный прогресс: [единый реестр работ](FoxicMPWorkChecklist.md).
 Исторические строки матрицы сами по себе не создают новые требования.
+
+22 ноября 2026: [инвентаризация FX-01…14 и план расширения](FoxicMPExpansionPlan-2026-11-22.md),
+[машинная трассировка FX/AT → реестр](FoxicMPExpansionTraceability-2026-11-22.json).
+Новый [отчёт Harvester о Linux](foxicmp-linux-integration-20261121.md)
+уже подтверждает узкое Linux-подключение; прежнее отключение ниже — исторический
+срез, а не текущая общая блокировка. Новая расширенная приёмка LQ/WQ/WC ещё открыта.
+
+P15.C344.05: [численные бюджеты перед stress/soak](ProgressiveResourceBudgets-2026-11-22.md)
+зафиксированы в [JSON](ProgressiveResourceBudgets-2026-11-22.json): 143+619 строк,
+2286 отдельных ячеек LQ/WQ/WC, RAM/cache/temp/handles/threads/workers/очереди,
+CPU и задержки. Уточнены 32/8 MiB growth, прогрев,100 циклов,≥7200 s playing
+и late idle; все runtime outcomes NOT_MEASURED. Нынешние continuous caps
+не допускают приёмку одного двухчасового reader; aggregate same-PID серия
+учитывается отдельно. Production/Harvester не менялись, новых work IDs нет.
+C344.01…04 и полная expanded приёмка открыты.
+
+P02.C148.01: [production packet demux](ProgressivePacketDemux-2026-11-22.md)
+подключён к общему confirmed ResourceSource и asynchronous preparation LQ/WQ/WC.
+17 hints / 19 входов каждой редакции, compressed payload/config/side data;
+7512 Linux и7230 Windows native packets сверены с собственными bounded ffprobe.
+Normal app exits0; [отчёт](ProgressivePacketDemuxValidation-2026-11-22.json)
+сохраняет исходные duration/discovery/transport отказы и точные коды.
+Лимиты не повышены, старый root capabilities не расширен; новый opt-in
+capability запрашивается отдельно. Linux обновлён с backup,727 остальных файлов
+и Windows installed trees/HKCU сохранены. Это подготовка пакетов, **не** новые
+playback-профили или619-row acceptance. Harvester не менялся, новых IDs нет.
+P02.C148.02: [decoder adapters](ProgressivePacketDecoderAdapters-2026-11-22.md)
+подключены в LQ/WQ/WC: confirmed packets → memory MP4/Matroska/MP3 → штатные
+libmpv/DirectShow decoders, без открытия частичного исходника обычным файлом.
+19 полных входов и1 физически неполный MP4 каждой редакции, pause/seek/resume/cancel,
+normal app exits0; native PCM/frame proof и отдельные Qt host/Classic graph проверки.
+Новый путь — bounded clip, continuousPlayback=false; generic append и расширенная
+619-row приёмка остаются открытыми. Linux EXE+2workers обновлены с backup,
+726 остальных файлов и профиль сохранены. Harvester не менялся, новых IDs нет.
+Следующий пункт — **P02.C148.03: limits/cancel/malformed/EOF каждого нового пути**.
+
+P11.C292.01: [optional cover isolation](ProgressiveOptionalCover.md) проверена
+в LQ/WQ/WC, по шесть runtime сценариев; Linux установлен с backup/неизменным INI.
+Одна обложка из metadata принимается отдельно от media tracks и не читается
+декодером. Это metadata-only поддержка, без отрисовки изображения и без новых
+container/codec профилей; полный FX-09 остаётся незавершённым.
+
+P02.FX02.01: [конечная матрица форматов/профилей](ProgressiveExpandedMediaMatrix-2026-11-22.md)
+и [машинные определения](ProgressiveExpandedMediaMatrix-2026-11-22.json) зафиксированы
+отдельно от прежних 143 bounded capabilities. У новых точных строк независимые
+статусы LQ/WQ/WC; отсутствие exact evidence не означает отсутствие функции
+в плеере. Это определение объёма приёмки, не расширение shipped capabilities.
+
+P15.C334.01: [остальные обязательные сценарии обоих ТЗ](ProgressiveAcceptanceScenarios-2026-11-22.md)
+определены отдельно от форматов: 106 сценариев / 369 вариантов, все FX/AT,
+протокол, безопасность, дорожки, lifecycle, ресурсы, регрессии и поставка.
+Новые результаты LQ/WQ/WC — NOT_TESTED; [валидатор плана](ProgressiveAcceptanceScenariosValidation-2026-11-22.json)
+не является media/runtime доказательством. Прежние матрицы сохранены без изменений;
+новых work IDs нет. Harvester не меняется.
+
+P15.C146.01: [canonical continuous lifecycle](ProgressiveContinuousCorpusResilience-2026-11-22.md)
+и [отчёт с исходными кодами завершения](ProgressiveContinuousCorpusResilienceValidation-2026-11-22.json):
+29 public modes, по 6 сценариев каждой редакции. Ожидание, same-writer re-arm,
+lost-reply recovery/replay, replacement и три failure пути проверены отдельно
+на LQ/WQ/WC; 522 принятых сценария, без новых capabilities или work IDs.
+Один Qt Windows тест повторён после уточнения ожидания quiescence; исходный
+общий driver exit 1 не скрыт. Исправления EOF/complete и pipe/OS-exit проверены;
+Linux установлен с backup, 727 остальных файлов сохранены и installed smoke 6/6.
+Classic — DirectShow с null renderers, не visible/physical A/V acceptance.
+Полная media matrix, shutdown/crash/soak и Harvester E2E остаются открытыми.
+P15.C345.01: [обычный completed-file corpus](ProgressiveCompletedFiles-2026-11-22.md)
+проверен отдельно на LQ/WQ/WC: 26 корректных файлов и 3 отказа с восстановлением,
+всего 145 результатов путей открытия и 4 обычных Qt CLI запуска. Итоговые
+процессы — exit 0. В Classic исправлены зацикливания Ogg/Theora seek/preroll/EOF;
+тест подтверждает штатный render-warning только в собственной копии.
+Установленный Linux EXE проверен, 729 файлов установки сохранены; production Qt
+не менялся. [Отчёт](ProgressiveCompletedFilesValidation-2026-11-22.json) содержит
+первые отказы и все границы: Classic null renderers, Qt software, без физической
+A/V и без приёмки 619 progressive rows.
+
+P15.C345.02: [пользовательские профили и соседние установки](ProgressiveProfilePreservation-2026-11-22.md)
+проверены в LQ/WQ/WC. Восемь вариантов текущих/старых INI, по два обычных
+запуска; итоговые native/EXE процессы exit 0. Сохранены собственные значения,
+ключи, неизвестные плееру данные и личные файлы; Qt отдельно сохраняет
+избранное и неактивный плейлист после открытия нового видео. Сверены 729
+Linux-файлов и 1059 Windows-файлов Classic/Qt/MPC-FB/MPC-BE; MPMY осталась
+отсутствующей, HKCU не изменён. [Отчёт](ProgressiveProfilePreservationValidation-2026-11-22.json)
+отделяет штатные записи состояния, guards копий и исходный тестовый path FAIL.
+Production не менялся. Это user-settings regression, не приёмка всех 143 media
+profiles из AT-14.
+
+P15.C345.03: [menu/IPC/EXE/INI независимость](ProgressiveShellIpcIsolation-2026-11-22.md)
+проверена отдельно на LQ/WQ/WC: одновременно LQ2 и WQ2+WC2; адресная pause,
+чужие readers отвергаются, закрытие одного не останавливает другие. Шесть
+реальных плееров exit0. Расширенный HKCU snapshot1772 keys включает Qt/Classic/
+MPC/UserChoice;125 команд указывают правильные EXE/профили. Native menu install/
+repair/remove изолированы: Qt production functions, Classic exact source helper
+с частными profile/catalog inputs. Временные корни/задача удалены, реальные
+установки и регистрация неизменны. [Отчёт](ProgressiveShellIpcIsolationValidation-2026-11-22.json)
+сохраняет bootstrap1 и итоговые native0. C345 закрыт; далее P15.C344.05,
+численные resource budgets. Production/Harvester не менялись, полная media,
+physical/multi-user и stress/soak приёмка остаётся отдельной.
 
 Срез исходников и проверок: 25 октября 2026 года, Qt 0.2.0.
 Эталон организации меню и настроек — **Linux Qt**, включая перенос в Classic.
 Основа дальнейшей работы: [общий план](FoxicMPFamilyPlan.md).
+[Проверка публичных источников от 21 ноября](ProgressivePublicServices-2026-11-21.md)
+фиксирует приёмку исходных Rutube HLS и VK direct, условия публикации
+байтов и оставшуюся сквозную проверку с Harvester.
+[Проверка настоящего Харвестера](HarvesterPublicIntegration-2026-11-21.md)
+подтвердила legacy-просмотр Rutube в обеих Windows-редакциях и выявила
+блокеры штатного запуска, Linux, VK и отмены.
 Актуальная [инвентаризация progressive/remux от 12 ноября](ProgressiveRemuxInventory.md)
 разделяет native playback, диагностику, RAM clip и continuous режимы.
 [SDK 1.88](ProgressiveContinuousHevc.md) подключает первый новый профиль:
@@ -260,6 +394,7 @@ Classic восстановлен после экспериментальной �
 | Возможность | Windows Classic | Windows Qt | Linux Qt | Что выравнивать |
 |---|---|---|---|---|
 | Объединённая нижняя панель и узкая громкость | Есть | Синхронизирована с Classic: hover/pressed, двойные подсказки, ПКМ-действия | Синхронизирована с Classic: hover/pressed, двойные подсказки, ПКМ-действия | Геометрия, таймер, состояния play/pause/mute, светлая/тёмная темы |
+| Полноэкранная панель над видео | Нижняя панель появляется при наведении на нижнюю полосу своей высоты. В эксклюзивном EVR этой механике следует штатная шкала | Общий слой Qt, непрозрачность 90% | Общий слой Qt, непрозрачность 90% | В обычном полноэкранном режиме подтверждены постоянная геометрия кадра и отсутствие вспышек при смене файла, в том числе в [установленных Windows EXE](../_bin/fullscreen-overlay-20261128/installed-windows/installed-verification.json) |
 | Линии глав RGB 94/99/104 | Есть | Есть | Есть | Один визуальный эталон и масштабирование |
 | Заголовок файла/ролика, версии, состояния | Есть | Есть | Есть | Одинаковая семантика; системный заголовок остаётся нативным |
 | Верхнее и контекстное меню | Сохранены 6 штатных разделов Classic; порядок исходного главного меню скорректирован | 9 организованных разделов | Те же 9 разделов | Classic сохраняет собственные команды и локализацию; 9-раздельная Qt-схема полностью не переносилась |
@@ -270,6 +405,7 @@ Classic восстановлен после экспериментальной �
 | OSD/HUD, сообщения, часы, имя файла | Есть | Есть | Есть | OSD выключено для новых профилей; включение остаётся доступным |
 | Превью на таймлайне | Есть | Есть | Есть | Локальные/HTTP-границы, отмена и ресурсы |
 | Горячие клавиши и жесты мыши | Есть | Есть | Есть | Общий каталог команд и проверка конфликтов пользовательских назначений |
+| Громкость колесом над панелью и за окном | Проверены видео, кнопки, ползунок и прокрутка за окном с фокусом | Проверены панель, прокрутка за окном и отключённое назначение | Проверены панель и прокрутка за окном в X11 | При потере фокуса плеер перестаёт менять громкость за границами окна. [Протокол проверки](#проверка-громкости-колесом) |
 | Базовые клавиши Classic: Ctrl+Q, Ctrl+O, Alt+X | Есть | Есть | Есть после применения classicKeys | Не считать ранние Qt-fallback значения действующими назначениями |
 | Перетаскивание окна за видео, клик, двойной клик | Есть | Есть | Есть | Общие порог drag, play/pause и fullscreen |
 | Медиакоманды вне активного окна | Win32 APPCOMMAND / global hotkeys | Win32 APPCOMMAND для play/stop/next/previous/seek/volume | MPRIS / playerctl | SMTC и глобальные hotkeys остаются отдельным этапом |
@@ -286,6 +422,12 @@ Classic восстановлен после экспериментальной �
 [MPRIS](../qt/src/mediaremote.cpp), [управление Qt](../qt/src/inputcontrol.cpp).
 Количество страниц измерено по подключённым AddPage/page, а не по всем .rc-файлам;
 26 и 40 не являются числом отсутствующих возможностей.
+
+### Проверка громкости колесом
+
+28 ноября 2026 года Classic прошёл шесть проверок на событиях Win32: прокрутку над видео, кнопками, ползунком, а также вверх и вниз за границами окна и после потери фокуса. В Windows Qt проверены оба направления над кнопкой и за окном, отключённое назначение и потеря фокуса. Регрессии панели и полноэкранного режима также прошли. Первый прогон Qt проверил уровень до обработки одного из шагов. Итоговый тест ждёт обработки события и сверяет значение. [Classic](../_bin/volume-wheel-20261128/classic-results.json) · [Windows Qt](../_bin/volume-wheel-20261128/windows-qt-test.xml).
+
+На Linux Qt проверены ввод, полноэкранное окно и сохранность профиля в частном X11-сеансе. Проверка профиля прошла после повторного запуска с явно указанным роликом. Все три редакции обновлены с резервными копиями. Хеши установленных EXE совпали с проверенными сборками, INI в каждой установке сохранён побайтно. [Ввод и окно Linux](../_bin/volume-wheel-20261128/linux-test.log) · [Профиль Linux](../_bin/volume-wheel-20261128/linux-profile-test.log) · [Установка Linux](../_bin/volume-wheel-20261128/linux-installation.json) · [Обновление Classic](../_bin/volume-wheel-20261128/windows-installation-first-attempt.json) · [Обновление Windows Qt](../_bin/volume-wheel-20261128/windows-installation.json).
 
 ## Библиотека и пользовательские данные
 
@@ -2061,3 +2203,11 @@ Linux Qt, Windows Qt и Windows Classic воспроизводят обычны�
 ненулевой отметкой начала, одним пакетом и одним видеокадром с дальнейшим
 аудио. [Структуры и вызов плеера](ProgressiveAdditionalMp4WebmLayouts.md) ·
 [Проверки по редакциям](ProgressiveAdditionalMp4WebmValidation-2026-11-21.json)
+
+## 23 ноября 2026. Активация окна Classic из Harvester
+
+Classic показывает принятый источник до открытия графа и однократно после
+его готовности. Из установленного Harvester прошли 12/12 офлайн-сочетаний,
+включая видимость после повторного Play и SRT. Это Windows Classic-правка,
+без изменения настроек и без пересборки Qt/Linux.
+[Границы и протокол](HarvesterPublicIntegration-2026-11-21.md).

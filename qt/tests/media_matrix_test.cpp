@@ -1,5 +1,8 @@
 #include "player.h"
+#include "profile.h"
+#include "window.h"
 #include <QtTest>
+#include <QAction>
 #include <QCryptographicHash>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -11,6 +14,19 @@ class MediaMatrixTest : public QObject {
   QString directory;
   QJsonObject manifest, current;
   QJsonArray results;
+  static bool pausedClockSettled(Player &player, double &position) {
+    QElapsedTimer timer;
+    timer.start();
+    position = player.get("time-pos").toDouble();
+    int stable = 0;
+    while (timer.elapsed() < 1000 && stable < 3) {
+      QTest::qWait(50);
+      const auto next = player.get("time-pos").toDouble();
+      stable = std::abs(next - position) < .005 ? stable + 1 : 0;
+      position = next;
+    }
+    return stable == 3 && player.get("pause").toBool();
+  }
   static bool colored(const QImage &image) {
     if (image.isNull())
       return false;
@@ -43,7 +59,8 @@ private slots:
   }
   void compatibility() {
     QFETCH(QJsonObject, fixture);
-    current = {{"file", fixture.value("file")}, {"expected", fixture.value("expected")}};
+    current = {{"file", fixture.value("file")}, {"expected", fixture.value("expected")},
+               {"route", "Player::loadSource"}};
     const auto path = directory + "/" + fixture.value("file").toString();
     QFile file(path);
     QVERIFY(file.open(QIODevice::ReadOnly));
@@ -128,26 +145,41 @@ private slots:
       const double duration = p.get("duration").toDouble();
       QVERIFY2(duration > 2.5 && duration < 4.5, qPrintable(QString::number(duration)));
       QVERIFY(p.command({"seek", "1.25", "absolute+exact"}));
+      // Older libmpv audio-only clocks include the paused AO buffer after a
+      // seek (also with ao=null). Verify the effective position on resume,
+      // rather than widening the exact-seek tolerance or tuning audio output.
+      if (!videos) {
+        current["pausedSeekDisplay"] = p.get("time-pos").toDouble();
+        QVERIFY(p.set("pause", false));
+        QTRY_VERIFY_WITH_TIMEOUT(!p.get("seeking").toBool() &&
+                                std::abs(p.get("time-pos").toDouble() - 1.25) < .15, 2000);
+        current["resumedSeekPosition"] = p.get("time-pos").toDouble();
+        QVERIFY(p.set("pause", true));
+        QTRY_VERIFY(p.get("pause").toBool());
+      }
       QElapsedTimer seekTimer;
       seekTimer.start();
-      while (seekTimer.elapsed() < 5000 &&
-             (p.get("seeking").toBool() ||
-              std::abs(p.get("time-pos").toDouble() - 1.25) >= .15))
+      while (videos && seekTimer.elapsed() < 5000 &&
+             std::abs(p.get("time-pos").toDouble() - 1.25) >= .15)
         QTest::qWait(25);
-      current["seekActual"] = p.get("time-pos").toDouble();
+      const auto seekPosition = videos ? p.get("time-pos").toDouble()
+                                       : current.value("resumedSeekPosition").toDouble();
+      current["seekActual"] = seekPosition;
       current["seekPending"] = p.get("seeking").toBool();
       current["seekable"] = p.get("seekable").toBool();
       current["duration"] = duration;
       current["diagnostics"] = QJsonArray::fromStringList(diagnostics);
-      QVERIFY2(!p.get("seeking").toBool() &&
-                   std::abs(p.get("time-pos").toDouble() - 1.25) < .15,
+      QVERIFY2(std::abs(seekPosition - 1.25) < .15,
                qPrintable(QString::fromUtf8(QJsonDocument(current).toJson(QJsonDocument::Compact))));
-      const double pausedAt = p.get("time-pos").toDouble();
+      double pausedAt = 0;
+      QVERIFY(pausedClockSettled(p, pausedAt));
       QTest::qWait(120);
       QVERIFY(std::abs(p.get("time-pos").toDouble() - pausedAt) < .05);
       current["pauseStable"] = true;
-      QVERIFY(p.set("speed", 4.));
       QVERIFY(p.set("pause", false));
+      QTRY_VERIFY_WITH_TIMEOUT(!p.get("seeking").toBool(), 2000);
+      current["seekQuiescentAfterResume"] = true;
+      QVERIFY(p.set("speed", 4.));
       QTRY_VERIFY_WITH_TIMEOUT(!ended.isEmpty(), 10000);
       QVERIFY(ended.last().first().toBool());
       QCOMPARE(failed.size(), 0);
@@ -171,6 +203,75 @@ private slots:
       QCOMPARE(p.get("file-local-options/hr-seek-demuxer-offset").toDouble(),
                format == "mpeg" || format == "mpegts" ? 1.0 : 0.0);
     }
+  }
+  void windowCompatibility_data() { compatibility_data(); }
+  void windowCompatibility() {
+    QFETCH(QJsonObject, fixture);
+    current = {{"file", fixture.value("file")}, {"expected", fixture.value("expected")},
+               {"route", "Window::openFiles"}};
+    QTemporaryDir temporary;
+    QVERIFY(temporary.isValid());
+    Profile profile(temporary.path());
+    profile.settings.setValue("integration/prompted", true);
+    profile.settings.setValue("audio/mute", true);
+    profile.settings.setValue("playback/hardwareDecoding", false);
+    profile.settings.setValue("video/output", qEnvironmentVariable("FOXICMP_TEST_OUTPUT", "software"));
+    profile.settings.setValue("playback/after", "none");
+    profile.settings.setValue("playlist/repeat", "repeatNone");
+    Window window(profile);
+    window.resize(640, 400);
+    window.show();
+    auto *player = window.findChild<Player *>();
+    QVERIFY(player);
+    QSignalSpy loaded(player, &Player::loaded), failed(player, &Player::fileFailed), ended(player, &Player::ended);
+    window.openFiles({directory + "/" + fixture.value("file").toString()});
+    if (fixture.value("expected") == "reject") {
+      QTRY_COMPARE_WITH_TIMEOUT(failed.size(), 1, 10000);
+      QCOMPARE(loaded.size(), 0);
+      window.openFiles({directory + "/Русский H264.mp4"});
+      QTRY_COMPARE_WITH_TIMEOUT(loaded.size(), 1, 10000);
+      QTRY_VERIFY_WITH_TIMEOUT(player->get("time-pos").toDouble() > .2, 10000);
+      current["rejected"] = true;
+      current["recovered"] = true;
+      return;
+    }
+    QTRY_COMPARE_WITH_TIMEOUT(loaded.size(), 1, 10000);
+    QTRY_VERIFY_WITH_TIMEOUT(player->get("time-pos").toDouble() > .2, 10000);
+    auto *play = window.findChild<QAction *>("action_play");
+    QVERIFY(play);
+    play->trigger();
+    QTRY_VERIFY(player->get("pause").toBool());
+    QTest::qWait(120);
+    const auto pausedAt = player->get("time-pos").toDouble();
+    QTest::qWait(150);
+    QVERIFY(std::abs(player->get("time-pos").toDouble() - pausedAt) < .05);
+    current["pauseStable"] = true;
+    QVERIFY(window.seekTo(1.25));
+    if (fixture.value("video").toInt() == 0) {
+      current["pausedSeekDisplay"] = player->get("time-pos").toDouble();
+      play->trigger();
+      QTRY_VERIFY_WITH_TIMEOUT(!player->get("seeking").toBool() &&
+                              std::abs(player->get("time-pos").toDouble() - 1.25) < .15, 2000);
+      current["resumedSeekPosition"] = player->get("time-pos").toDouble();
+      play->trigger();
+      QTRY_VERIFY(player->get("pause").toBool());
+      double pausedPosition = 0;
+      QVERIFY(pausedClockSettled(*player, pausedPosition));
+    }
+    if (fixture.value("video").toInt() > 0) {
+      QTRY_VERIFY_WITH_TIMEOUT(std::abs(player->get("time-pos").toDouble() - 1.25) < .15, 10000);
+      current["seekActual"] = player->get("time-pos").toDouble();
+    } else {
+      current["seekActual"] = current.value("resumedSeekPosition");
+    }
+    current["seekPendingAtPause"] = player->get("seeking").toBool();
+    play->trigger();
+    QTRY_VERIFY_WITH_TIMEOUT(!player->get("seeking").toBool(), 2000);
+    current["seekQuiescentAfterResume"] = true;
+    QTRY_VERIFY_WITH_TIMEOUT(!ended.isEmpty(), 10000);
+    QVERIFY(ended.last().first().toBool());
+    QCOMPARE(failed.size(), 0);
+    current["naturalEnd"] = true;
   }
   void realSource() {
     const auto path = qEnvironmentVariable("FOXICMP_REAL_MEDIA");

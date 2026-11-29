@@ -21,6 +21,7 @@ extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavutil/avutil.h>
 #include <libavutil/mem.h>
+#include <libavutil/mathematics.h>
 }
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -76,15 +77,15 @@ struct Api {
  Library util{"avutil",LIBAVUTIL_VERSION_MAJOR},codec{"avcodec",LIBAVCODEC_VERSION_MAJOR},format{"avformat",LIBAVFORMAT_VERSION_MAJOR};
 #define FN(lib,name) decltype(&::name) name=lib.symbol<decltype(&::name)>(#name)
  FN(util,avutil_version);FN(codec,avcodec_version);FN(format,avformat_version);FN(format,avformat_configuration);
- FN(util,av_dict_set);FN(util,av_dict_free);FN(util,av_malloc);FN(util,av_free);FN(util,av_log_set_level);FN(util,av_get_media_type_string);
+ FN(util,av_rescale_q);FN(util,av_dict_set);FN(util,av_dict_free);FN(util,av_malloc);FN(util,av_free);FN(util,av_log_set_level);FN(util,av_get_media_type_string);
  FN(format,avio_alloc_context);FN(format,avio_context_free);FN(format,avformat_alloc_context);FN(format,avformat_free_context);
  FN(format,av_find_input_format);FN(format,avformat_open_input);FN(format,avformat_close_input);FN(format,avformat_find_stream_info);FN(format,av_read_frame);
  FN(format,avformat_alloc_output_context2);FN(format,avformat_new_stream);FN(format,avformat_write_header);FN(format,av_interleaved_write_frame);FN(format,av_write_trailer);FN(format,avio_flush);
  FN(codec,avcodec_parameters_copy);FN(codec,av_packet_rescale_ts);
- FN(codec,av_packet_alloc);FN(codec,av_packet_free);FN(codec,av_packet_unref);FN(codec,avcodec_get_name);
+ FN(codec,av_packet_clone);FN(codec,av_packet_alloc);FN(codec,av_packet_free);FN(codec,av_packet_unref);FN(codec,avcodec_get_name);
 #undef FN
  Api(){need((avformat_version()>>16)==LIBAVFORMAT_VERSION_MAJOR && (avcodec_version()>>16)==LIBAVCODEC_VERSION_MAJOR && (avutil_version()>>16)==LIBAVUTIL_VERSION_MAJOR,"backend-abi-mismatch");av_log_set_level(AV_LOG_QUIET);}
  Doc info(){Doc d;d.SetObject();auto& a=d.GetAllocator();d.AddMember("avformatVersion",avformat_version(),a);d.AddMember("avcodecVersion",avcodec_version(),a);d.AddMember("avutilVersion",avutil_version(),a);auto config=avformat_configuration();put(d,"configurationSha256",hash(reinterpret_cast<const uint8_t*>(config),strlen(config)));return d;}
 };
-inline const char* formatName(const std::string& hint){if(hint=="mp4" || hint=="m4a" || hint=="mov")return "mov";if(hint=="webm" || hint=="matroska")return "matroska";if(hint=="mpegts")return "mpegts";if(hint=="adts")return "aac";if(hint=="mp3" || hint=="ogg" || hint=="flac" || hint=="wav")return hint=="mp3"?"mp3":hint=="ogg"?"ogg":hint=="flac"?"flac":"wav";throw std::runtime_error("unsupported-container-hint");}
+inline const char* formatName(const std::string& hint){if(hint=="mp4" || hint=="fmp4" || hint=="m4a" || hint=="mov")return "mov";if(hint=="rf64")return "wav";if(hint=="ac3")return "ac3";if(hint=="eac3")return "eac3";if(hint=="avi")return "avi";if(hint=="flv")return "flv";if(hint=="webm" || hint=="matroska")return "matroska";if(hint=="mpegts")return "mpegts";if(hint=="adts")return "aac";if(hint=="mp3" || hint=="ogg" || hint=="flac" || hint=="wav")return hint=="mp3"?"mp3":hint=="ogg"?"ogg":hint=="flac"?"flac":"wav";throw std::runtime_error("unsupported-container-hint");}
 }} // namespace foxicmp::demux_worker
