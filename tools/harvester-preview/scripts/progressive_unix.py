@@ -200,7 +200,12 @@ class Provider:
                 if time.monotonic() - last >= 1:
                     value = {k: state[k] for k in ("schemaVersion", "sessionId", "generation", "revision")}
                     value["type"] = "heartbeat"
-                    connection.sendall((json.dumps(value) + "\n").encode())
+                    try:
+                        connection.sendall((json.dumps(value) + "\n").encode())
+                    except BrokenPipeError:
+                        # A closing reader can leave a release queued in the
+                        # receive buffer after its receive side has closed.
+                        pass
                     last = time.monotonic()
                 try:
                     data = connection.recv(4096)

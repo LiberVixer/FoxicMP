@@ -226,6 +226,50 @@ class UnixProviderTests(unittest.TestCase):
             self.wait(lambda: not provider.leases.items)
             stream.close()
 
+    def test_queued_release_survives_closed_heartbeat_receiver(self):
+        waiting_for_release = threading.Event()
+        release_queued = threading.Event()
+
+        class HeartbeatRaceConnection:
+            def __init__(self, sock):
+                self.sock = sock
+                self.first_receive = True
+
+            def __getattr__(self, name):
+                return getattr(self.sock, name)
+
+            def recv(self, size):
+                if self.first_receive:
+                    self.first_receive = False
+                elif not waiting_for_release.is_set():
+                    # Reproduce a receive timeout just before the next heartbeat.
+                    waiting_for_release.set()
+                    if release_queued.wait(4):
+                        raise socket.timeout
+                return self.sock.recv(size)
+
+        provider = Provider(self.session.path, owner=0)
+        provider.pending = 1
+        receiver, reader_socket = socket.socketpair()
+        thread = threading.Thread(target=provider.client, args=(HeartbeatRaceConnection(receiver),))
+        thread.start()
+        try:
+            with reader_socket, reader_socket.makefile("rb") as replies:
+                reader_socket.settimeout(4)
+                message = json.loads(replies.readline())
+                message.update(type="attached", pid=os.getpid(), leaseAck=True)
+                reader_socket.sendall((json.dumps(message) + "\n").encode())
+                self.assertEqual(json.loads(replies.readline())["type"], "attached")
+                self.assertTrue(waiting_for_release.wait(3))
+                time.sleep(1.05)
+                message["type"] = "released"
+                reader_socket.sendall((json.dumps(message) + "\n").encode())
+        finally:
+            release_queued.set()
+            thread.join(5)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(provider.leases.items, {})
+
     def test_prefix_regression_stops_provider_and_preserves_sources(self):
         self.session.document["tracks"]["video"]["availablePrefixBytes"] = 50
         self.session.publish()
