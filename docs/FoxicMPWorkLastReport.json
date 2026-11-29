@@ -6,8 +6,8 @@
     "title": "Реальный Harvester → Linux Qt: start/update/complete/error/cancel/release"
   },
   "globalNextWork": {
-    "id": "P17.C361.05",
-    "title": "Совместимый SDK, writer/client и инструкции интеграции"
+    "id": "P14.C330.01",
+    "title": "Сверить фактические shipped EXE/worker/decoder capabilities"
   },
   "executionScope": {
     "id": "linux-practical-preview-20261123",
@@ -40,9 +40,9 @@
     },
     "3": {
       "total": 360,
-      "done": 163,
-      "remaining": 197,
-      "active": 180,
+      "done": 167,
+      "remaining": 193,
+      "active": 176,
       "blocked": 12,
       "deferred": 5
     }
@@ -3370,7 +3370,7 @@
     },
     "P17.C361": {
       "level": 2,
-      "status": "todo",
+      "status": "partial",
       "title": "Три проверенные сборки, Windows EXE/MSI и Linux .deb, SDK и инструкции интеграции.",
       "terminal": false,
       "additionType": "migration",
@@ -3386,7 +3386,7 @@
     },
     "P17.C361.02": {
       "level": 3,
-      "status": "todo",
+      "status": "done",
       "title": "Windows Classic EXE и MSI",
       "terminal": true,
       "additionType": "migration",
@@ -3394,7 +3394,7 @@
     },
     "P17.C361.03": {
       "level": 3,
-      "status": "todo",
+      "status": "done",
       "title": "Windows Qt EXE и MSI",
       "terminal": true,
       "additionType": "migration",
@@ -3402,7 +3402,7 @@
     },
     "P17.C361.04": {
       "level": 3,
-      "status": "todo",
+      "status": "done",
       "title": "Linux DEB и portable",
       "terminal": true,
       "additionType": "migration",
@@ -3410,7 +3410,7 @@
     },
     "P17.C361.05": {
       "level": 3,
-      "status": "todo",
+      "status": "done",
       "title": "Совместимый SDK, writer/client и инструкции интеграции",
       "terminal": true,
       "additionType": "migration",
@@ -5291,22 +5291,22 @@
   },
   "total": {
     "total": 655,
-    "done": 351,
-    "remaining": 304,
-    "active": 268,
+    "done": 355,
+    "remaining": 300,
+    "active": 264,
     "blocked": 21,
     "deferred": 15
   },
   "leaves": {
     "total": 545,
-    "done": 330,
-    "remaining": 215,
-    "active": 191,
+    "done": 334,
+    "remaining": 211,
+    "active": 187,
     "blocked": 12,
     "deferred": 12
   },
   "sourceCheckboxes": 324,
   "sourceLists": 8,
   "aliases": 8,
-  "reportedAtUtc": "2026-11-29T02:05:03.181171+00:00"
+  "reportedAtUtc": "2026-11-29T03:29:36.591327+00:00"
 }

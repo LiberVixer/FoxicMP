@@ -1,7 +1,7 @@
 # FoxicMP: что ещё нужно сделать
 
-Из 545 конечных пунктов готово 330, не завершено 215.
-Активный план: 191; внешние условия: 12; отложено: 12.
+Из 545 конечных пунктов готово 334, не завершено 211.
+Активный план: 187; внешние условия: 12; отложено: 12.
 Общие родители здесь служат навигацией; они не добавляются к числу конечных пунктов.
 [Полный счётчик и выполненные работы](FoxicMPWorkChecklist.md).
 
@@ -413,14 +413,14 @@
 **P16.C349. Отдельное разрешение/задача на подключение реальных download events и кнопки preview в Harvester**
 
 - **P16.C349.01** — внешнее условие: Получить отдельную задачу/разрешение на реальные Harvester events/button. [Основание](ProgressiveCompletionChecklist.md).
-  Linux bridge уже подключён по новому отчёту Harvester: partial real YouTube H.264/AAC и long SRT, generated AV1/reopen. Это не полный conformance. Оставшийся E2E и расширенные writer capabilities требуют работы/проверки в Harvester, который этой задачей запрещено менять.
+  Linux Qt 0.2.1 прошёл два сценария через GUI и загрузчик Harvester на детерминированном HTTP. Полный прогон реальных загрузок и полный протокол ошибок требуют отдельной приёмки.
 
 **P16.C350. Сквозные start/update/complete/error/cancel/release из реального Harvester: Linux Qt и Windows Classic**
 
 - **P16.C350.01** — внешнее условие: Реальный Harvester → Linux Qt: start/update/complete/error/cancel/release. [Основание](ProgressiveCompletionChecklist.md).
   Linux bridge уже подключён по новому отчёту Harvester: partial real YouTube H.264/AAC и long SRT, generated AV1/reopen. Это не полный conformance. Оставшийся E2E и расширенные writer capabilities требуют работы/проверки в Harvester, который этой задачей запрещено менять.
 - **P16.C350.03** — внешнее условие: Реальный Harvester → Classic: тот же conformance. [Основание](ProgressiveCompletionChecklist.md).
-  Windows E2E нового Linux handoff и расширенного контракта не подтверждён; результат Linux не переносится. Изменения Harvester вне этой задачи.
+  Classic 0.2.1 с клиентом Harvester прошёл предпросмотр и filesClosed на двух локальных сценариях. Проверка итогового MP4 остановилась на отсутствующей обложке. Реальные загрузки требуют отдельной приёмки.
 
 
 ## P17. Итоговые пакеты и GitHub release
@@ -428,10 +428,6 @@
 **P17.C361. Три проверенные сборки, Windows EXE/MSI и Linux .deb, SDK и инструкции интеграции**
 
 - **P17.C361.01** — осталось: Три окончательные проверенные сборки из одного commit. [Основание](ProgressiveCompletionChecklist.md).
-- **P17.C361.02** — осталось: Windows Classic EXE и MSI. [Основание](ProgressiveCompletionChecklist.md).
-- **P17.C361.03** — осталось: Windows Qt EXE и MSI. [Основание](ProgressiveCompletionChecklist.md).
-- **P17.C361.04** — осталось: Linux DEB и portable. [Основание](ProgressiveCompletionChecklist.md).
-- **P17.C361.05** — осталось: Совместимый SDK, writer/client и инструкции интеграции. [Основание](ProgressiveCompletionChecklist.md).
 
 **P17.C362. Исходники, воспроизводимые fixtures, версии/build options/licenses компонентов и итоговая matrix с exit codes**
 

@@ -5893,7 +5893,8 @@
         }
       ],
       "status": "blocked",
-      "reason": "Linux bridge уже подключён по новому отчёту Harvester: partial real YouTube H.264/AAC и long SRT, generated AV1/reopen. Это не полный conformance. Оставшийся E2E и расширенные writer capabilities требуют работы/проверки в Harvester, который этой задачей запрещено менять."
+      "reason": "Linux Qt 0.2.1 прошёл два сценария через GUI и загрузчик Harvester на детерминированном HTTP. Полный прогон реальных загрузок и полный протокол ошибок требуют отдельной приёмки.",
+      "familyRelease021Evidence": "docs/FoxicMPFamilyAudit-2026-11-29.ru.md"
     },
     {
       "id": "P16.C350",
@@ -5950,7 +5951,8 @@
         }
       ],
       "status": "blocked",
-      "reason": "Windows E2E нового Linux handoff и расширенного контракта не подтверждён; результат Linux не переносится. Изменения Harvester вне этой задачи."
+      "reason": "Classic 0.2.1 с клиентом Harvester прошёл предпросмотр и filesClosed на двух локальных сценариях. Проверка итогового MP4 остановилась на отсутствующей обложке. Реальные загрузки требуют отдельной приёмки.",
+      "familyRelease021Evidence": "docs/FoxicMPFamilyAudit-2026-11-29.ru.md"
     },
     {
       "id": "P17.C358",
@@ -6080,8 +6082,9 @@
           "path": "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
         }
       ],
-      "status": "todo",
-      "linuxSubsetEvidence": "docs/ProgressivePracticalLinuxValidation-2026-11-23.json"
+      "status": "done",
+      "linuxSubsetEvidence": "docs/ProgressivePracticalLinuxValidation-2026-11-23.json",
+      "familyRelease021Evidence": "docs/FoxicMPHarvester-0.2.1.ru.md"
     },
     {
       "id": "P17.C362",

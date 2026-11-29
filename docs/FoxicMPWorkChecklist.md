@@ -10,9 +10,9 @@ progressive-ТЗ и семейного плана. Он считает резу�
 |---|---:|---:|---:|---:|---:|---:|
 | Задачи | 26 | 6 | 20 | 17 | 2 | 1 |
 | Подзадачи | 269 | 182 | 87 | 71 | 7 | 9 |
-| Подподзадачи | 360 | 163 | 197 | 180 | 12 | 5 |
-| **Все узлы трёх уровней** | **655** | **351** | **304** | 268 | 21 | 15 |
-| **Только конечные рабочие пункты** | **545** | **330** | **215** | 191 | 12 | 12 |
+| Подподзадачи | 360 | 167 | 193 | 176 | 12 | 5 |
+| **Все узлы трёх уровней** | **655** | **355** | **300** | 264 | 21 | 15 |
+| **Только конечные рабочие пункты** | **545** | **334** | **211** | 187 | 12 | 12 |
 
 Родитель и его дети — разные уровни, поэтому их сумма не является оценкой
 трудозатрат или процентом готовности продукта. Для движения работы полезнее
@@ -21,7 +21,7 @@ progressive-ТЗ и семейного плана. Он считает резу�
 ## Изменения относительно базы
 
 Добавлено задач / подзадач / подподзадач: **0 / 0 / 0**.
-Закрыто с базы по уровням: **0 / 0 / 0**.
+Закрыто с базы по уровням: **0 / 0 / 4**.
 Удалено: 0; повторно открыто: 0; сменило уровень: 0; изменено описание: 0.
 
 Сам исходный пересчёт — миграция известных работ, а не появление новых требований.
@@ -60,7 +60,7 @@ progressive-ТЗ и семейного плана. Он считает резу�
 | P14 | API, интерфейс и диагностика | частично | 8 / 19 | 11 | 0 | 0 |
 | P15 | Приёмка, ресурсы и задержки | частично | 18 / 43 | 22 | 0 | 3 |
 | P16 | Внешняя интеграция Harvester | внешнее условие | 0 / 3 | 0 | 3 | 0 |
-| P17 | Итоговые пакеты и GitHub release | частично | 5 / 18 | 13 | 0 | 0 |
+| P17 | Итоговые пакеты и GitHub release | частично | 9 / 18 | 9 | 0 | 0 |
 | H | Атрибуция четырёх исторических сбоев | внешнее условие | 0 / 8 | 0 | 8 | 0 |
 | F0 | Общая архитектура и три независимые редакции | готово | 3 / 3 | 0 | 0 | 0 |
 | F1 | Общие команды, defaults и профили | готово | 5 / 5 | 0 | 0 | 0 |
@@ -652,12 +652,12 @@ progressive-ТЗ и семейного плана. Он считает резу�
 - **P16** — **внешнее условие**: Внешняя интеграция Harvester. Источник: [ProgressiveCompletionChecklist.md](ProgressiveCompletionChecklist.md).
   - **P16.C349** — **внешнее условие**: Отдельное разрешение/задача на подключение реальных download events и кнопки preview в Harvester. Источник: [ProgressiveCompletionChecklist.md:349](ProgressiveCompletionChecklist.md), [HarvesterPublicIntegration-2026-11-21.md](HarvesterPublicIntegration-2026-11-21.md).
     - **P16.C349.01** — **внешнее условие**: Получить отдельную задачу/разрешение на реальные Harvester events/button. Источник: [ProgressiveCompletionChecklist.md:349](ProgressiveCompletionChecklist.md), [HarvesterPublicIntegration-2026-11-21.md](HarvesterPublicIntegration-2026-11-21.md), [foxicmp-linux-integration-20261121.md](foxicmp-linux-integration-20261121.md).
-      Linux bridge уже подключён по новому отчёту Harvester: partial real YouTube H.264/AAC и long SRT, generated AV1/reopen. Это не полный conformance. Оставшийся E2E и расширенные writer capabilities требуют работы/проверки в Harvester, который этой задачей запрещено менять.
+      Linux Qt 0.2.1 прошёл два сценария через GUI и загрузчик Harvester на детерминированном HTTP. Полный прогон реальных загрузок и полный протокол ошибок требуют отдельной приёмки.
   - **P16.C350** — **внешнее условие**: Сквозные start/update/complete/error/cancel/release из реального Harvester: Linux Qt и Windows Classic. Источник: [ProgressiveCompletionChecklist.md:350](ProgressiveCompletionChecklist.md), [HarvesterPublicIntegration-2026-11-21.md](HarvesterPublicIntegration-2026-11-21.md), [foxicmp-expansion-spec-20261122-ru.md:497](foxicmp-expansion-spec-20261122-ru.md).
     - **P16.C350.01** — **внешнее условие**: Реальный Harvester → Linux Qt: start/update/complete/error/cancel/release. Источник: [ProgressiveCompletionChecklist.md:350](ProgressiveCompletionChecklist.md), [HarvesterPublicIntegration-2026-11-21.md](HarvesterPublicIntegration-2026-11-21.md), [foxicmp-linux-integration-20261121.md](foxicmp-linux-integration-20261121.md).
       Linux bridge уже подключён по новому отчёту Harvester: partial real YouTube H.264/AAC и long SRT, generated AV1/reopen. Это не полный conformance. Оставшийся E2E и расширенные writer capabilities требуют работы/проверки в Harvester, который этой задачей запрещено менять.
     - **P16.C350.03** — **внешнее условие**: Реальный Harvester → Classic: тот же conformance. Источник: [ProgressiveCompletionChecklist.md:350](ProgressiveCompletionChecklist.md), [HarvesterPublicIntegration-2026-11-21.md](HarvesterPublicIntegration-2026-11-21.md), [foxicmp-linux-integration-20261121.md](foxicmp-linux-integration-20261121.md).
-      Windows E2E нового Linux handoff и расширенного контракта не подтверждён; результат Linux не переносится. Изменения Harvester вне этой задачи.
+      Classic 0.2.1 с клиентом Harvester прошёл предпросмотр и filesClosed на двух локальных сценариях. Проверка итогового MP4 остановилась на отсутствующей обложке. Реальные загрузки требуют отдельной приёмки.
 
 - **P17** — **частично**: Итоговые пакеты и GitHub release. Источник: [ProgressiveCompletionChecklist.md](ProgressiveCompletionChecklist.md).
   - **P17.C139** — **готово**: SDK 1.83: clean SDK ZIP (318 SHA), portable трёх редакций и Linux `.deb`; 39 сценариев распакованных пакетов и 11 установленного Linux. Опубликованный prerelease: SHA-256/size всех семи assets сверены с GitHub. Источник: [ProgressiveCompletionChecklist.md:139](ProgressiveCompletionChecklist.md).
@@ -665,12 +665,12 @@ progressive-ТЗ и семейного плана. Он считает резу�
   - **P17.C155** — **готово**: Экспериментальная поставка SDK/runtime 1.84: source-clean SDK ZIP, отдельные portable трёх редакций и .deb, tag/commit d920adcfe, серверные SHA-256 и полная обратная загрузка семи assets, Linux backup/неизменны. Источник: [ProgressiveCompletionChecklist.md:155](ProgressiveCompletionChecklist.md).
   - **P17.C358** — **готово**: Ограниченный кандидат AAC 1.84: ordinary main, чистый .deb и portable, атомарное обновление Linux и сохранность профиля. Источник: [ProgressiveCompletionChecklist.md:358](ProgressiveCompletionChecklist.md).
   - **P17.C359** — **готово**: Локализован и исправлен Classic completed-seek race: parent cache complete опережал локальный fragment index. Старый код отказал с задержкой 800 ms, исправленный прошёл на том же MP4; подтверждены обычный EXE и. Источник: [ProgressiveCompletionChecklist.md:359](ProgressiveCompletionChecklist.md).
-  - **P17.C361** — **осталось**: Три проверенные сборки, Windows EXE/MSI и Linux .deb, SDK и инструкции интеграции. Источник: [ProgressiveCompletionChecklist.md:361](ProgressiveCompletionChecklist.md), [foxicmp-expansion-spec-20261122-ru.md:497](foxicmp-expansion-spec-20261122-ru.md).
+  - **P17.C361** — **частично**: Три проверенные сборки, Windows EXE/MSI и Linux .deb, SDK и инструкции интеграции. Источник: [ProgressiveCompletionChecklist.md:361](ProgressiveCompletionChecklist.md), [foxicmp-expansion-spec-20261122-ru.md:497](foxicmp-expansion-spec-20261122-ru.md).
     - **P17.C361.01** — **осталось**: Три окончательные проверенные сборки из одного commit. Источник: [ProgressiveCompletionChecklist.md:361](ProgressiveCompletionChecklist.md).
-    - **P17.C361.02** — **осталось**: Windows Classic EXE и MSI. Источник: [ProgressiveCompletionChecklist.md:361](ProgressiveCompletionChecklist.md).
-    - **P17.C361.03** — **осталось**: Windows Qt EXE и MSI. Источник: [ProgressiveCompletionChecklist.md:361](ProgressiveCompletionChecklist.md).
-    - **P17.C361.04** — **осталось**: Linux DEB и portable. Источник: [ProgressiveCompletionChecklist.md:361](ProgressiveCompletionChecklist.md).
-    - **P17.C361.05** — **осталось**: Совместимый SDK, writer/client и инструкции интеграции. Источник: [ProgressiveCompletionChecklist.md:361](ProgressiveCompletionChecklist.md), [foxicmp-expansion-spec-20261122-ru.md:426](foxicmp-expansion-spec-20261122-ru.md), [FoxicMPLinuxPreviewPlan-2026-11-23.md](FoxicMPLinuxPreviewPlan-2026-11-23.md), [ProgressivePracticalLinuxValidation-2026-11-23.json](ProgressivePracticalLinuxValidation-2026-11-23.json).
+    - **P17.C361.02** — **готово**: Windows Classic EXE и MSI. Источник: [ProgressiveCompletionChecklist.md:361](ProgressiveCompletionChecklist.md).
+    - **P17.C361.03** — **готово**: Windows Qt EXE и MSI. Источник: [ProgressiveCompletionChecklist.md:361](ProgressiveCompletionChecklist.md).
+    - **P17.C361.04** — **готово**: Linux DEB и portable. Источник: [ProgressiveCompletionChecklist.md:361](ProgressiveCompletionChecklist.md).
+    - **P17.C361.05** — **готово**: Совместимый SDK, writer/client и инструкции интеграции. Источник: [ProgressiveCompletionChecklist.md:361](ProgressiveCompletionChecklist.md), [foxicmp-expansion-spec-20261122-ru.md:426](foxicmp-expansion-spec-20261122-ru.md), [FoxicMPLinuxPreviewPlan-2026-11-23.md](FoxicMPLinuxPreviewPlan-2026-11-23.md), [ProgressivePracticalLinuxValidation-2026-11-23.json](ProgressivePracticalLinuxValidation-2026-11-23.json).
   - **P17.C362** — **осталось**: Исходники, воспроизводимые fixtures, версии/build options/licenses компонентов и итоговая matrix с exit codes. Источник: [ProgressiveCompletionChecklist.md:362](ProgressiveCompletionChecklist.md), [foxicmp-expansion-spec-20261122-ru.md:497](foxicmp-expansion-spec-20261122-ru.md).
     - **P17.C362.01** — **осталось**: Исходники и воспроизводимые test fixtures с происхождением. Источник: [ProgressiveCompletionChecklist.md:362](ProgressiveCompletionChecklist.md).
     - **P17.C362.02** — **осталось**: Backend versions/build options/licenses. Источник: [ProgressiveCompletionChecklist.md:362](ProgressiveCompletionChecklist.md).

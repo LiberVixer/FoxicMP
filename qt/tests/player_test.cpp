@@ -251,14 +251,14 @@ private slots:
     QCOMPARE(p->get("video-zoom").toDouble(), 0.0);
     QTest::mouseDClick(p, Qt::LeftButton);
     QTRY_VERIFY(w.isFullScreen());
-    // Move the real cursor away from controls: hovering the panel intentionally
-    // prevents auto-hide, including when an earlier UI test left it there.
-    QTest::mouseMove(p, QPoint(40, 40));
+    QCursor::setPos(p->mapToGlobal(QPoint(40, 40)));
     QTest::qWait(QApplication::doubleClickInterval() + 50);
     QVERIFY(p->get("pause").toBool());
     auto *bar = w.findChild<QWidget *>("controls");
     QTRY_VERIFY_WITH_TIMEOUT(!bar->isVisible(), 5000);
-    QTest::mouseMove(p, QPoint(20, 20));
+    const auto *panel = w.findChild<QWidget *>("bottomPanel");
+    QVERIFY(panel);
+    QCursor::setPos(panel->mapToGlobal(panel->rect().center()));
     QTRY_VERIFY(bar->isVisible());
     QTest::keyClick(&w, Qt::Key_Escape);
     QTRY_VERIFY(!w.isFullScreen());
