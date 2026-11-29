@@ -14,6 +14,14 @@ Classic использует оранжево-синюю лису, Qt — ора
 редакции содержит её платформу и подпись **#LiberVixer**.
 Имена EXE и INI сохранены для совместимости. [Правила оформления](branding/README.md).
 
+## FoxiqMP qt 0.2.2 для Windows
+
+Исправлено восстановление размера и положения окна после полноэкранного
+режима. Для Windows Qt x64 доступны [MSI](https://github.com/LiberVixer/FoxicMP/releases/download/v0.2.2-windows-qt/FoxicMPQt-0.2.2-windows-x64.msi),
+[EXE](https://github.com/LiberVixer/FoxicMP/releases/download/v0.2.2-windows-qt/FoxicMPQt-0.2.2-windows-x64-setup.exe)
+и [portable ZIP](https://github.com/LiberVixer/FoxicMP/releases/download/v0.2.2-windows-qt/FoxicMPQt-0.2.2-windows-x64.zip).
+[Заметки выпуска и SHA-256](https://github.com/LiberVixer/FoxicMP/releases/tag/v0.2.2-windows-qt).
+
 ## Выпуск 0.2.1
 
 Три редакции x64 доступны в одном выпуске. Для Windows Classic и Windows Qt

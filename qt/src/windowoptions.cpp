@@ -496,6 +496,21 @@ void Window::toggleFullscreen() {
   if (isFullScreen()) {
     restoreDisplayMode();
     showNormal();
+#ifdef Q_OS_WIN
+    // Restore the normal bounds before re-maximizing. Otherwise Windows can
+    // record the fullscreen bounds as the size for its Restore command.
+    const auto screens = QGuiApplication::screens();
+    const bool onScreen = beforeFullscreenRect.isValid() &&
+        std::any_of(screens.begin(), screens.end(), [this](const QScreen *candidate) {
+          return candidate->availableGeometry().contains(beforeFullscreenRect.center());
+        });
+    if (onScreen)
+      setGeometry(beforeFullscreenRect);
+    else if (!beforeFullscreenGeometry.isEmpty())
+      restoreGeometry(beforeFullscreenGeometry);
+    if (wasMaximized)
+      showMaximized();
+#else
     if (!beforeFullscreenGeometry.isEmpty())
       restoreGeometry(beforeFullscreenGeometry);
     if (wasMaximized)
@@ -510,6 +525,7 @@ void Window::toggleFullscreen() {
           break;
         }
     }
+#endif
     dock->setVisible(restorePlaylist);
     actions["fullscreen"]->setChecked(false);
     hideCursor->stop();
@@ -537,6 +553,17 @@ void Window::toggleFullscreen() {
     }
     if (profile.settings.value("playlist/hideFullscreen", true).toBool())
       dock->hide();
+#ifdef Q_OS_WIN
+    // Qt's Windows backend saves the native restore rectangle on entry.
+    // Leave its size alone and move only when targeting a different monitor.
+    if (target && target != screen()) {
+      if (wasMaximized)
+        showNormal();
+      setScreen(target);
+      move(target->availableGeometry().center() -
+           QPoint(frameGeometry().width() / 2, frameGeometry().height() / 2));
+    }
+#else
     if (target) {
       setScreen(target);
       // Wayland compositors own the window rectangle. Requesting the target
@@ -546,6 +573,7 @@ void Window::toggleFullscreen() {
                                                        Qt::CaseInsensitive))
         setGeometry(target->geometry());
     }
+#endif
     showFullScreen();
     actions["fullscreen"]->setChecked(true);
   }

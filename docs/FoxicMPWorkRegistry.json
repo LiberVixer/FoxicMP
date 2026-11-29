@@ -7934,7 +7934,14 @@
       "status": "done",
       "evidence": "_bin/fullscreen-overlay-20261128/validation.json",
       "windowsInstallationEvidence": "_bin/fullscreen-overlay-20261128/installed-windows/installation.json",
-      "installedWindowsVerification": "_bin/fullscreen-overlay-20261128/installed-windows/installed-verification.json"
+      "installedWindowsVerification": "_bin/fullscreen-overlay-20261128/installed-windows/installed-verification.json",
+      "windowsQtGeometryVerification": {
+        "date": "2026-11-29",
+        "scope": "Восстановление размера и положения обычного окна, включая край экрана. После полного экрана из развёрнутого окна сохраняется нормальная геометрия для команды Windows «Восстановить».",
+        "windowsQt": "_bin/windows-qt-fullscreen-restore-20261129/after/test.xml",
+        "linuxQt": "_bin/windows-qt-fullscreen-restore-20261129/linux-window.xml",
+        "installation": "_bin/windows-qt-fullscreen-restore-20261129/installation.json"
+      }
     },
     {
       "id": "F5",

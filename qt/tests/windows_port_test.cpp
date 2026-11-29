@@ -55,6 +55,42 @@ class WindowsPortTest : public QObject {
 private slots:
   void toolbarMatchesClassic() { verifyToolbarContract(); }
   void familyProfileCommandsAndLinuxSettingsLayout() { verifyFamilyContract(); }
+  void fullscreenRestoresWindowGeometry() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    Profile profile(dir.path());
+    prepare(profile);
+    Window window(profile);
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    auto *fullscreen = window.findChild<QAction *>("action_fullscreen");
+    auto *escape = window.findChild<QAction *>("action_escape");
+    QVERIFY(fullscreen && escape);
+    const auto work = window.screen()->availableGeometry();
+    const QSize size(640, 420);
+    const QRect centered(work.center() - QPoint(size.width() / 2, size.height() / 2), size);
+    const QRect atEdge(QPoint(work.right() - size.width() + 24, work.top() + 80), size);
+    for (const auto &requested : {centered, atEdge}) {
+      window.setGeometry(requested);
+      const QRect before = window.geometry();
+      fullscreen->trigger();
+      QTRY_VERIFY(window.isFullScreen());
+      QTRY_COMPARE(window.geometry(), window.screen()->geometry());
+      escape->trigger();
+      QTRY_VERIFY(!window.isFullScreen() && !window.isMaximized());
+      QTRY_COMPARE(window.geometry(), before);
+    }
+    window.setGeometry(centered);
+    const QRect beforeMaximize = window.geometry();
+    window.showMaximized();
+    QTRY_VERIFY(window.isMaximized());
+    fullscreen->trigger();
+    QTRY_VERIFY(window.isFullScreen());
+    fullscreen->trigger();
+    QTRY_VERIFY(window.isMaximized() && !window.isFullScreen());
+    window.showNormal();
+    QTRY_COMPARE(window.geometry(), beforeMaximize);
+  }
   void fullscreenOverlay() {
     const auto savedCursor = QCursor::pos();
     const auto restoreCursor = qScopeGuard([savedCursor] { QCursor::setPos(savedCursor); });
@@ -235,10 +271,12 @@ private slots:
     QTest::mouseClick(player, Qt::LeftButton, Qt::NoModifier, local);
     QTRY_COMPARE(clicks.size(), 1);
     QTRY_VERIFY(player->get("pause").toBool());
+    const auto windowed = window.geometry();
     QTest::mouseDClick(player, Qt::LeftButton);
     QTRY_VERIFY(window.isFullScreen());
     window.findChild<QAction *>("action_fullscreen")->trigger();
     QTRY_VERIFY(!window.isFullScreen());
+    QTRY_COMPARE(window.geometry(), windowed);
     const auto report = qEnvironmentVariable("FOXICMP_WINDOWS_REPORT");
     if (!report.isEmpty()) {
       // Let the video surface repaint at window size after leaving fullscreen.

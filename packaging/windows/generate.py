@@ -72,6 +72,13 @@ def main():
     restore = child(product, 'SetProperty', Id='INSTALLDIR', Value='[PREVIOUSINSTALLDIR]',
                     Before='CostFinalize', Sequence='both')
     restore.text = 'PREVIOUSINSTALLDIR AND NOT INSTALLDIR'
+    if args.edition == 'qt':
+        # Let MSI use its saved install directory when the bundle has no
+        # explicit override. The bundle's default must not mask that search.
+        child(product, 'Property', Id='BUNDLEINSTALLDIR', Secure='yes')
+        override = child(product, 'SetProperty', Id='PREVIOUSINSTALLDIR',
+                         Value='[BUNDLEINSTALLDIR]', Before='SetINSTALLDIR', Sequence='both')
+        override.text = 'BUNDLEINSTALLDIR AND BUNDLEINSTALLDIR <> "default"'
     child(product, 'UIRef', Id='WixUI_InstallDir')
     child(product, 'WixVariable', Id='WixUILicenseRtf', Value=args.windows_output.rstrip('/\\') + '/license.rtf')
     dirs = child(product, 'Directory', Id='TARGETDIR', Name='SourceDir')
@@ -130,13 +137,15 @@ def main():
               IconSourceFile=repo + '/' + icon)
     ba = child(b, 'BootstrapperApplicationRef', Id='WixStandardBootstrapperApplication.HyperlinkLicense')
     E.SubElement(ba, '{' + BAL + '}WixStandardBootstrapperApplication', LicenseUrl='https://github.com/LiberVixer/FoxicMP/blob/main/LICENSE.txt', SuppressOptionsUI='yes')
+    default_directory = 'default' if args.edition == 'qt' else '[LocalAppDataFolder]Programs\\' + folder
     variable = child(b, 'Variable', Name='InstallFolder', Type='string',
-                     Value='[LocalAppDataFolder]Programs\\' + folder, Persisted='yes')
+                     Value=default_directory, Persisted='yes')
     variable.set('{' + BAL + '}Overridable', 'yes')
     chain = child(b, 'Chain')
     msi = child(chain, 'MsiPackage', SourceFile=args.windows_output.rstrip('/\\') + '/' + base + '.msi',
                 DisplayInternalUI='yes', Vital='yes', Visible='no')
-    child(msi, 'MsiProperty', Name='INSTALLDIR', Value='[InstallFolder]')
+    directory_property = 'BUNDLEINSTALLDIR' if args.edition == 'qt' else 'INSTALLDIR'
+    child(msi, 'MsiProperty', Name=directory_property, Value='[InstallFolder]')
     E.ElementTree(bundle).write(args.output / (base + '-bundle.wxs'), encoding='utf-8', xml_declaration=True)
     # The full license also ships as LICENSE.txt in every application directory.
     (args.output / 'license.rtf').write_text(r'{\rtf1\ansi\deff0 {\fonttbl {\f0 Segoe UI;}}\f0\fs20 FoxicMP is free software under GNU GPL version 3.\par The complete license is included as LICENSE.txt in the installation folder and at https://www.gnu.org/licenses/gpl-3.0.html.\par Copyright 2002-2026 all contributors.}', encoding='ascii')
