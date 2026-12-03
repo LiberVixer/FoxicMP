@@ -1,0 +1,29 @@
+# Интерфейс FoxicMP 0.2.3 на всех языках
+
+Снимки сделаны с релизных сборок на Windows 11 и Linux Mint 22.3 (X11).
+Изображения открываются в полном размере по нажатию.
+
+## Windows Classic
+
+| Язык | Язык | Язык |
+| --- | --- | --- |
+| <a href="images/release-0.2.3/classic-ar.png"><img src="images/release-0.2.3/classic-ar.png" width="270" alt="FoxicMP Classic, Arabic"><br>Arabic</a> | <a href="images/release-0.2.3/classic-hy.png"><img src="images/release-0.2.3/classic-hy.png" width="270" alt="FoxicMP Classic, Armenian"><br>Armenian</a> | <a href="images/release-0.2.3/classic-eu.png"><img src="images/release-0.2.3/classic-eu.png" width="270" alt="FoxicMP Classic, Basque"><br>Basque</a> |
+| <a href="images/release-0.2.3/classic-by.png"><img src="images/release-0.2.3/classic-by.png" width="270" alt="FoxicMP Classic, Belarusian"><br>Belarusian</a> | <a href="images/release-0.2.3/classic-bg.png"><img src="images/release-0.2.3/classic-bg.png" width="270" alt="FoxicMP Classic, Bulgarian"><br>Bulgarian</a> | <a href="images/release-0.2.3/classic-ca.png"><img src="images/release-0.2.3/classic-ca.png" width="270" alt="FoxicMP Classic, Catalan"><br>Catalan</a> |
+| <a href="images/release-0.2.3/classic-sc.png"><img src="images/release-0.2.3/classic-sc.png" width="270" alt="FoxicMP Classic, Chinese (Simplified)"><br>Chinese (Simplified)</a> | <a href="images/release-0.2.3/classic-tc.png"><img src="images/release-0.2.3/classic-tc.png" width="270" alt="FoxicMP Classic, Chinese (Traditional)"><br>Chinese (Traditional)</a> | <a href="images/release-0.2.3/classic-hr.png"><img src="images/release-0.2.3/classic-hr.png" width="270" alt="FoxicMP Classic, Croatian"><br>Croatian</a> |
+| <a href="images/release-0.2.3/classic-cz.png"><img src="images/release-0.2.3/classic-cz.png" width="270" alt="FoxicMP Classic, Czech"><br>Czech</a> | <a href="images/release-0.2.3/classic-nl.png"><img src="images/release-0.2.3/classic-nl.png" width="270" alt="FoxicMP Classic, Dutch"><br>Dutch</a> | <a href="images/release-0.2.3/classic-en.png"><img src="images/release-0.2.3/classic-en.png" width="270" alt="FoxicMP Classic, English"><br>English</a> |
+| <a href="images/release-0.2.3/classic-fr.png"><img src="images/release-0.2.3/classic-fr.png" width="270" alt="FoxicMP Classic, French"><br>French</a> | <a href="images/release-0.2.3/classic-de.png"><img src="images/release-0.2.3/classic-de.png" width="270" alt="FoxicMP Classic, German"><br>German</a> | <a href="images/release-0.2.3/classic-el.png"><img src="images/release-0.2.3/classic-el.png" width="270" alt="FoxicMP Classic, Greek"><br>Greek</a> |
+| <a href="images/release-0.2.3/classic-he.png"><img src="images/release-0.2.3/classic-he.png" width="270" alt="FoxicMP Classic, Hebrew"><br>Hebrew</a> | <a href="images/release-0.2.3/classic-hu.png"><img src="images/release-0.2.3/classic-hu.png" width="270" alt="FoxicMP Classic, Hungarian"><br>Hungarian</a> | <a href="images/release-0.2.3/classic-it.png"><img src="images/release-0.2.3/classic-it.png" width="270" alt="FoxicMP Classic, Italian"><br>Italian</a> |
+| <a href="images/release-0.2.3/classic-ja.png"><img src="images/release-0.2.3/classic-ja.png" width="270" alt="FoxicMP Classic, Japanese"><br>Japanese</a> | <a href="images/release-0.2.3/classic-kr.png"><img src="images/release-0.2.3/classic-kr.png" width="270" alt="FoxicMP Classic, Korean"><br>Korean</a> | <a href="images/release-0.2.3/classic-pl.png"><img src="images/release-0.2.3/classic-pl.png" width="270" alt="FoxicMP Classic, Polish"><br>Polish</a> |
+| <a href="images/release-0.2.3/classic-br.png"><img src="images/release-0.2.3/classic-br.png" width="270" alt="FoxicMP Classic, Portuguese (Brazil)"><br>Portuguese (Brazil)</a> | <a href="images/release-0.2.3/classic-ro.png"><img src="images/release-0.2.3/classic-ro.png" width="270" alt="FoxicMP Classic, Romanian"><br>Romanian</a> | <a href="images/release-0.2.3/classic-ru.png"><img src="images/release-0.2.3/classic-ru.png" width="270" alt="FoxicMP Classic, Russian"><br>Russian</a> |
+| <a href="images/release-0.2.3/classic-sk.png"><img src="images/release-0.2.3/classic-sk.png" width="270" alt="FoxicMP Classic, Slovak"><br>Slovak</a> | <a href="images/release-0.2.3/classic-sl.png"><img src="images/release-0.2.3/classic-sl.png" width="270" alt="FoxicMP Classic, Slovenian"><br>Slovenian</a> | <a href="images/release-0.2.3/classic-sv.png"><img src="images/release-0.2.3/classic-sv.png" width="270" alt="FoxicMP Classic, Swedish"><br>Swedish</a> |
+| <a href="images/release-0.2.3/classic-es.png"><img src="images/release-0.2.3/classic-es.png" width="270" alt="FoxicMP Classic, Spanish"><br>Spanish</a> | <a href="images/release-0.2.3/classic-tr.png"><img src="images/release-0.2.3/classic-tr.png" width="270" alt="FoxicMP Classic, Turkish"><br>Turkish</a> | <a href="images/release-0.2.3/classic-ua.png"><img src="images/release-0.2.3/classic-ua.png" width="270" alt="FoxicMP Classic, Ukrainian"><br>Ukrainian</a> |
+| <a href="images/release-0.2.3/classic-vi.png"><img src="images/release-0.2.3/classic-vi.png" width="270" alt="FoxicMP Classic, Vietnamese"><br>Vietnamese</a> |  |  |
+
+## FoxiqMP qt
+
+| Система | Русский | English |
+| --- | --- | --- |
+| Windows 11 | <a href="images/release-0.2.3/windows-qt-ru.png"><img src="images/release-0.2.3/windows-qt-ru.png" width="400" alt="FoxiqMP qt, Windows 11, ru"></a> | <a href="images/release-0.2.3/windows-qt-en.png"><img src="images/release-0.2.3/windows-qt-en.png" width="400" alt="FoxiqMP qt, Windows 11, en"></a> |
+| Linux Mint | <a href="images/release-0.2.3/linux-qt-ru.png"><img src="images/release-0.2.3/linux-qt-ru.png" width="400" alt="FoxiqMP qt, Linux Mint, ru"></a> | <a href="images/release-0.2.3/linux-qt-en.png"><img src="images/release-0.2.3/linux-qt-en.png" width="400" alt="FoxiqMP qt, Linux Mint, en"></a> |
+
+[К основному README](../README.md).
